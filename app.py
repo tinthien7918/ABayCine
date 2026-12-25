@@ -1,5 +1,5 @@
 """
-ABayCine v4.6 — Standalone Desktop App for Sony ILCE-7C FW 2.03
+ABayCine v4.6.1 — Standalone Desktop App for Sony ILCE-7C FW 2.03
 """
 from __future__ import annotations
 
@@ -226,7 +226,7 @@ def main() -> None:
     api = Api()
     ui_path = resource_dir() / "ui" / "index.html"
     win = webview.create_window(
-        "ABayCine v4.6 — Sony α7C Cinema Suite",
+        "ABayCine v4.6.1 — Sony α7C Cinema Suite",
         url=ui_path.as_uri(),
         js_api=api,
         width=960,
