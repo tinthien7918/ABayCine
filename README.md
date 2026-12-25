@@ -7,21 +7,21 @@
 
 [![Total Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/total?style=for-the-badge&logo=github&color=e8a838&label=Total%20Downloads)](https://github.com/tinthien7918/ABayCine/releases)
 [![Latest Release](https://img.shields.io/github/v/release/tinthien7918/ABayCine?include_prereleases&style=for-the-badge&color=2563eb&label=Latest)](https://github.com/tinthien7918/ABayCine/releases/latest)
-[![v4.5 Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/v4.5/total?style=for-the-badge&color=10b981&label=v4.5%20Downloads)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.5)
+[![v4.6.1 Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/v4.6.1/total?style=for-the-badge&color=10b981&label=v4.6.1%20Downloads)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.6.1)
 [![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
 
-**[⬇️ Download ABayCine v4.5 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.5)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
+**[⬇️ Download ABayCine v4.6.1 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.6.1)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
 
 </div>
 
 | ✨ What You Get on Sony α7C FW 2.03 (Hardware-Verified) | Highlights |
 | :--- | :--- |
-| 🎨 **56 Built-in 3D LUTs + 10-Axis Live Tune *(NEW v4.5)*** | Sony CL (12) · Fuji/GR (18) · Kodak/Leica (18) · ARRI/HNCS (8) in RAM + `STR/CON/HI/SHD/FAD/SAT` + `B-A/G-M/SP-S/SP-H` + Luxury HUD |
+| 🎨 **56 Built-in 3D LUTs + 10-Axis Live Tune** | Sony CL (12) · Fuji/GR (18) · Kodak/Leica (18) · ARRI/HNCS (8) in RAM + `STR/CON/HI/SHD/FAD/SAT` + `B-A/G-M/SP-S/SP-H` + Luxury HUD |
 | 🎞️ **Open Gate 3:2 + Auto `3:2` MP4 Tag** | Full IMX410 3:2 sensor readout at 4K 24p NTSC (works simultaneously with 4K 200M 4:2:2!) |
 | 🎥 **4K 200Mbps High 4:2:2 (10-bit Coded)** | Up to `200 Mbps` 4K & `194/200 Mbps` 1080p, `High 4:2:2@L5.1` (`yuv422p10le`) |
-| 🌈 **Hardware LCD False Color (Monitor-Only)** | `REC.709 / S-LOG3 / ATOMOS / SKIN` + 15-step IRE Legend directly on rear LCD (`0xF3445000`) |
-| 📟 **Sony VENICE / FX6 `BIG 6` HUD & 24MP Double Exposure** | Live 30fps Audio VU, one-tap native ISO/WB/Shutter, + in-camera 24MP Auto 2-Shot Ghost Overlay |
+| 🌈 **Hardware LCD False Color + Monitor Log Assist *(NEW v4.6.1)*** | `REC.709 / S-LOG3 / ATOMOS / SKIN` + 15-step IRE Legend + `SLOG3 709 / SLOG3 CINE / HLG 709` 1D LCD Display Assist *(Beta, 0% file impact)* |
+| 📸 **Burst-Safe 24MP Double Exposure (~2–3s) & Opt-in Mods *(NEW v4.6.1)*** | Hardware `captureStatus()` burst guard + `AVG FAST` DCT (~2–3s) + Rounded OLED `CineMenu` + Desktop Opt-in Mod Picker (`All` / `Stills Minimal`) |
 
 > [!WARNING]
 > **BETA SOFTWARE / PHIÊN BẢN BETA:** This is an experimental personal open-source project provided **"as-is"** (tested mainly on short clips; long-duration recording stability & thermals have **not** been thoroughly tested yet). Always test in **Pure RAM** mode first (writes 0 bytes to Flash; pull battery 5s to return to 100% stock).
@@ -72,10 +72,11 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 | :---: | :---: |
 | ![Stock 16:9](docs/images/cam_opengate_stock_169.jpg) | ![Open Gate 3:2](docs/images/cam_opengate_32_422.jpg) |
 
-#### 2b. Hardware LCD False Color + 15-Step IRE Legend (Monitor-Only) — NEW in v4.4! (Hardware Verified!)
-- Toggle inside **`2 LOOK → False Color LCD`** (`OFF` / **`REC.709`** / **`S-LOG3`** / **`ATOMOS`** / **`SKIN`**).
-- **100% Monitor-Only (Rear LCD Hardware VPH `0xF3445000`):** Zeroes the LCD chroma corrector (`R = G = B = Y` pure luminance) and loads a 3×33-knot RGB exposure palette directly into the rear LCD hardware LUT — **zero impact on recorded video, photos, or HDMI!**
-- Includes a live **15-step greyscale IRE Legend (`20 · 40 · 60 · 80 · 100`)** at the bottom of Live View that passes through the same hardware LUT so the legend matches the live exposure bands 1:1.
+#### 2b. Hardware LCD False Color + Monitor-Only Log Display Assist — UPDATED in v4.6.1! (Hardware Verified!)
+- Toggle inside **`2 LOOK → False Color LCD`** (`OFF` / **`REC.709`** / **`S-LOG3`** / **`ATOMOS`** / **`SKIN`** / **`SLOG3 709`** / **`SLOG3 CINE`** / **`HLG 709`**).
+- **100% Monitor-Only (Rear LCD Hardware VPH `0xF3445000`):**
+  - **False Color (`REC.709 / S-LOG3 / ATOMOS / SKIN`):** Zeroes LCD chroma (`R = G = B = Y`) and loads a 3×33-knot exposure palette with a live **15-step greyscale IRE Legend (`20 · 40 · 60 · 80 · 100`)**.
+  - **Monitor-Only Log Display Assist (`SLOG3 709 / SLOG3 CINE / HLG 709`, NEW in v4.6.1 — Beta):** Composes a 1D S-Log3/HLG contrast curve directly through Sony's native LCD calibration (`fc_bak_lut`) for exposure & contrast preview while recording flat Log — **zero impact on recorded video, photos, or HDMI!** *(Note: 1D VPH curve, approximate color/contrast preview rather than a full 3D matrix transform.)*
 
 | Hardware LCD False Color — `REC.709` | Hardware LCD False Color — `S-LOG3` |
 | :---: | :---: |
@@ -228,7 +229,7 @@ Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`*
 1. **Yêu cầu & Quy trình cắm cáp USB (QUAN TRỌNG):**
    - Cài driver **Zadig** (`WinUSB` hoặc `libusb-win32`) cho **CẢ HAI** mã USB của máy ảnh: **`054C:0D29`** (`ILCE-7C` Mass Storage) **và** **`054C:0336`** (`Sony USB Device` Service Mode — hiện ra trong Zadig ở lần đầu app chuyển máy sang Service Mode).
    - **Rút cáp USB ra trước** → bật máy chờ lên **Live View (2–3 giây)** → **sau đó mới cắm cáp USB** (chế độ Mass Storage).
-2. Mở **`ABayCine_v45.exe`** → chọn **`Thử trên RAM (Khuyên dùng)`** hoặc **`Auto-Boot`** → bấm **`Nạp vào Máy ảnh`** → rút cáp USB và dùng ngay.
+2. Mở **`ABayCine_v461.exe`** → chọn các mod tùy chọn trong mục **`Select Optional Mods (Opt-in)`** (`All Mods` hoặc `Stills Minimal`) → chọn **`Thử trên RAM (Khuyên dùng)`** hoặc **`Auto-Boot`** → bấm **`Nạp vào Máy ảnh`** → rút cáp USB và dùng ngay.
    - **Lưu ý Auto-Boot & Cách xử lý khi treo máy:** Sau khi cài **Auto-Boot**, bạn phải **rút pin ~5s rồi lắp lại, bật máy và đợi ~5–10 giây** để mod tự nạp. Nếu chẳng may **bị treo máy khi đang dùng Auto-Boot** (ví dụ đổi nhầm mode lúc bật Open Gate), **đừng hoảng** — Open Gate, 4:2:2, Bitrate và False Color **luôn khởi động ở trạng thái `OFF` (zin)** trên RAM; chỉ cần **Full Cold Reset** (**rút pin → gạt nguồn ON 5s xả tụ → gạt OFF → đợi 10s → lắp pin lại**) là máy lên bình thường. Muốn gỡ hẳn Auto-Boot thì cắm USB bấm **`Restore Stock`** trong app. *(Khuyên test tính năng Beta mới bằng **Pure RAM** trước, và tuyệt đối không rút cáp USB hay tháo pin giữa chừng lúc đang nạp/gỡ Auto-Boot vì hiện chưa có công cụ cứu brick phần cứng.)*
 3. **Thao tác trên máy:**
    - **Nút Thùng rác** (ngoài Live View) hoặc **Vuốt từ mép trên xuống** = Mở / đóng **ABayCine Menu** (`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`). Trong **Playback**, nút Thùng rác hoạt động 100% như nút **Xóa ảnh zin**!
@@ -251,9 +252,9 @@ Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`*
 - [x] **Sony VENICE / FX6 `BIG 6 (Home)` Screen + `REC Auto AWB/AE Lock`** — Included in `v4.3`.
 - [x] **4K 200Mbps High 4:2:2 (10-bit coded) + Open Gate 3:2 (4K 24p + Auto `3:2 File Tag`) + Hardware LCD False Color (`Rec.709 / S-Log3 / Atomos / Skin` + 15-step IRE Legend)** — Included in `v4.4 / v4.4.1` (Hardware Verified!).
 - [x] **56 Built-in Hardware 3D LUTs + 10-Axis Live Tune (`/proc/cine_lut`) + Luxury Cinema HUD v3 + Full 3D `.CUBE` Studio** — Included in `v4.5` (Hardware Verified!).
-- [ ] **v4.6 — Open Gate Live View Desqueeze, 6K Oversampled 4K 30p (No 1.2× Crop) & Monitor-Only S-Log3/HLG LCD LUT.**
-- [ ] **v4.7 — Focus Bracketing (`4 PHOTO` tab) & MIT FW 2.03 Ports (`RearLcd60fps`, `SLog3Ext`, `MovieNR`, `SilentShutterUnlock`).**
-- [ ] **v4.8 — Hardware Hold-Key Auto-Boot Safe Mode (boot 100% stock without PC/SD) & Native `MenuA7C2` Tab 7 Integration.**
+- [x] **Luxury Rounded OLED `CineMenu`, Opt-in Optional Mods (`All` / `Stills Minimal`), Monitor-Only 1D Log Display Assist (`SLOG3 709 / SLOG3 CINE / HLG 709`, Beta) & Burst-Safe ~2–3s Double Exposure (`AVG FAST` + `captureStatus()` guard)** — Included in `v4.6 / v4.6.1` (Hardware Verified!).
+- [ ] **v4.7 — Open Gate `3:2 + LV` Live View Desqueeze, In-Camera Focus Bracketing (`4 PHOTO`), Fast USB Binary Deploy (~10s) & Custom `.BIN` Pack Naming.**
+- [ ] **v4.8 — Hardware Hold-Key Auto-Boot Safe Mode (boot 100% stock without PC/SD), `RearLcd60fps` research & Native `MenuA7C2` Tab 7 Integration.**
 
 ---
 
