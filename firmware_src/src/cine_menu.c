@@ -7,27 +7,39 @@
  */
 #include "cine_state.h"
 
-/* Floating dialog geometry (640x480 OSD) */
-#define CM_X        52
-#define CM_Y        50
-#define CM_W        536
-#define CM_H        380
+/* Clean OLED Hairline geometry (640x480 OSD, safe 10px bezel margin) */
+#define CM_X            10
+#define CM_Y            10
+#define CM_W            620
+#define CM_H            460
+#define CM_TOP_LINE_Y   58
 
-#define CM_TAB_X    68
-#define CM_TAB_Y    108
-#define CM_TAB_W    134
-#define CM_TAB_H    42
-#define CM_TAB_GAP  7
+/* Left tab column: x = 14..168, 5 clean hairline-separated tabs */
+#define CM_TAB_X        14
+#define CM_TAB_Y        66
+#define CM_TAB_W        154
+#define CM_TAB_H        72
+#define CM_TAB_GAP      1
 
-#define CM_ITEM_X   216
-#define CM_ITEM_Y   110
-#define CM_ITEM_W   356
-#define CM_ITEM_H   52
-#define CM_ITEM_GAP 10
+/* Right cascading panel: x = 176..626 (450 x 372) */
+#define CM_PANEL_X      176
+#define CM_PANEL_Y      66
+#define CM_PANEL_W      450
+#define CM_PANEL_H      372
+#define CM_HEADER_H     42
+
+/* Rows: 60px tall, separated by 1px hairlines (no boxy cards) */
+#define CM_ITEM_X       CM_PANEL_X
+#define CM_ITEM_Y       (CM_PANEL_Y + CM_HEADER_H)
+#define CM_ITEM_W       CM_PANEL_W
+#define CM_ITEM_H       60
+#define CM_ITEM_GAP     1
 #define CM_ITEMS_PER_TAB 4
 
-#define CM_CLOSE_X  (CM_X + CM_W - 44)
-#define CM_CLOSE_Y  (CM_Y + 12)
+#define CM_FOOTER_LINE_Y (CM_ITEM_Y + CM_ITEMS_PER_TAB * (CM_ITEM_H + CM_ITEM_GAP) + 14)
+
+#define CM_CLOSE_X  (CM_PANEL_X + CM_PANEL_W - 40)
+#define CM_CLOSE_Y  20
 #define CM_CLOSE_W  30
 #define CM_CLOSE_H  28
 
@@ -101,7 +113,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
                 (void)cine_lp_apply_slot(app, app->lp_ab_orig ? 0 : app->lp_sel);
             }
         } else if (item == 3) {
-            cine_fc_set_mode(app, (app->fc_mode + 1) % 5);
+            cine_fc_set_mode(app, (app->fc_mode + 1) % 7);
         }
     } else if (tab == CM_TAB_CINE) {
         if (item == 0) {
@@ -319,12 +331,14 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             (void)cine_str_append(val_buf, 0, val_cap,
                 (app->lp_sel == 0) ? "STOCK" : (app->lp_ab_orig ? "ORIG" : "LUT ON"));
         } else {
-            *out_name = "False Color LCD";
+            *out_name = "LCD Monitor";
             const char *fm = "OFF";
-            if (app->fc_mode == 1) fm = "REC.709";
-            else if (app->fc_mode == 2) fm = "S-LOG3";
-            else if (app->fc_mode == 3) fm = "ATOMOS";
-            else if (app->fc_mode == 4) fm = "SKIN";
+            if (app->fc_mode == 1) fm = "FC REC.709";
+            else if (app->fc_mode == 2) fm = "FC S-LOG3";
+            else if (app->fc_mode == 3) fm = "FC ATOMOS";
+            else if (app->fc_mode == 4) fm = "FC SKIN";
+            else if (app->fc_mode == 5) fm = "SLOG3->709";
+            else if (app->fc_mode == 6) fm = "HLG->709";
             (void)cine_str_append(val_buf, 0, val_cap, fm);
         }
     } else if (tab == CM_TAB_CINE) {
@@ -381,15 +395,66 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
     }
 }
 
+/* 1 = feature is active/ON, 0 = idle/OFF (drives the 6x6 emerald status dot) */
+static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
+    if (tab == CM_TAB_HUD) {
+        if (item == 0) return app->frame_guide != GUIDE_OFF;
+        if (item == 1) return app->matte_dim != 0;
+        if (item == 2) return app->center_mark != 0;
+        return app->rec_tally != 0;
+    }
+    if (tab == CM_TAB_LOOK) {
+        int lut_on = (app->lp_sel > 0 && !app->lp_ab_orig);
+        if (item == 0) return 0; /* action row: Open LookPicker */
+        if (item == 1) {
+            int32_t slot = (app->lp_sel > 0) ? app->lp_sel : app->lp_last_sel;
+            return lut_on && slot >= 1 && slot <= app->lp_active_count &&
+                   app->slot_adj[slot].strength10 > 0u;
+        }
+        if (item == 2) return lut_on;
+        return app->fc_mode != 0;
+    }
+    if (tab == CM_TAB_CINE) {
+        if (item == 0) return app->venc_bitrate != 0;
+        if (item == 1) return app->venc_422 != 0;
+        if (item == 2) return app->rec_lock_mode != 0;
+        return app->venc_opengate != 0;
+    }
+    if (tab == CM_TAB_PHOTO) {
+        if (item == 1) return app->dbl_auto_stage != 0;
+        return 0; /* Double Exposure / Preview / Focus Bracket are action rows */
+    }
+    if (item == 0) return app->opt_hold_trash != 0;
+    if (item == 1) return app->opt_swipe_picker != 0;
+    if (item == 2) return app->opt_swipe_menu != 0;
+    return 0; /* Reset All Mods */
+}
+
 void cine_menu_render(struct cine_app *app) {
     struct ui_ctx *ui = &app->ui;
     ui_begin_frame(ui);
 
-    ui_rounded_box(ui, CM_X, CM_Y, CM_W, CM_H, CINE_COL_BG_GLASS, CINE_COL_BORDER);
+    /* ABayCine Obsidian & Champagne Gold palette (OLED hairline restyle) */
+    static const unsigned char kMenuObsidian[4]  = {   7,   9,  12, 245 };
+    static const unsigned char kMenuHairline[4]  = {  32,  38,  50, 255 };
+    static const unsigned char kMenuElevated[4]  = {  28,  33,  44, 255 };
+    static const unsigned char kMenuGold[4]      = { 232, 168,  56, 255 };
+    static const unsigned char kMenuGoldDim[4]   = { 126,  92,  32, 255 };
+    static const unsigned char kMenuEmerald[4]   = {  52, 211, 153, 255 };
+    static const unsigned char kMenuWhite[4]     = { 248, 250, 252, 255 };
+    static const unsigned char kMenuSilver[4]    = { 210, 218, 230, 255 };
+    static const unsigned char kMenuSlate[4]     = { 123, 134, 152, 255 };
+    static const unsigned char kMenuPill[4]      = {  18,  22,  31, 255 };
+    static const unsigned char kMenuPillFocus[4] = {  35,  41,  54, 255 };
+    static const unsigned char kMenuPillOn[4]    = {  16,  38,  34, 255 };
 
-    ui_rounded_pill(ui, CM_X + 16, CM_Y + 16, 6, 18, CINE_COL_AMBER);
-    ui_text(ui, CM_X + 30, CM_Y + 10, 220, 30, "ABAYCINE  MENU",
-            CINE_COL_TEXT_WHITE, HALIGN_LEFT, 0.85f);
+    /* 1. Deep OLED Obsidian backdrop with 1px hairline frame (melts into bezel) */
+    ui_rect(ui, CM_X, CM_Y, CM_W, CM_H, kMenuObsidian, kMenuHairline, 1);
+
+    /* 2. Slim top bar: gold accent + brand + active LUT badge + close */
+    ui_rect(ui, CM_X + 12, CM_Y + 13, 3, 20, kMenuGold, 0, 0);
+    ui_text(ui, CM_X + 22, CM_Y + 9, 260, 28, "ABAYCINE  MENU",
+            kMenuWhite, HALIGN_LEFT, 0.84f);
 
     char badge[36];
     int bp = 0;
@@ -398,54 +463,98 @@ void cine_menu_render(struct cine_app *app) {
     } else {
         bp = cine_utf8_copy(badge, bp, 36, app->look_names[app->lp_sel], 16);
     }
-    ui_rounded_pill(ui, CM_X + 324, CM_Y + 12, 156, 26, CINE_COL_BG_CARD);
-    ui_text(ui, CM_X + 330, CM_Y + 12, 144, 26, badge,
-            (app->lp_sel > 0 && !app->lp_ab_orig) ? CINE_COL_AMBER : CINE_COL_TEXT_DIM,
-            HALIGN_CENTER, 0.70f);
+    {
+        int lut_active = (app->lp_sel > 0 && !app->lp_ab_orig);
+        ui_rounded_pill(ui, CM_PANEL_X + CM_PANEL_W - 234, CM_Y + 10, 184, 28,
+                        lut_active ? kMenuPillOn : kMenuPill);
+        ui_text(ui, CM_PANEL_X + CM_PANEL_W - 228, CM_Y + 10, 172, 28, badge,
+                lut_active ? kMenuGold : kMenuSlate, HALIGN_CENTER, 0.70f);
+    }
 
-    ui_rounded_pill(ui, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H, CINE_COL_BG_CARD);
+    ui_rounded_pill(ui, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H, kMenuElevated);
     ui_text(ui, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H, "X",
-            CINE_COL_TEXT_WHITE, HALIGN_CENTER, 0.78f);
+            kMenuSilver, HALIGN_CENTER, 0.78f);
 
-    ui_rect(ui, CM_X + 14, CM_Y + 46, CM_W - 28, 1, CINE_COL_BORDER, 0, 0);
+    ui_rect(ui, CM_TAB_X, CM_TOP_LINE_Y, 612, 1, kMenuHairline, 0, 0);
 
+    /* 3. Left column: 5 clean tabs separated by 1px hairlines */
     static const char kTabNames[CM_TAB_COUNT][12] = {
-        "1  HUD", "2  LOOK", "3  CINE", "4  PHOTO", "5  SYS"
+        "1 HUD", "2 LOOK", "3 CINE", "4 PHOTO", "5 SYS"
     };
     for (int t = 0; t < CM_TAB_COUNT; t++) {
         int ty = CM_TAB_Y + t * (CM_TAB_H + CM_TAB_GAP);
         int selected = (app->cm_tab == t);
-        int focused  = selected && (app->cm_focus_col == 0);
-        const unsigned char *bg = focused ? CINE_COL_AMBER
-                                : (selected ? CINE_COL_AMBER_DIM : CINE_COL_BG_CARD);
-        const unsigned char *fg = focused ? CINE_COL_TEXT_DARK : CINE_COL_TEXT_WHITE;
-        ui_rounded_pill(ui, CM_TAB_X, ty, CM_TAB_W, CM_TAB_H, bg);
-        ui_text(ui, CM_TAB_X + 12, ty, CM_TAB_W - 24, CM_TAB_H,
-                kTabNames[t], fg, HALIGN_LEFT, 0.78f);
+        if (selected) {
+            ui_rect(ui, CM_TAB_X, ty, CM_TAB_W, CM_TAB_H, kMenuElevated, 0, 0);
+            ui_rect(ui, CM_TAB_X, ty, 3, CM_TAB_H,
+                    (app->cm_focus_col == 0) ? kMenuGold : kMenuGoldDim, 0, 0);
+        }
+        ui_text(ui, CM_TAB_X + 16, ty, CM_TAB_W - 24, CM_TAB_H,
+                kTabNames[t], selected ? kMenuWhite : kMenuSilver,
+                HALIGN_LEFT, 0.80f);
+        ui_rect(ui, CM_TAB_X, ty + CM_TAB_H, CM_TAB_W, 1, kMenuHairline, 0, 0);
     }
+    ui_text(ui, CM_TAB_X, CM_TAB_Y + CM_TAB_COUNT * (CM_TAB_H + CM_TAB_GAP) + 6,
+            CM_TAB_W, 22, "v4.6", kMenuSlate, HALIGN_CENTER, 0.56f);
 
-    ui_rect(ui, CM_TAB_X + CM_TAB_W + 7, CM_TAB_Y, 1, 240, CINE_COL_BORDER, 0, 0);
+    /* 4. Right cascading panel: border glows gold when focused, hairline otherwise */
+    ui_rect(ui, CM_PANEL_X, CM_PANEL_Y, CM_PANEL_W, CM_PANEL_H, kMenuObsidian,
+            (app->cm_focus_col == 1) ? kMenuGold : kMenuHairline, 1);
 
+    /* Clean cascading header: "< 1 HUD" / "< 2 LOOK" / ... */
+    char header[24];
+    int hp = cine_str_append(header, 0, sizeof(header), "< ");
+    (void)cine_str_append(header, hp, sizeof(header), kTabNames[app->cm_tab]);
+    ui_text(ui, CM_PANEL_X + 16, CM_PANEL_Y, CM_PANEL_W - 32, CM_HEADER_H,
+            header, (app->cm_focus_col == 1) ? kMenuGold : kMenuSilver,
+            HALIGN_LEFT, 0.84f);
+    ui_rect(ui, CM_PANEL_X + 1, CM_PANEL_Y + CM_HEADER_H - 1, CM_PANEL_W - 2, 1,
+            kMenuHairline, 0, 0);
+
+    /* 5. Spacious 60px rows: title left, emerald dot + right-aligned value pill */
     for (int i = 0; i < CM_ITEMS_PER_TAB; i++) {
         int iy = CM_ITEM_Y + i * (CM_ITEM_H + CM_ITEM_GAP);
         int focused = (app->cm_focus_col == 1 && app->cm_item == i);
-        const unsigned char *bg = focused ? CINE_COL_AMBER : CINE_COL_BG_CARD;
-        const unsigned char *fg = focused ? CINE_COL_TEXT_DARK : CINE_COL_TEXT_WHITE;
-        const unsigned char *vf = focused ? CINE_COL_TEXT_DARK : CINE_COL_AMBER;
+        int is_on = menu_item_is_on(app, app->cm_tab, i);
 
-        ui_rounded_pill(ui, CM_ITEM_X, iy, CM_ITEM_W, CM_ITEM_H, bg);
+        if (focused) {
+            ui_rect(ui, CM_PANEL_X + 1, iy, CM_PANEL_W - 2, CM_ITEM_H,
+                    kMenuElevated, 0, 0);
+            ui_rect(ui, CM_PANEL_X + 1, iy, 3, CM_ITEM_H, kMenuGold, 0, 0);
+        }
+
         const char *nm = "";
         char vl[24];
         get_item_label_val(app, app->cm_tab, i, &nm, vl, 24);
-        ui_text(ui, CM_ITEM_X + 14, iy, 224, CM_ITEM_H, nm, fg, HALIGN_LEFT, 0.76f);
-        ui_text(ui, CM_ITEM_X + 240, iy, 104, CM_ITEM_H, vl, vf, HALIGN_RIGHT, 0.74f);
+        ui_text(ui, CM_PANEL_X + 20, iy, 236, CM_ITEM_H, nm,
+                focused ? kMenuWhite : kMenuSilver, HALIGN_LEFT, 0.78f);
+
+        int pill_x = CM_PANEL_X + CM_PANEL_W - 24 - 164;
+        if (is_on) {
+            ui_rect(ui, pill_x - 16, iy + (CM_ITEM_H - 6) / 2, 6, 6,
+                    kMenuEmerald, 0, 0);
+        }
+        ui_rounded_pill(ui, pill_x, iy + 16, 164, 28,
+                        is_on ? kMenuPillOn : (focused ? kMenuPillFocus : kMenuPill));
+        ui_text(ui, pill_x + 10, iy + 16, 144, 28, vl,
+                is_on ? kMenuEmerald : (focused ? kMenuSilver : kMenuSlate),
+                HALIGN_RIGHT, 0.72f);
+
+        if (i < CM_ITEMS_PER_TAB - 1) {
+            ui_rect(ui, CM_PANEL_X + 16, iy + CM_ITEM_H, CM_PANEL_W - 32, 1,
+                    kMenuHairline, 0, 0);
+        }
     }
 
+    /* 6. Footer key hints inside the panel */
+    ui_rect(ui, CM_PANEL_X + 16, CM_FOOTER_LINE_Y, CM_PANEL_W - 32, 1,
+            kMenuHairline, 0, 0);
     const char *hint = (app->cm_focus_col == 0)
         ? "UP/DN: Tab   RIGHT/OK: Enter   TRASH/MENU: Close"
         : "UP/DN: Item   OK: Toggle   LEFT: Tabs   TRASH: Close";
-    ui_text(ui, CM_X + 16, CM_Y + CM_H - 28, CM_W - 32, 22,
-            hint, CINE_COL_TEXT_DIM, HALIGN_CENTER, 0.64f);
+    ui_text(ui, CM_PANEL_X + 16, CM_FOOTER_LINE_Y + 1, CM_PANEL_W - 32,
+            CM_PANEL_Y + CM_PANEL_H - CM_FOOTER_LINE_Y - 1,
+            hint, kMenuSlate, HALIGN_CENTER, 0.64f);
 
     /* 5. Canon/Fuji Auto Double Exposure Live View Pill */
     if (app->dbl_busy || app->dbl_auto_stage > 0 || app->dbl_saved_until_ms) {
@@ -841,7 +950,7 @@ void cine_hud_render(struct cine_app *app) {
     int need_hud = (app->frame_guide != GUIDE_OFF ||
                     app->center_mark != 0 ||
                     app->rec_tally != 0 ||
-                    app->fc_mode > 0 ||
+                    (app->fc_mode >= 1 && app->fc_mode <= 4) ||
                     app->dbl_auto_stage > 0 ||
                     app->dbl_busy != 0 ||
                     app->dbl_saved_until_ms != 0u);
@@ -904,7 +1013,7 @@ void cine_hud_render(struct cine_app *app) {
     }
 
     /* 4b. Hardware LCD False Color 15-step IRE Legend (drawn on Live View when active) */
-    if (app->fc_mode > 0 && app->rec_tally != 2) {
+    if (app->fc_mode >= 1 && app->fc_mode <= 4 && app->rec_tally != 2) {
         cine_fc_render_legend(app, ui);
     }
 

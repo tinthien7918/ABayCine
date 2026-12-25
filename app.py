@@ -1,5 +1,5 @@
 """
-ABayCine v4.4.1 — Standalone Desktop App for Sony ILCE-7C FW 2.03
+ABayCine v4.6 — Standalone Desktop App for Sony ILCE-7C FW 2.03
 """
 from __future__ import annotations
 
@@ -27,16 +27,32 @@ class Api:
     def check_usb(self) -> dict:
         return check_camera_usb()
 
-    def install_mod(self, mode: str) -> dict:
+    def install_mod(self, mode: str, selected_mods: list | None = None) -> dict:
+        if mode == "ram":
+            return self.deploy_ram(selected_mods)
+        return self.install_autoboot(selected_mods)
+
+    def deploy_ram(self, selected_mods: list | None = None) -> dict:
         dep = None
         try:
             dep = FW203Deployer(log_fn=self._log)
-            if mode == "ram":
-                msg = dep.install_ram()
-            else:
-                msg = dep.install_autoboot()
+            msg = dep.deploy_ram_preview(selected_mods)
             return {"ok": True, "message": msg}
         except Exception as exc:
+            self._log(f"ERROR: {exc}")
+            return {"ok": False, "message": str(exc)}
+        finally:
+            if dep is not None:
+                dep.tr.reset_conn()
+
+    def install_autoboot(self, selected_mods: list | None = None) -> dict:
+        dep = None
+        try:
+            dep = FW203Deployer(log_fn=self._log)
+            msg = dep.install_autoboot(selected_mods)
+            return {"ok": True, "message": msg}
+        except Exception as exc:
+            self._log(f"ERROR: {exc}")
             return {"ok": False, "message": str(exc)}
         finally:
             if dep is not None:
@@ -49,6 +65,7 @@ class Api:
             msg = dep.restore_stock()
             return {"ok": True, "message": msg}
         except Exception as exc:
+            self._log(f"ERROR: {exc}")
             return {"ok": False, "message": str(exc)}
         finally:
             if dep is not None:
@@ -209,7 +226,7 @@ def main() -> None:
     api = Api()
     ui_path = resource_dir() / "ui" / "index.html"
     win = webview.create_window(
-        "ABayCine v4.4.1 — Sony α7C Cinema Suite",
+        "ABayCine v4.6 — Sony α7C Cinema Suite",
         url=ui_path.as_uri(),
         js_api=api,
         width=960,

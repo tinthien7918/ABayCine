@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABayCine v4.4.1 — Sony α7C Cinema Suite</title>
+  <title>ABayCine v4.6 — Sony α7C Cinema Suite</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -178,6 +178,7 @@
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 12px;
+      align-items: start;
     }
     .card {
       background: var(--card);
@@ -232,6 +233,88 @@
     .btn-cta:hover:not(:disabled) { filter: brightness(1.07); }
     .btn-cta:disabled { opacity: 0.45; cursor: not-allowed; }
     .ready-note { font-size: 11px; color: var(--teal); text-align: center; margin-top: 8px; }
+
+    /* Opt-in Optional Mods */
+    .opt-mods {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+    .opt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .opt-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .opt-presets { display: flex; gap: 4px; flex-shrink: 0; }
+    .preset-pill {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: #10141d;
+      color: var(--dim);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s;
+      white-space: nowrap;
+    }
+    .preset-pill:hover:not(:disabled) { color: var(--text); border-color: rgba(232, 132, 76, 0.45); }
+    .preset-pill.active {
+      background: rgba(232, 132, 76, 0.16);
+      border-color: rgba(232, 132, 76, 0.55);
+      color: #f6ad7b;
+    }
+    .preset-pill:disabled { opacity: 0.5; cursor: not-allowed; }
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 6px;
+    }
+    .opt-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: #10141d;
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .opt-item:hover { border-color: rgba(232, 132, 76, 0.4); }
+    .opt-item input[type="checkbox"] {
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .opt-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .opt-item.checked {
+      border-color: rgba(232, 132, 76, 0.35);
+      background: rgba(232, 132, 76, 0.09);
+      color: #f1f5f9;
+    }
+    .opt-note {
+      margin-top: 6px;
+      font-size: 9.8px;
+      line-height: 1.3;
+      color: var(--dim);
+    }
 
     .feat-list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-top: 8px; }
     .feat-list li {
@@ -666,7 +749,7 @@
           <div class="logo">α7C</div>
           <div>
             <h1>ABayCine</h1>
-            <span>v4.4.1 · Cinema Suite</span>
+            <span>v4.6 · Cinema Suite</span>
           </div>
         </div>
         <nav class="nav">
@@ -701,6 +784,24 @@
               <button id="mAuto" class="seg-btn" onclick="setMode('autoboot')">Auto-Boot</button>
             </div>
             <div class="hint" id="modeHint">100% Safe · Runs purely in RAM · 5s battery pull restores stock</div>
+            <div class="opt-mods">
+              <div class="opt-head">
+                <span id="optTitle" class="opt-title">Select Optional Mods (Opt-in)</span>
+                <div class="opt-presets">
+                  <button type="button" id="presetAll" class="preset-pill active" onclick="applyModPreset('all')">All Mods</button>
+                  <button type="button" id="presetMin" class="preset-pill" onclick="applyModPreset('minimal')">Stills Minimal</button>
+                </div>
+              </div>
+              <div id="optModsGrid" class="opt-grid">
+                <label class="opt-item checked"><input type="checkbox" class="opt-chk" value="MenuA7C2.mod" checked onchange="onModCheckChange()"><span>MenuA7C2</span></label>
+                <label class="opt-item checked"><input type="checkbox" class="opt-chk" value="MenuTouchFull.mod" checked onchange="onModCheckChange()"><span>MenuTouchFull</span></label>
+                <label class="opt-item checked"><input type="checkbox" class="opt-chk" value="ScreenCal.mod" checked onchange="onModCheckChange()"><span>ScreenCal</span></label>
+                <label class="opt-item checked"><input type="checkbox" class="opt-chk" value="SoftSkinMenu.mod" checked onchange="onModCheckChange()"><span>SoftSkinMenu</span></label>
+                <label class="opt-item checked"><input type="checkbox" class="opt-chk" value="ShutterSound.mod" checked onchange="onModCheckChange()"><span>ShutterSound</span></label>
+                <label class="opt-item checked"><input type="checkbox" class="opt-chk" value="AspectCrop.mod" checked onchange="onModCheckChange()"><span>AspectCrop</span></label>
+              </div>
+              <div id="optNote" class="opt-note">Core files &amp; CineA7C are always deployed. Unchecked optional mods are removed automatically.</div>
+            </div>
             <button id="btnInstall" class="btn-cta" onclick="runInstall()">⬇ Install to Camera</button>
             <div class="ready-note">✓ FW 2.03 verified · Completely reversible</div>
           </div>
@@ -755,7 +856,7 @@
         <div class="console-card">
           <div class="console-hdr">ACTIVITY CONSOLE LOG</div>
           <div id="logBox" class="log-box">
-            <div id="logReadyLine">[READY] ABayCine v4.4.1 ready. Power on to Live View, then connect USB (Mass Storage).</div>
+            <div id="logReadyLine">[READY] ABayCine v4.6 ready. Power on to Live View, then connect USB (Mass Storage).</div>
           </div>
         </div>
       </section>
@@ -821,7 +922,7 @@
 
         <div class="statusbar">
           <span id="sndStatus">Import a shutter audio clip, preview how it sounds on α7C, then push directly to SD:/SOUNDS/.</span>
-          <span>ABayCine v4.4.1 · <b>READY</b></span>
+          <span>ABayCine v4.6 · <b>READY</b></span>
         </div>
       </section>
 
@@ -891,7 +992,7 @@
 
         <div class="statusbar">
           <span id="lutStatus">Chọn file .CUBE / .BIN rồi bấm Push to /ZVC/ để chép thẳng vào thẻ nhớ SD.</span>
-          <span>ABayCine v4.4.1 · <b>READY</b></span>
+          <span>ABayCine v4.6 · <b>READY</b></span>
         </div>
       </section>
     </main>
@@ -920,6 +1021,10 @@
         mAuto: 'Auto-Boot',
         hintRam: '100% Safe · Runs purely in RAM · 5s battery pull restores stock',
         hintAuto: 'Auto-loads on every boot · Fully removable via Restore Stock',
+        optTitle: 'Select Optional Mods (Opt-in)',
+        presetAll: 'All Mods',
+        presetMin: 'Stills Minimal',
+        optNote: 'Core files & CineA7C are always deployed. Unchecked optional mods are removed automatically.',
         btnInstall: '⬇ Install to Camera',
         readyNote: '✓ FW 2.03 verified · Completely reversible',
         featTitle: 'Quick Camera Controls',
@@ -940,7 +1045,7 @@
         guideOgText: 'Toggle Open Gate ON/OFF <b>only in Photo mode (P/A/S/M)</b>, then switch to <b>Movie 4K 24p NTSC</b>.',
         guideResetTitle: '3. Full Cold Reset',
         guideResetText: 'If frozen: pull battery → power ON <b>5s</b> → power OFF → wait <b>10s</b> → reinsert battery.',
-        logReady: '[READY] ABayCine v4.4.1 ready. Power on to Live View, then connect USB (Mass Storage).',
+        logReady: '[READY] ABayCine v4.6 ready. Power on to Live View, then connect USB (Mass Storage).',
         lutTitle: 'LUT Library (ZVC LOOKS)',
         dropStrong: '⬆ Import .CUBE / .BIN',
         dropSpan: 'Supports 1D/3D .CUBE (17/33/65) &amp; .BIN packs',
@@ -990,6 +1095,10 @@
         mAuto: 'Auto-Boot',
         hintRam: 'An toàn 100% · Chạy thuần trên RAM · Tháo pin 5s về zin',
         hintAuto: 'Tự khởi chạy mỗi khi bật máy · Gỡ sạch bằng Restore Stock',
+        optTitle: 'Chọn Mod tùy chọn (Opt-in)',
+        presetAll: 'Tất cả Mod',
+        presetMin: 'Tối giản (Ảnh)',
+        optNote: 'File lõi & CineA7C luôn được nạp. Mod bỏ chọn sẽ tự động bị gỡ khi nạp.',
         btnInstall: '⬇ Nạp vào Máy ảnh',
         readyNote: '✓ Đã xác thực FW 2.03 · Khôi phục zin 100%',
         featTitle: 'Phím tắt nhanh trên máy ảnh',
@@ -1010,7 +1119,7 @@
         guideOgText: 'Chỉ bật/tắt Open Gate <b>ở chế độ Ảnh (P/A/S/M)</b>, sau đó chuyển sang <b>Quay phim 4K 24p NTSC</b>.',
         guideResetTitle: '3. Cold Reset khi máy bị treo',
         guideResetText: 'Nếu bị treo: tháo pin → bật nguồn <b>5 giây</b> → tắt nguồn → chờ <b>10 giây</b> → lắp pin lại.',
-        logReady: '[SẴN SÀNG] ABayCine v4.4.1 sẵn sàng. Bật máy lên Live View rồi cắm cáp USB (Mass Storage).',
+        logReady: '[SẴN SÀNG] ABayCine v4.6 sẵn sàng. Bật máy lên Live View rồi cắm cáp USB (Mass Storage).',
         lutTitle: 'Thư viện LUT (ZVC LOOKS)',
         dropStrong: '⬆ Nạp file .CUBE / .BIN',
         dropSpan: 'Hỗ trợ 1D/3D .CUBE (17/33/65) &amp; gói .BIN',
@@ -1063,6 +1172,10 @@
       document.getElementById('mRam').textContent = t.mRam;
       document.getElementById('mAuto').textContent = t.mAuto;
       document.getElementById('modeHint').textContent = installMode === 'ram' ? t.hintRam : t.hintAuto;
+      document.getElementById('optTitle').textContent = t.optTitle;
+      document.getElementById('presetAll').textContent = t.presetAll;
+      document.getElementById('presetMin').textContent = t.presetMin;
+      document.getElementById('optNote').textContent = t.optNote;
       document.getElementById('btnInstall').textContent = t.btnInstall;
       document.querySelector('.ready-note').textContent = t.readyNote;
       document.querySelectorAll('#tabMod .card-title')[1].textContent = t.featTitle;
@@ -1135,6 +1248,42 @@
       document.getElementById('modeHint').textContent = m === 'ram' ? I18N[lang].hintRam : I18N[lang].hintAuto;
     }
 
+    /* ---------------- Opt-in Optional Mods ---------------- */
+    const STILLS_MINIMAL_MODS = ['MenuTouchFull.mod', 'ScreenCal.mod', 'SoftSkinMenu.mod'];
+
+    function getSelectedMods() {
+      return Array.from(document.querySelectorAll('#optModsGrid .opt-chk:checked')).map(c => c.value);
+    }
+
+    function syncOptCards() {
+      document.querySelectorAll('#optModsGrid .opt-item').forEach(lbl => {
+        const chk = lbl.querySelector('.opt-chk');
+        lbl.classList.toggle('checked', !!(chk && chk.checked));
+      });
+    }
+
+    function syncPresetState() {
+      const sel = getSelectedMods();
+      const total = document.querySelectorAll('#optModsGrid .opt-chk').length;
+      const isAll = sel.length === total;
+      const isMin = sel.length === STILLS_MINIMAL_MODS.length && STILLS_MINIMAL_MODS.every(m => sel.includes(m));
+      document.getElementById('presetAll').classList.toggle('active', isAll);
+      document.getElementById('presetMin').classList.toggle('active', isMin);
+    }
+
+    function applyModPreset(kind) {
+      document.querySelectorAll('#optModsGrid .opt-chk').forEach(c => {
+        c.checked = kind === 'all' ? true : STILLS_MINIMAL_MODS.includes(c.value);
+      });
+      syncOptCards();
+      syncPresetState();
+    }
+
+    function onModCheckChange() {
+      syncOptCards();
+      syncPresetState();
+    }
+
     function addLog(msg, cls = '') {
       const box = document.getElementById('logBox');
       const div = document.createElement('div');
@@ -1148,6 +1297,7 @@
       busy = b;
       document.getElementById('btnInstall').disabled = b;
       document.getElementById('btnRestore').disabled = b;
+      document.querySelectorAll('.preset-pill, .opt-chk').forEach(el => { el.disabled = b; });
     }
 
     async function pollUsb() {
@@ -1172,7 +1322,10 @@
       setBusy(true);
       addLog(installMode === 'autoboot' ? I18N[lang].logStartAuto : I18N[lang].logStartRam);
       try {
-        const res = await window.pywebview.api.install_mod(installMode);
+        const selectedMods = getSelectedMods();
+        const res = installMode === 'autoboot'
+          ? await window.pywebview.api.install_autoboot(selectedMods)
+          : await window.pywebview.api.deploy_ram(selectedMods);
         if (res && res.ok) {
           addLog(I18N[lang].logDone, 'log-ok');
         } else {
@@ -1721,6 +1874,8 @@
 
     async function initApp() {
       setLang('en');
+      syncOptCards();
+      syncPresetState();
       if (window.pywebview && window.pywebview.api) {
         looks = await window.pywebview.api.get_builtin_luts();
         renderLutList();

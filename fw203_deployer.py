@@ -20,6 +20,16 @@ SONY_VID = 0x054C
 PID_MSC = 0x0D29
 PID_SERVICE = 0x0336
 
+# Opt-in community modules. Core files + CineA7C_v3.mod are always deployed.
+OPTIONAL_MODS: tuple[str, ...] = (
+    "MenuA7C2.mod",
+    "MenuTouchFull.mod",
+    "ScreenCal.mod",
+    "SoftSkinMenu.mod",
+    "ShutterSound.mod",
+    "AspectCrop.mod",
+)
+
 
 def resource_dir() -> Path:
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
@@ -27,11 +37,31 @@ def resource_dir() -> Path:
     return Path(__file__).resolve().parent
 
 
+def _get_usb_backend():
+    """Return an explicit libusb1 backend from libusb_package and expose its DLL dir on Windows."""
+    try:
+        import libusb_package  # type: ignore
+        lib_path = libusb_package.get_library_path()
+        if lib_path:
+            lib_dir = str(Path(lib_path).resolve().parent)
+            if lib_dir not in os.environ.get("PATH", ""):
+                os.environ["PATH"] = lib_dir + os.pathsep + os.environ.get("PATH", "")
+            if hasattr(os, "add_dll_directory"):
+                try:
+                    os.add_dll_directory(lib_dir)
+                except OSError:
+                    pass
+        return libusb_package.get_libusb1_backend()
+    except Exception:
+        return None
+
+
 def check_camera_usb() -> dict:
     """Detect Sony ILCE-7C over USB (Mass Storage 0x0D29 or Service Mode 0x0336)."""
     try:
         import usb.core
-        dev = usb.core.find(idVendor=SONY_VID, idProduct=PID_MSC)
+        backend = _get_usb_backend()
+        dev = usb.core.find(idVendor=SONY_VID, idProduct=PID_MSC, backend=backend)
         if dev is not None:
             return {
                 "connected": True,
@@ -39,7 +69,7 @@ def check_camera_usb() -> dict:
                 "mode": "Mass Storage",
                 "ready": True,
             }
-        dev = usb.core.find(idVendor=SONY_VID, idProduct=PID_SERVICE)
+        dev = usb.core.find(idVendor=SONY_VID, idProduct=PID_SERVICE, backend=backend)
         if dev is not None:
             return {
                 "connected": True,
@@ -55,7 +85,13 @@ def check_camera_usb() -> dict:
 class CamTransport:
     """Thin wrapper over bundled fw203_vendor/cam.py."""
 
-    def __init__(self) -> None:
+    def __init__(self, log_fn: Callable[[str], None] | None = None) -> None:
+        _get_usb_backend()
+        if log_fn:
+            log_fn(
+                "Connecting to α7C (054C:0D29 -> Service Mode 054C:0336; "
+                "if this waits, bind Zadig WinUSB/libusb-win32 to BOTH 'ILCE-7C' and 'Sony USB Device')..."
+            )
         vendor_dir = resource_dir() / "vendor"
         os.environ["PMCA_ROOT"] = str(vendor_dir)
         if str(vendor_dir) not in sys.path:
@@ -111,7 +147,7 @@ class FW203Deployer:
     def __init__(self, log_fn: Callable[[str], None] | None = None) -> None:
         self.payload_dir = resource_dir() / "payload"
         self.log = log_fn or (lambda _msg: None)
-        self.tr = CamTransport()
+        self.tr = CamTransport(log_fn=self.log)
 
     def verify_fw203(self) -> str:
         ver = self.tr.read_file("/version.txt").decode("ascii", errors="ignore").strip()
@@ -136,10 +172,44 @@ class FW203Deployer:
             self.tr.run_sh("mount -t tmpfs -o size=32M tmpfs /tmp_bt")
             self.tr.run_sh("mkdir -p /tmp_bt/mlv2 /tmp_bt/mods")
 
-    def install_ram(self) -> str:
+    @staticmethod
+    def _resolve_optional_mods(selected_mods: list[str] | None) -> list[str]:
+        """Return the canonical optional .mod names selected by the user.
+
+        None means the legacy/full selection (all 6 optional modules).
+        Unknown names are ignored; values may be given with or without '.mod'.
+        """
+        if selected_mods is None:
+            return list(OPTIONAL_MODS)
+        by_lower = {m.lower(): m for m in OPTIONAL_MODS}
+        wanted: set[str] = set()
+        for raw in selected_mods:
+            name = Path(str(raw)).name.strip()
+            if not name:
+                continue
+            if not name.lower().endswith(".mod"):
+                name += ".mod"
+            canonical = by_lower.get(name.lower())
+            if canonical:
+                wanted.add(canonical)
+        return [m for m in OPTIONAL_MODS if m in wanted]
+
+    def _cleanup_unselected_mods(self, remote_mods_dir: str, selected: list[str]) -> None:
+        """Remove optional .mod files that are not in the current selection."""
+        unselected = [m for m in OPTIONAL_MODS if m not in selected]
+        if not unselected:
+            return
+        paths = " ".join(f"{remote_mods_dir}/{m}" for m in unselected)
+        self.log(f"Removing unselected optional mods: {', '.join(unselected)}")
+        self.tr.run_sh(f"busybox rm -f {paths}")
+
+    def deploy_ram_preview(self, selected_mods: list[str] | None = None) -> str:
+        selected = self._resolve_optional_mods(selected_mods)
         self.log("Verifying Sony a7C FW 2.03...")
         self.verify_fw203()
         self._ensure_tmp_bt()
+
+        self._cleanup_unselected_mods("/tmp_bt/mods", selected)
 
         files = [
             ("core.bin", "/tmp_bt/mlv2/core.bin"),
@@ -147,14 +217,15 @@ class FW203Deployer:
             ("mlv2_guard_compact.elf", "/tmp_bt/mlv2_guard"),
             ("zvc_fl4_fw203.ko", "/tmp_bt/zvc_fl4.ko"),
             ("cine_venc_fw203.ko", "/tmp_bt/cine_venc.ko"),
-            ("MenuA7C2.mod", "/tmp_bt/mods/MenuA7C2.mod"),
-            ("MenuTouchFull.mod", "/tmp_bt/mods/MenuTouchFull.mod"),
-            ("ScreenCal.mod", "/tmp_bt/mods/ScreenCal.mod"),
-            ("SoftSkinMenu.mod", "/tmp_bt/mods/SoftSkinMenu.mod"),
-            ("ShutterSound.mod", "/tmp_bt/mods/ShutterSound.mod"),
-            ("AspectCrop.mod", "/tmp_bt/mods/AspectCrop.mod"),
-            ("CineA7C_v3.mod", "/tmp_bt/mods/CineA7C_v3.mod"),
         ]
+        for mod_name in selected:
+            files.append((mod_name, f"/tmp_bt/mods/{mod_name}"))
+        files.append(("CineA7C_v3.mod", "/tmp_bt/mods/CineA7C_v3.mod"))
+
+        self.log(
+            "Optional mods: "
+            + (", ".join(selected) if selected else "none (core + CineA7C only)")
+        )
         for local_name, remote_path in files:
             self.log(f"Uploading {local_name} -> {remote_path}...")
             data = (self.payload_dir / local_name).read_bytes()
@@ -218,7 +289,12 @@ class FW203Deployer:
 
         return "Pure-RAM deploy complete! Unplug USB cable to use immediately."
 
-    def install_autoboot(self) -> str:
+    def install_ram(self) -> str:
+        """Backward-compatible alias for deploy_ram_preview() (all optional mods)."""
+        return self.deploy_ram_preview(None)
+
+    def install_autoboot(self, selected_mods: list[str] | None = None) -> str:
+        selected = self._resolve_optional_mods(selected_mods)
         self.log("Verifying Sony a7C FW 2.03...")
         self.verify_fw203()
         self._ensure_tmp_bt()
@@ -227,6 +303,8 @@ class FW203Deployer:
         self.tr.run_sh(
             "mkdir -p /setting/a7c_boot /setting/a7c_boot/sd/a7c_boot /setting/a7c_boot/sd/mods"
         )
+        self._cleanup_unselected_mods("/setting/a7c_boot/sd/mods", selected)
+
         files = [
             ("a7c_preload.so", "/setting/a7c_boot/a7c_preload.so", "644"),
             ("a7c_bootd.elf", "/setting/a7c_boot/a7c_bootd.elf", "755"),
@@ -235,14 +313,15 @@ class FW203Deployer:
             ("mlv2_guard_compact.elf", "/setting/a7c_boot/sd/a7c_boot/mlv2_guard", "755"),
             ("zvc_fl4_fw203.ko", "/setting/a7c_boot/sd/a7c_boot/zvc_fl4.ko", "644"),
             ("cine_venc_fw203.ko", "/setting/a7c_boot/sd/a7c_boot/cine_venc.ko", "644"),
-            ("MenuA7C2.mod", "/setting/a7c_boot/sd/mods/MenuA7C2.mod", "644"),
-            ("MenuTouchFull.mod", "/setting/a7c_boot/sd/mods/MenuTouchFull.mod", "644"),
-            ("ScreenCal.mod", "/setting/a7c_boot/sd/mods/ScreenCal.mod", "644"),
-            ("SoftSkinMenu.mod", "/setting/a7c_boot/sd/mods/SoftSkinMenu.mod", "644"),
-            ("ShutterSound.mod", "/setting/a7c_boot/sd/mods/ShutterSound.mod", "644"),
-            ("AspectCrop.mod", "/setting/a7c_boot/sd/mods/AspectCrop.mod", "644"),
-            ("CineA7C_v3.mod", "/setting/a7c_boot/sd/mods/CineA7C_v3.mod", "644"),
         ]
+        for mod_name in selected:
+            files.append((mod_name, f"/setting/a7c_boot/sd/mods/{mod_name}", "644"))
+        files.append(("CineA7C_v3.mod", "/setting/a7c_boot/sd/mods/CineA7C_v3.mod", "644"))
+
+        self.log(
+            "Optional mods: "
+            + (", ".join(selected) if selected else "none (core + CineA7C only)")
+        )
         for local_name, remote_path, mode in files:
             self.log(f"Writing {local_name} -> {remote_path}...")
             data = (self.payload_dir / local_name).read_bytes()

@@ -26,6 +26,7 @@ def main() -> None:
         f"--add-data={(HERE / 'payload').as_posix()};payload",
         f"--add-data={(HERE / 'lut_packs_56').as_posix()};lut_packs_56",
         f"--add-data={(HERE / 'vendor').as_posix()};vendor",
+        f"--paths={(HERE / 'vendor').as_posix()}",
         "--collect-all=libusb_package",
         "--collect-submodules=Crypto",
         "--collect-submodules=Cryptodome",
@@ -34,6 +35,14 @@ def main() -> None:
         "--hidden-import=usb.backend.libusb1",
         "--hidden-import=usb.backend.libusb0",
         "--hidden-import=libusb_package",
+        "--hidden-import=yaml",
+        "--hidden-import=certifi",
+        "--hidden-import=configparser",
+        "--hidden-import=queue",
+        "--hidden-import=socket",
+        "--hidden-import=select",
+        "--hidden-import=ssl",
+        "--hidden-import=xml.dom.minidom",
         str(HERE / "app.py"),
     ]
     print("+", " ".join(cmd), flush=True)

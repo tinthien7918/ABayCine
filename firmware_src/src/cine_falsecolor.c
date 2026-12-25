@@ -136,6 +136,41 @@ static void fc_write_palette(struct cine_app *app, int pal_idx) {
     __sync_synchronize();
 }
 
+/* 2 Monitor-Only Display LUT curves (33 knots, 0..1023, full color — chroma NOT killed!) */
+static const uint16_t kMonLut[2][33] = {
+    /* 0: S-Log3 -> Rec.709 (crushes S-Log3 9.3% black floor, lifts mid-grey, filmic highlight rolloff) */
+    {    0u,    0u,    0u,   12u,   42u,   86u,  138u,  196u,  258u,  322u,  386u,
+       448u,  508u,  566u,  620u,  670u,  716u,  758u,  796u,  830u,  860u,  887u,
+       911u,  932u,  950u,  966u,  980u,  991u, 1000u, 1008u, 1014u, 1019u, 1023u },
+    /* 1: HLG -> Rec.709 (smooth BT.2100 HLG tone-map for standard LCD monitoring) */
+    {    0u,   18u,   44u,   78u,  118u,  164u,  214u,  266u,  320u,  374u,  428u,
+       480u,  530u,  578u,  624u,  667u,  707u,  745u,  780u,  812u,  842u,  869u,
+       894u,  916u,  936u,  954u,  970u,  984u,  996u, 1006u, 1014u, 1019u, 1023u },
+};
+
+static void fc_write_monitor_lut(struct cine_app *app, int lut_idx) {
+    if (!app->fc_panel_va || lut_idx < 0 || lut_idx >= 2) return;
+    /* Keep FULL COLOR: restore stock VPH chroma corrector */
+    volatile uint32_t *yc = (volatile uint32_t *)(app->fc_panel_va + FC_YC_OFF);
+    for (int i = 0; i < 4; i++) yc[i] = app->fc_bak_yc[i];
+
+    /* Write 33-knot 1D display tone curve identically into R, G, B panel LUTs */
+    for (int c = 0; c < 3; c++) {
+        volatile uint32_t *lut = (volatile uint32_t *)(app->fc_panel_va + kLutChOff[c]);
+        for (int w = 0; w < 17; w++) {
+            int k_even = w * 2;
+            int k_odd  = k_even + 1;
+            uint32_t word = app->fc_bak_lut[c][w];
+            word = (word & ~0x7ffu) | ((uint32_t)kMonLut[lut_idx][k_even] & 0x7ffu);
+            if (k_odd < 33) {
+                word = (word & ~(0x7ffu << 16)) | (((uint32_t)kMonLut[lut_idx][k_odd] & 0x7ffu) << 16);
+            }
+            lut[w] = word;
+        }
+    }
+    __sync_synchronize();
+}
+
 static void fc_restore_stock(struct cine_app *app) {
     if (!app->fc_bak_valid) return;
     if (!fc_map_panel(app)) return;
@@ -150,7 +185,7 @@ static void fc_restore_stock(struct cine_app *app) {
 }
 
 void cine_fc_set_mode(struct cine_app *app, int mode) {
-    if (mode < 0 || mode > 4) mode = 0;
+    if (mode < 0 || mode > 6) mode = 0;
     app->fc_mode = mode;
     if (mode == 0) {
         fc_restore_stock(app);
@@ -171,7 +206,11 @@ void cine_fc_set_mode(struct cine_app *app, int mode) {
         }
         app->fc_bak_valid = 1;
     }
-    fc_write_palette(app, mode - 1);
+    if (mode <= 4) {
+        fc_write_palette(app, mode - 1);
+    } else {
+        fc_write_monitor_lut(app, mode - 5);
+    }
     app->fc_last_ms = cine_now_ms();
 }
 
@@ -182,14 +221,21 @@ void cine_fc_tick(struct cine_app *app) {
     app->fc_last_ms = now;
 
     /* If Sony reprogrammed the LCD (e.g. after EVF switch or menu/playback), re-apply instantly */
-    volatile uint32_t *yc = (volatile uint32_t *)(app->fc_panel_va + FC_YC_OFF);
-    if (yc[0] != 0u || yc[1] != 0u) {
-        fc_write_palette(app, app->fc_mode - 1);
+    if (app->fc_mode <= 4) {
+        volatile uint32_t *yc = (volatile uint32_t *)(app->fc_panel_va + FC_YC_OFF);
+        if (yc[0] != 0u || yc[1] != 0u) {
+            fc_write_palette(app, app->fc_mode - 1);
+        }
+    } else {
+        volatile uint32_t *lut0 = (volatile uint32_t *)(app->fc_panel_va + FC_LUT_CH0_OFF);
+        if ((lut0[4] & 0x7ffu) != (uint32_t)kMonLut[app->fc_mode - 5][8]) {
+            fc_write_monitor_lut(app, app->fc_mode - 5);
+        }
     }
 }
 
 void cine_fc_render_legend(const struct cine_app *app, struct ui_ctx *ui) {
-    if (app->fc_mode <= 0) return;
+    if (app->fc_mode < 1 || app->fc_mode > 4) return;
     /* 15 grey steps (0..14) placed at 4 px/IRE across x=120..540 (box y=396..436) */
     static const uint16_t kStepX[16] = {
         0u, 15u, 44u, 73u, 102u, 132u, 161u, 190u,
