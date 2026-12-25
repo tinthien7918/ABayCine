@@ -278,6 +278,8 @@ struct cine_app {
     char     dbl_out_name[20];
     char     dbl_out_path[64];
     char     dbl_status[64];
+    char     dbl_pending[32];       /* Burst-safe debounce: wait for SD quiescence before decode/blend */
+    uint32_t dbl_pending_since_ms;  /* Timestamp when dbl_pending was first observed unchanged */
 
     /* GPU Bitmap Layer (GEN_CacheInsImg 480x320) for Ghost Overlay & Preview */
     void    *dbl_bmp_layer;
@@ -338,6 +340,7 @@ void cine_dbl_bmp_set_visible(struct cine_app *app, int vis);
 void cine_tel_init(struct cine_app *app);
 void cine_tel_tick(struct cine_app *app);
 void cine_tel_release_locks(struct cine_app *app);
+int  cine_tel_still_busy(struct cine_app *app);
 
 void cine_fc_set_mode(struct cine_app *app, int mode);
 void cine_fc_tick(struct cine_app *app);

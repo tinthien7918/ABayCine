@@ -75,9 +75,9 @@ static inline void dbl_munmap_work(void *ptr, uint32_t sz) {
 
 static const char *dbl_mode_str(int m) {
     static const char kModes[DBL_BLEND_COUNT][10] = {
-        "SCREEN", "AVERAGE", "BRIGHT", "ADDITIVE", "DARK"
+        "SCREEN", "AVG FAST", "BRIGHT", "ADDITIVE", "DARK"
     };
-    if (m < 0 || m >= DBL_BLEND_COUNT) return "SCREEN";
+    if (m < 0 || m >= DBL_BLEND_COUNT) return "AVG FAST";
     return kModes[m];
 }
 
@@ -340,7 +340,7 @@ static void dbl_scan_pair(struct cine_app *app) {
 }
 
 void cine_dbl_init(struct cine_app *app) {
-    app->dbl_mode = DBL_BLEND_SCREEN;
+    app->dbl_mode = DBL_BLEND_AVERAGE; /* Fast 4:2:2 DCT-domain blend (~2-3s for 24MP!) */
     app->dbl_mix_idx = 9; /* 100% default */
     app->dbl_cursor = 0;  /* Focus Auto 2-Shot */
     app->dbl_busy = 0;
@@ -351,6 +351,8 @@ void cine_dbl_init(struct cine_app *app) {
     app->dbl_saved_until_ms = 0u;
     app->dbl_work = (void *)0;
     app->dbl_baseline[0] = '\0';
+    app->dbl_pending[0] = '\0';
+    app->dbl_pending_since_ms = 0u;
     app->dbl_name_a[0] = '\0';
     app->dbl_name_b[0] = '\0';
     app->dbl_status[0] = '\0';
@@ -535,15 +537,30 @@ void cine_dbl_tick(struct cine_app *app) {
         return;
     }
 
-    /* Canon/Fuji Auto 2-Shot watcher: poll SD every 700ms on Live View */
-    if (app->dbl_auto_stage > 0 && !app->playback_active &&
-        (now - app->dbl_last_poll_ms) >= 700u) {
+    /* Canon/Fuji Auto 2-Shot watcher: poll SD ONLY on clean Live View (never while Preview/Menu is open!).
+     * Double hardware + SD safety guard:
+     * 1. Skip SD polling completely while Sony hardware captureStatus() is non-zero (burst/buffer active).
+     * 2. After capture is idle, require 1.0s of SD quiescence (no newer file) so burst flush finishes. */
+    if (app->dbl_auto_stage > 0 && app->active_view == CINE_VIEW_NONE && !app->playback_active &&
+        (int32_t)(now - app->dbl_last_poll_ms) >= 700) {
         app->dbl_last_poll_ms = now;
+        if (cine_tel_still_busy(app)) {
+            app->dbl_pending_since_ms = now;
+            return;
+        }
         struct dbl_fsys fs;
         cine_memset(&fs, 0, sizeof(fs));
         char pa[96], na[32], pb[96], nb[32];
         if (dbl_find_latest_two_jpgs(&fs, pa, na, pb, nb, (uint32_t *)0) == 0) {
-            if (dbl_str_cmp_ci(nb, app->dbl_baseline) != 0) {
+            if (dbl_str_cmp_ci(nb, app->dbl_baseline) == 0) {
+                app->dbl_pending[0] = '\0';
+            } else if (dbl_str_cmp_ci(nb, app->dbl_pending) != 0) {
+                /* New shot or active burst detected — wait for RTOS SD flush to settle */
+                dbl_str_copy(app->dbl_pending, sizeof(app->dbl_pending), nb);
+                app->dbl_pending_since_ms = now;
+            } else if ((now - app->dbl_pending_since_ms) >= 1000u) {
+                /* Hardware idle + SD quiet for >= 1.0s — safe to open & decode/blend! */
+                app->dbl_pending[0] = '\0';
                 dbl_str_copy(app->dbl_baseline, sizeof(app->dbl_baseline), nb);
                 if (app->dbl_auto_stage == 1) {
                     /* Shot 1 captured! Lock Photo A and show 38% Ghost Overlay on Live View! */
@@ -551,7 +568,8 @@ void cine_dbl_tick(struct cine_app *app) {
                     dbl_str_copy(app->dbl_name_a, sizeof(app->dbl_name_a), nb);
                     app->dbl_auto_stage = 2;
                     app->dbl_saved_until_ms = 0u;
-                    if (app->active_view == CINE_VIEW_NONE && !app->hud_suppressed) {
+                    app->dbl_last_poll_ms = now + 800u; /* Grace cooldown before watching for Shot 2 */
+                    if (!app->hud_suppressed) {
                         (void)dbl_bmp_show_jpg(app, app->dbl_path_a, 140u, 1);
                     }
                     app->dirty = 1u;
@@ -571,6 +589,7 @@ void cine_dbl_tick(struct cine_app *app) {
 static void dbl_toggle_auto(struct cine_app *app) {
     if (app->dbl_auto_stage > 0) {
         app->dbl_auto_stage = 0;
+        app->dbl_pending[0] = '\0';
         cine_dbl_bmp_set_visible(app, 0);
         dbl_set_status(app, "Auto 2-Shot OFF");
         app->dirty = 1u;
@@ -580,11 +599,14 @@ static void dbl_toggle_auto(struct cine_app *app) {
     dbl_scan_pair(app);
     dbl_str_copy(app->dbl_baseline, sizeof(app->dbl_baseline),
                  app->dbl_pair_ok ? app->dbl_name_b : "");
+    app->dbl_pending[0] = '\0';
+    app->dbl_pending_since_ms = 0u;
     app->dbl_auto_stage = 1;
     app->dbl_last_poll_ms = cine_now_ms();
     app->dbl_saved_until_ms = 0u;
     app->active_view = CINE_VIEW_NONE; /* Exit immediately to Live View to shoot! */
     app->hud_suppressed = 0u;
+    dbl_set_status(app, "Auto 2-Shot ON (Single Drive best)");
     app->dirty = 1u;
 }
 
@@ -608,12 +630,30 @@ static void dbl_activate_row(struct cine_app *app, int row, int dir) {
     app->dirty = 1u;
 }
 
+static void dbl_close_preview(struct cine_app *app) {
+    cine_dbl_bmp_set_visible(app, 0);
+    if (app->dbl_auto_stage > 0) {
+        /* Re-sync baseline to current newest JPG on SD so leftover burst frames never trigger 2/2 */
+        struct dbl_fsys fs;
+        cine_memset(&fs, 0, sizeof(fs));
+        char pa[96], na[32], pb[96], nb[32];
+        if (dbl_find_latest_two_jpgs(&fs, pa, na, pb, nb, (uint32_t *)0) == 0) {
+            dbl_str_copy(app->dbl_baseline, sizeof(app->dbl_baseline), nb);
+        }
+        app->dbl_pending[0] = '\0';
+        app->dbl_pending_since_ms = 0u;
+        app->dbl_auto_stage = 1; /* Always return cleanly to 1/2! */
+        app->dbl_last_poll_ms = cine_now_ms();
+        app->active_view = CINE_VIEW_NONE;
+    } else {
+        app->active_view = CINE_VIEW_DOUBLE;
+    }
+    app->dirty = 1u;
+}
+
 void cine_dbl_handle_key(struct cine_app *app, uint32_t key) {
     if (app->active_view == CINE_VIEW_DBL_PREV) {
-        /* Any key closes the full-color Double Exposure Preview cleanly */
-        cine_dbl_bmp_set_visible(app, 0);
-        app->active_view = (app->dbl_auto_stage > 0) ? CINE_VIEW_NONE : CINE_VIEW_DOUBLE;
-        app->dirty = 1u;
+        dbl_close_preview(app);
         return;
     }
     if (key == KEY_MENU_PRESS) {
@@ -648,9 +688,7 @@ void cine_dbl_handle_key(struct cine_app *app, uint32_t key) {
 void cine_dbl_handle_touch(struct cine_app *app, int x, int y, int pressed) {
     if (!pressed) return;
     if (app->active_view == CINE_VIEW_DBL_PREV) {
-        cine_dbl_bmp_set_visible(app, 0);
-        app->active_view = (app->dbl_auto_stage > 0) ? CINE_VIEW_NONE : CINE_VIEW_DOUBLE;
-        app->dirty = 1u;
+        dbl_close_preview(app);
         return;
     }
     if (!ui_in_rect(x, y, DB_X, DB_Y, DB_W, DB_H) ||

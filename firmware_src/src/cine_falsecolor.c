@@ -136,34 +136,63 @@ static void fc_write_palette(struct cine_app *app, int pal_idx) {
     __sync_synchronize();
 }
 
-/* 2 Monitor-Only Display LUT curves (33 knots, 0..1023, full color — chroma NOT killed!) */
-static const uint16_t kMonLut[2][33] = {
-    /* 0: S-Log3 -> Rec.709 (crushes S-Log3 9.3% black floor, lifts mid-grey, filmic highlight rolloff) */
-    {    0u,    0u,    0u,   12u,   42u,   86u,  138u,  196u,  258u,  322u,  386u,
-       448u,  508u,  566u,  620u,  670u,  716u,  758u,  796u,  830u,  860u,  887u,
-       911u,  932u,  950u,  966u,  980u,  991u, 1000u, 1008u, 1014u, 1019u, 1023u },
-    /* 1: HLG -> Rec.709 (smooth BT.2100 HLG tone-map for standard LCD monitoring) */
-    {    0u,   18u,   44u,   78u,  118u,  164u,  214u,  266u,  320u,  374u,  428u,
-       480u,  530u,  578u,  624u,  667u,  707u,  745u,  780u,  812u,  842u,  869u,
-       894u,  916u,  936u,  954u,  970u,  984u,  996u, 1006u, 1014u, 1019u, 1023u },
+/* Read 11-bit knot k (0..32) from Sony's backed-up stock LCD panel LUT */
+static uint32_t fc_get_bak_knot(const struct cine_app *app, int c, int k) {
+    if (k < 0) k = 0;
+    if (k > 32) k = 32;
+    uint32_t w = app->fc_bak_lut[c][k >> 1];
+    return (k & 1) ? ((w >> 16) & 0x7ffu) : (w & 0x7ffu);
+}
+
+/* 3 Monitor-Only Delog curves (17 knots for 0%..100% IRE in 6.25% steps).
+ * Values are target output knot * 16 (fixed-point 0..256 = 0%..100% stock Sony LCD white).
+ * Composing through app->fc_bak_lut[c] preserves 100% of Sony's native LCD brightness,
+ * panel gamma, and white balance (fixes the 80% darkening bug completely!). */
+static const uint16_t kMonMap[3][17] = {
+    /* 0: SLOG3 709 — Official Sony S-Log3 -> LC-709 (bright midtones, clean shadow toe, no black crush) */
+    {   0u,   8u,  30u,  58u,  86u, 112u, 138u, 162u, 184u, 204u, 220u,
+      233u, 243u, 250u, 254u, 256u, 256u },
+    /* 1: SLOG3 CINE — Sony S-Log3 / S-Gamut3.Cine -> s709 (filmic contrast + smooth highlight rolloff) */
+    {   0u,   4u,  22u,  48u,  78u, 108u, 136u, 162u, 186u, 206u, 222u,
+      235u, 245u, 251u, 255u, 256u, 256u },
+    /* 2: HLG 709 — BT.2100 HLG -> Rec.709 (bright, natural contrast for standard LCD monitoring) */
+    {   0u,  14u,  34u,  58u,  84u, 110u, 134u, 156u, 176u, 194u, 210u,
+      224u, 236u, 245u, 252u, 255u, 256u },
 };
 
+static uint32_t fc_eval_mon_knot(const struct cine_app *app, int c, int lut_idx, int k) {
+    if (k >= 16) return fc_get_bak_knot(app, c, k); /* Preserve stock 100%..200% headroom */
+    uint32_t pos = (uint32_t)kMonMap[lut_idx][k];   /* 0..256 = knot 0.0 .. 16.0 */
+    int k0 = (int)(pos >> 4);
+    uint32_t frac = pos & 15u;
+    uint32_t v0 = fc_get_bak_knot(app, c, k0);
+    if (frac == 0u || k0 >= 16) return v0;
+    uint32_t v1 = fc_get_bak_knot(app, c, k0 + 1);
+    int32_t diff = (int32_t)v1 - (int32_t)v0;
+    int32_t val = (int32_t)v0 + ((diff * (int32_t)frac + 8) >> 4);
+    if (val < 0) val = 0;
+    if (val > 2047) val = 2047;
+    return (uint32_t)val;
+}
+
 static void fc_write_monitor_lut(struct cine_app *app, int lut_idx) {
-    if (!app->fc_panel_va || lut_idx < 0 || lut_idx >= 2) return;
+    if (!app->fc_panel_va || lut_idx < 0 || lut_idx >= 3) return;
     /* Keep FULL COLOR: restore stock VPH chroma corrector */
     volatile uint32_t *yc = (volatile uint32_t *)(app->fc_panel_va + FC_YC_OFF);
     for (int i = 0; i < 4; i++) yc[i] = app->fc_bak_yc[i];
 
-    /* Write 33-knot 1D display tone curve identically into R, G, B panel LUTs */
+    /* Write composed 33-knot 1D display tone curve into R, G, B panel LUTs */
     for (int c = 0; c < 3; c++) {
         volatile uint32_t *lut = (volatile uint32_t *)(app->fc_panel_va + kLutChOff[c]);
         for (int w = 0; w < 17; w++) {
             int k_even = w * 2;
             int k_odd  = k_even + 1;
             uint32_t word = app->fc_bak_lut[c][w];
-            word = (word & ~0x7ffu) | ((uint32_t)kMonLut[lut_idx][k_even] & 0x7ffu);
+            uint32_t ve = fc_eval_mon_knot(app, c, lut_idx, k_even);
+            word = (word & ~0x7ffu) | (ve & 0x7ffu);
             if (k_odd < 33) {
-                word = (word & ~(0x7ffu << 16)) | (((uint32_t)kMonLut[lut_idx][k_odd] & 0x7ffu) << 16);
+                uint32_t vo = fc_eval_mon_knot(app, c, lut_idx, k_odd);
+                word = (word & ~(0x7ffu << 16)) | ((vo & 0x7ffu) << 16);
             }
             lut[w] = word;
         }
@@ -185,7 +214,7 @@ static void fc_restore_stock(struct cine_app *app) {
 }
 
 void cine_fc_set_mode(struct cine_app *app, int mode) {
-    if (mode < 0 || mode > 6) mode = 0;
+    if (mode < 0 || mode > 7) mode = 0;
     app->fc_mode = mode;
     if (mode == 0) {
         fc_restore_stock(app);
@@ -228,7 +257,8 @@ void cine_fc_tick(struct cine_app *app) {
         }
     } else {
         volatile uint32_t *lut0 = (volatile uint32_t *)(app->fc_panel_va + FC_LUT_CH0_OFF);
-        if ((lut0[4] & 0x7ffu) != (uint32_t)kMonLut[app->fc_mode - 5][8]) {
+        uint32_t want = fc_eval_mon_knot(app, 0, app->fc_mode - 5, 8);
+        if ((lut0[4] & 0x7ffu) != want) {
             fc_write_monitor_lut(app, app->fc_mode - 5);
         }
     }

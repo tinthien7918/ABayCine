@@ -29,6 +29,7 @@
 #define VU2_OFF_GET_AWBL      0x0042d405u
 #define VU2_OFF_SET_AWBL      0x0042d3bdu
 #define VU2_OFF_BKUP_READ     0x0055771bu /* CmnViewModelIfWrapper::backupRead(int, void*) */
+#define VU2_OFF_CAP_STATUS    0x0047ff75u /* CmnViewModelWrpStlRecCapture::captureStatus() */
 
 typedef int   (*fn_vu2_get_i_t)(void);
 typedef int   (*fn_vu2_set_i_t)(int);
@@ -457,4 +458,11 @@ void cine_tel_tick(struct cine_app *app) {
                      !app->hud_suppressed && !app->playback_active))) {
         app->dirty = 1u;
     }
+}
+
+/* 1 if Sony still-capture / burst pipeline is currently busy, 0 when idle */
+int cine_tel_still_busy(struct cine_app *app) {
+    if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
+    if (!app->vu2_base) return 0;
+    return (((fn_vu2_get_i_t)(app->vu2_base + VU2_OFF_CAP_STATUS))() != 0) ? 1 : 0;
 }
