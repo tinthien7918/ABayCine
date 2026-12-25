@@ -1,7 +1,10 @@
 ABayCine — Third-Party Licenses & Acknowledgments
 =================================================
 
-This project is released under the MIT License (see LICENSE).
+ABayCine's own source code (firmware_src/, app.py, fw203_deployer.py,
+lut_studio.py, build_exe.py, ui/) is released under the GNU General Public
+License v3.0 (GPL-3.0, see LICENSE).
+
 It builds upon and incorporates open-source components and research from:
 
 1. Sony-PMCA-RE (vendor/pmca)
@@ -22,6 +25,17 @@ It builds upon and incorporates open-source components and research from:
    - FW 2.03 live Playback state flag (libObj + 0x13E90D0) used for the native
      Playback Trash/Delete guard in CineA7C_v3.mod.
 
-4. Linux Kernel Module Note (kernel/cine_venc.c)
+4. a7iii-mods-private (abetllacer) & prism-research (AlphaPrism-dev)
+   - Repositories: https://github.com/abetllacer/a7iii-mods-private (GPL-3.0)
+     & https://github.com/AlphaPrism-dev/prism-research (MIT)
+   - Pro 4:2:2 HRD c1/c2 & 04/06 chroma descriptor, Open Gate 3:2 (R726) IMX410
+     sensor readout research, and Hardware LCD False Color palettes.
+
+5. ZVE10-Plugin (nolan2628)
+   - Repository: https://github.com/nolan2628/ZVE10-Plugin (GPL-3.0)
+   - 56 pre-trained 405-word YCbCr 3D LUT film simulations (ZPLOOK01) and
+     10-axis color adjustment design.
+
+6. Linux Kernel Module Note (kernel/cine_venc.c)
    - The standalone kernel module cine_venc.c declares MODULE_LICENSE("GPL")
      for compatibility with the Sony ILCE-7C Linux 3.0.27 kernel symbol loader.
