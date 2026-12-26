@@ -396,6 +396,10 @@ Have feedback, suggestions, or bug reports after trying **ABayCine**? Drop a com
 *Bạn dùng thử **ABayCine** thấy ổn hay gặp lỗi gì cứ để lại bình luận trực tiếp tại **[Luồng Góp ý (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** nhé!*  
 *使用 **ABayCine** 后有任何建议或 Bug 反馈，欢迎直接在 **[反馈专帖 (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** 留言！*
 
+> **Update Cadence:** ABayCine is a personal side project maintained in my spare time — I still check and reply to questions/bug reports during the week, while coding and new builds mostly happen on weekends. Thanks for your patience!  
+> *Dự án được duy trì vào thời gian rảnh — mình vẫn xem và trả lời thắc mắc/báo lỗi trong tuần, còn việc code và ra bản build mới chủ yếu thực hiện vào cuối tuần. Cảm ơn mọi người đã thông cảm!*  
+> *本项目为业余时间维护的个人项目 —— 工作日仍会查看并回复问题与 Bug 反馈，代码开发与新版本构建主要在周末进行，感谢大家的耐心等待！*
+
 ---
 
 ## ⚠️ Disclaimer / Miễn trừ trách nhiệm / 免责声明
