@@ -5,12 +5,18 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import shutil
+import urllib.request
+import webbrowser
 from pathlib import Path
 import webview
 from fw203_deployer import FW203Deployer, check_camera_usb, resource_dir
 import lut_studio
+
+APP_VERSION = "v4.7.1"
+RELEASES_URL = "https://github.com/tinthien7918/ABayCine/releases/latest"
 
 
 class Api:
@@ -228,6 +234,41 @@ class Api:
             return {"ok": True, "path": str(out_path), "bytes": len(raw)}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
+
+
+    def check_update(self) -> dict:
+        """Check latest release tag via Shields.io JSON (avoids GitHub 60/hr IP rate limit)."""
+        try:
+            req = urllib.request.Request(
+                "https://img.shields.io/github/v/release/tinthien7918/ABayCine.json",
+                headers={"User-Agent": f"ABayCine/{APP_VERSION}"},
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            latest = str(data.get("value", "")).strip()
+            if not latest or latest.lower() in ("invalid", "not found"):
+                return {"ok": False, "current": APP_VERSION}
+
+            def _ver_tuple(s: str) -> tuple[int, ...]:
+                nums = re.findall(r"\d+", s)
+                return tuple(int(x) for x in nums[:4]) if nums else (0,)
+
+            has_update = _ver_tuple(latest) > _ver_tuple(APP_VERSION)
+            return {
+                "ok": True,
+                "current": APP_VERSION,
+                "latest": latest,
+                "has_update": has_update,
+                "url": RELEASES_URL,
+            }
+        except Exception as exc:
+            return {"ok": False, "current": APP_VERSION, "error": str(exc)}
+
+    def open_url(self, url: str) -> dict:
+        if isinstance(url, str) and url.startswith("https://"):
+            webbrowser.open(url)
+            return {"ok": True}
+        return {"ok": False}
 
 
 def main() -> None:

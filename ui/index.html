@@ -141,6 +141,33 @@
       background: rgba(232, 132, 76, 0.22);
       color: #f6ad7b;
     }
+    .upd-btn {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s;
+    }
+    .upd-btn:hover { background: rgba(255,255,255,0.07); color: #f8fafc; border-color: rgba(255,255,255,0.18); }
+    .upd-btn.has-new {
+      background: linear-gradient(135deg, rgba(232,168,56,0.22), rgba(16,185,129,0.18));
+      border-color: rgba(232,168,56,0.55);
+      color: #f5c969;
+    }
+    .upd-btn.up-to-date {
+      border-color: rgba(16,185,129,0.32);
+      color: #6ee7b7;
+    }
 
     /* Main Content */
     .main {
@@ -767,6 +794,7 @@
         </nav>
       </div>
       <div>
+        <button id="updBtn" class="upd-btn" onclick="onUpdateClick()">↻ Check for Updates</button>
         <div class="lang-row">
           <button id="langEn" class="lang-btn active" onclick="setLang('en')">EN</button>
           <button id="langVi" class="lang-btn" onclick="setLang('vi')">VI</button>
@@ -1098,6 +1126,11 @@
         logDone: 'DONE! Unplug USB cable and enjoy on your Sony α7C.',
         logRestStart: 'Restoring 100% factory stock...',
         logRestDone: 'RESTORED 100% STOCK! Power off, pull battery for 5s, and reboot.',
+        updCheck: '↻ Check for Updates',
+        updChecking: 'Checking...',
+        updLatest: (v) => `✓ Up to date (${v})`,
+        updNew: (v) => `⬆ Update Available (${v})`,
+        updFail: '↻ Offline · Retry Update',
       },
       vi: {
         navColor: '🎨 Màu & LUTs',
@@ -1173,6 +1206,11 @@
         logDone: 'HOÀN TẤT! Rút cáp USB và sử dụng ngay trên máy ảnh.',
         logRestStart: 'Đang khôi phục về zin 100%...',
         logRestDone: 'ĐÃ KHÔI PHỤC VỀ ZIN 100%! Tắt máy, tháo pin 5 giây rồi bật lại.',
+        updCheck: '↻ Kiểm tra cập nhật',
+        updChecking: 'Đang kiểm tra...',
+        updLatest: (v) => `✓ Bản mới nhất (${v})`,
+        updNew: (v) => `⬆ Có bản mới (${v})`,
+        updFail: '↻ Không có mạng · Thử lại',
       },
       zh: {
         navColor: '🎨 色彩与 LUTs',
@@ -1248,6 +1286,11 @@
         logDone: '完成！请拔掉 USB 数据线，直接在 Sony α7C 上体验。',
         logRestStart: '正在恢复 100% 原厂状态...',
         logRestDone: '已恢复 100% 原厂状态！请关机、拔电池 5 秒后重新开机。',
+        updCheck: '↻ 检查更新',
+        updChecking: '检查中...',
+        updLatest: (v) => `✓ 已是最新 (${v})`,
+        updNew: (v) => `⬆ 发现新版本 (${v})`,
+        updFail: '↻ 离线 · 重试检查',
       }
     };
 
@@ -1280,6 +1323,7 @@
       document.querySelector('.restore-bar h3').textContent = t.restTitle;
       document.querySelector('.restore-bar p').innerHTML = t.restSub;
       document.getElementById('btnRestore').textContent = t.btnRestore;
+      renderUpdateBtn();
       document.getElementById('guideTitle').textContent = t.guideTitle;
       document.getElementById('guideSub').textContent = t.guideSub;
       document.getElementById('guideUsbTitle').textContent = t.guideUsbTitle;
@@ -1984,6 +2028,53 @@
       }
     }
 
+    let updState = { status: 'idle', latest: '', url: '' };
+    function renderUpdateBtn() {
+      const btn = document.getElementById('updBtn');
+      if (!btn) return;
+      const t = I18N[lang] || I18N.en;
+      btn.classList.remove('has-new', 'up-to-date');
+      if (updState.status === 'checking') {
+        btn.textContent = t.updChecking;
+      } else if (updState.status === 'new') {
+        btn.classList.add('has-new');
+        btn.textContent = t.updNew(updState.latest);
+      } else if (updState.status === 'latest') {
+        btn.classList.add('up-to-date');
+        btn.textContent = t.updLatest(updState.latest);
+      } else if (updState.status === 'fail') {
+        btn.textContent = t.updFail;
+      } else {
+        btn.textContent = t.updCheck;
+      }
+    }
+    async function checkUpdates(silent = false) {
+      if (!silent) { updState.status = 'checking'; renderUpdateBtn(); }
+      try {
+        if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.check_update) return;
+        const res = await window.pywebview.api.check_update();
+        if (res && res.ok) {
+          if (res.has_update) {
+            updState = { status: 'new', latest: res.latest, url: res.url };
+          } else {
+            updState = { status: 'latest', latest: res.current || res.latest, url: res.url };
+          }
+          renderUpdateBtn();
+        } else if (!silent) {
+          updState.status = 'fail'; renderUpdateBtn();
+        }
+      } catch (_) {
+        if (!silent) { updState.status = 'fail'; renderUpdateBtn(); }
+      }
+    }
+    function onUpdateClick() {
+      if (updState.status === 'new' && updState.url && window.pywebview && window.pywebview.api) {
+        window.pywebview.api.open_url(updState.url);
+      } else {
+        checkUpdates(false);
+      }
+    }
+
     async function initApp() {
       let savedLang = 'en';
       try { savedLang = localStorage.getItem('abay_app_lang') || 'en'; } catch (_) {}
@@ -1996,6 +2087,7 @@
         renderPreview();
         pollUsb();
         refreshSD();
+        checkUpdates(true);
       }
     }
 
