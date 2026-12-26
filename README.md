@@ -11,7 +11,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
 
-**[🌐 Website](https://tinthien7918.github.io/ABayCine/)** · **[⬇️ Download ABayCine v4.7.1 (.EXE)](https://github.com/tinthien7918/ABayCine/releases/latest)** · **[📂 Sample Files (Drive)](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
+**[🌐 Website](https://tinthien7918.github.io/ABayCine/)** · **[⬇️ Download ABayCine v4.7.1 (.EXE)](https://github.com/tinthien7918/ABayCine/releases/latest)** · **[📂 Sample Files (Drive)](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[🇨🇳 中文](#中文)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
 
 </div>
 
@@ -24,9 +24,11 @@
 | 📸 **Burst-Safe 24MP Double Exposure (~2–3s) & ~4× Faster USB Deploy** | Hardware `captureStatus()` burst guard + `AVG FAST` (~2–3s) + Opt-in Mods (`All` / `Stills Minimal`) + ~25s Pure-RAM deploy |
 
 > [!WARNING]
-> **BETA SOFTWARE / PHIÊN BẢN BETA:** This is an experimental personal open-source project provided **"as-is"** (tested mainly on short clips; long-duration recording stability & thermals have **not** been thoroughly tested yet). Always test in **Pure RAM** mode first (writes 0 bytes to Flash; pull battery 5s to return to 100% stock).
+> **BETA SOFTWARE / PHIÊN BẢN BETA / 测试版声明:** This is an experimental personal open-source project provided **"as-is"** (tested mainly on short clips; long-duration recording stability & thermals have **not** been thoroughly tested yet). Always test in **Pure RAM** mode first (writes 0 bytes to Flash; pull battery 5s to return to 100% stock).
 >
 > *Đây là dự án cá nhân đang ở giai đoạn **Beta** chia sẻ phi lợi nhuận ("as-is"). Khuyên dùng chế độ **Pure RAM** (tháo pin 5 giây về zin 100%).*
+>
+> *本项目为个人非营利开源实验性测试版（"按现状"提供）。建议优先使用 **Pure RAM（纯内存）** 模式测试（不写入闪存，拔电池 5 秒即可 100% 恢复原厂状态）。*
 
 ### 📸 Screenshots & Sample
 
@@ -248,6 +250,111 @@ Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`*
 
 ---
 
+<a id="中文"></a>
+## 🇨🇳 中文 — A Bảy Cine (ABayCine)
+
+> 欢迎使用 **ABayCine（A Bảy Cine）** —— 来自越南的开源、纯内存（Pure-RAM，不写闪存）及可选自启动（Auto-Boot）电影与摄影增强套件，专用于 **Sony α7C (`ILCE-7C`) 固件 `2.03`**（`39119_08.2026013101`）！
+>
+> *注：作者本人不懂中文，本中文文档通过 AI 翻译工具整理，如有措辞不够自然之处敬请谅解，非常欢迎提交 PR 协助润色！*
+> - **实机拍摄 Focus Bracketing 样片（原始 `.ARW` + `.JPG`，5 张与 15 张实测）：** [Google Drive](https://drive.google.com/drive/folders/1-8CKo8ry77F7uJsFEuXA9Dcv7o2U-_jQ)
+
+### ✨ 核心功能
+
+#### 1. 升级视频码率 & 专业 4:2:2（4K + 1080p High 4:2:2 10-bit 编码）— v4.4 新增！
+可在相机内 **`3 CINE → Bitrate`** 和 **`3 CINE → Chroma 10b 4:2:2`** 实时调节（标准 HRD `c1/c2` 码率缩放 + `04/06` 色度描述符）：
+
+| 菜单显示 (`3 CINE → Bitrate`) | XAVC S 4K (`100M` 档位) | XAVC S HD 24–60p (`50M` 档位) | XAVC S HD 100p/120p (`100M` 档位) |
+| :--- | :---: | :---: | :---: |
+| **`STOCK`** | **100 Mbps** (原厂) | **50 Mbps** (原厂) | **100 Mbps** (原厂) |
+| **`150/100/150`** | **150 Mbps** ✅ | **100 Mbps** | **150 Mbps** |
+| **`200/194/200`** | **200 Mbps** ✅ | **194 Mbps** | **200 Mbps** |
+
+- **`Chroma 10b 4:2:2`（`OFF` / `1080p` / `4K + HD`）：**
+  - **`4K + HD`（v4.4 新增 — 实机验证！）：** 解锁 **4K 24p/25p/30p High 4:2:2 (`Profile 122`, `yuv422p10le`) 最高 200 Mbps**（α7C FW 2.03 实机 MediaInfo 实测 `198–207 Mb/s`），同时支持所有 1080p `50M` 与 `100p/120p 100M` 档位。
+  - **100% 透明技术说明：** **真 4:2:2 色度采样** + **10-bit H.264 编码管线**（`yuv422p10le`，有效减少压缩色带）。BIONZ X ISP 的 YUV 输入仍为 **8-bit**（并非 BIONZ XR 机型的真 10-bit 传感器读出）。**`1080p 24–60p (50M)` 与 `1080p 100p/120p (100M)` 均为全画幅 0% 额外裁切！**
+  - **所有 α7C 实拍样片合集（`ABayCine_test` — 视频与照片原始样片）：** [Google Drive 文件夹](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)
+
+#### 2. 片门全开 Open Gate `3:2 + LV`（4K 24p 全传感器读出 + 实时取景反挤压）— v4.7 升级！（实机验证！）
+- 在 **`CINE → Open Gate 3:2`** 中切换（`OFF` / **`3:2 + LV`**）。
+- 在 **XAVC S 4K 24p (NTSC)** 下读取 **IMX410 传感器完整 3:2 高度**，自动在**机身 LCD 与 EVF 实时反挤压显示标准 3:2 构图（v4.7 新增！）**，并可与 **4K 200M High 4:2:2 10-bit** 同时开启！
+- **安全使用步骤（重要 — 请严格按以下顺序操作）：**
+  1. 将相机设为 **NTSC**、**XAVC S 4K · 24p 100M**。
+  2. 将模式拨盘转到**拍照模式（`P/A/S/M`）** → 打开 **`3 CINE`** → 开启 **`Open Gate 3:2 = ON (4K24)`**。
+  3. 再将模式拨盘转到**视频模式（Movie）** —— 相机即会重新加载完整 3:2 传感器读出！
+  - **为什么不能在视频模式下直接开关，或开启时切到 30p/HD/120p/PAL？** IMX410 传感器与 DFE 管线仅在进入视频模式时加载时序/窗口表，且 R726 仅针对 4K 24p NTSC 时序路径。在视频实时取景/录制中切换，或在开启时切到 30p/HD/120p/PAL，会导致传感器与前端时序不匹配，从而**无效、花屏或死机**。*（100% 纯内存运行：若不慎死机，请拔出电池 → 开关拨至 ON 5 秒放完余电 → 拨回 OFF → 等待 10 秒 → 重新装入电池即可 100% 恢复正常。）*
+- **自动写入 `3:2` 视频比例标签（v4.4.1 新增 — 实机验证！）：** 运行时自动 Hook `libmpr.so` 的 MP4 `tkhd` 封装器，为 Open Gate 视频自动写入 **`Display aspect ratio : 3:2`（`3840 × 2560`）**（代理文件为 `1280 × 853`），播放器和剪辑软件可直接按 3:2 正常显示！*（若部分剪辑软件忽略 MP4 显示比例标签，如 Premiere Pro：新建 `3840 × 2560` 序列，取消勾选“等比缩放”，将“缩放高度”设为 `118.52%` 即可。）*
+
+#### 2b. 硬件 LCD 伪色（False Color）+ 仅监看 Log 还原辅助 — v4.6.1 升级！（实机验证！）
+- 在 **`2 LOOK → False Color LCD`** 中切换（`OFF` / **`REC.709`** / **`S-LOG3`** / **`ATOMOS`** / **`SKIN`** / **`SLOG3 709`** / **`SLOG3 CINE`** / **`HLG 709`**）。
+- **100% 仅作用于机身屏幕（后置 LCD 硬件 VPH `0xF3445000`）：**
+  - **伪色（`REC.709 / S-LOG3 / ATOMOS / SKIN`）：** 将 LCD 色度归零（`R = G = B = Y`）并加载 3×33 节点曝光伪色表，附带实时 **15 级灰阶 IRE 图例（`20 · 40 · 60 · 80 · 100`）**。
+  - **仅监看 Log 还原辅助（`SLOG3 709 / SLOG3 CINE / HLG 709`，v4.6.1 新增 — Beta）：** 直接在索尼原厂 LCD 校准表（`fc_bak_lut`）上叠加 1D S-Log3/HLG 反差曲线，便于在录制灰片 Log 时直观判断曝光与反差 —— **对录制视频、照片和 HDMI 输出 0% 影响！** *（说明：此为 1D VPH 曲线，提供近似色彩/反差预览，非完整 3D 矩阵转换。）*
+
+#### 2c. 机内景深合成包围对焦（`PHOTO → Focus Bracketing`）— v4.7 新增！（实机验证！）
+- 直接在 α7C 上自动步进对焦连拍（`3 / 5 / 7 / 10 / 15 / 25 / 40` 张，步幅 `2 / 5 / 10 / 20 / 35 / 50`，方向 `FAR (+)` / `NEAR (-)`）。
+- 调用索尼原生 `ObjCamera MSG_ID_STEP_FOCUS` 对焦马达指令（`libObj.so`），配合 **真实 `A:/DCIM/` 写入文件确认机制（`.JPG` 或 `.ARW`）** —— 兼容纯 RAW、纯 JPG、RAW+JPG、长曝光及各种速度的 SD 卡，实现 **0% 漏拍**（已在 α7C 实机验证 5/5 与 15/15 全成功）。
+- **推荐设置：** 驱动模式设为**单张拍摄（Single Shooting）**，先对焦至主体**最近点**，切换为 **MF（手动对焦）**，然后启动 Focus Bracketing。拍完后在 Photoshop（*自动混合图层 → 堆叠图像*）或 Helicon Focus 中合成即可。
+- **实机 RAW + JPG 样片（5 张与 15 张实拍）：** [Google Drive 文件夹](https://drive.google.com/drive/folders/1-8CKo8ry77F7uJsFEuXA9Dcv7o2U-_jQ)
+
+#### 3. 内置 56 款硬件 3D LUT + 10 轴实时调色 + 桌面 3D `.CUBE` 工坊 — v4.5 新增！（实机验证！）
+- **内置 56 款硬件 3D LUT 胶片模拟（常驻内存 — 无需 SD 卡！）：**
+  - 完整 **405-word（`5×9×9`）YCbCr 硬件 3D LUT** 直接写入 BIONZ X ISP 管线（直出到 JPEG 照片和 MP4 视频；RAW `.ARW` 保持 100% 原始无损）：**Sony Creative Look (12)** · **Fuji & Ricoh GR (18)** · **Kodak / Leica / Lumix (18)** · **ARRI / Hasselblad HNCS (8)**。
+  - 外拍随时更换或格式化 SD 卡，都不会丢失内置 56 款胶片色彩！
+- **10 轴硬件实时调色（通过 `/proc/cine_lut` 无限次实时更新）：**
+  - **第 1/2 页（基础 ISP）：** `STR (10–100%)` 强度、`CON (-9..+9)` 对比度、`HI (-9..+9)` 高光、`SHD (-9..+9)` 阴影、`FAD (0..9)` 褪色、`SAT (-9..+9)` 饱和度。
+  - **第 2/2 页（进阶实时）：** `B-A`（蓝↔琥珀色温）、`G-M`（绿↔品红色调）、`SP-S`（阴影分离色调）、`SP-H`（高光分离色调），并支持一键 `RESET` 重置与 `A/B` 对比。
+- **LookPicker 电影级 HUD v3：** 四边半透明磨砂玻璃停靠栏（`alpha=215`），中央实时取景画面 100% 无遮挡（点击画面中央可即时 A/B 对比），四周预留 10–12px 边缘防误触边距，并支持方向键/拨轮 3 区顺滑操控。
+- **桌面 3D `.CUBE` 工坊（`Color & LUTs` 标签页，支持自定义 `.BIN` 文件名）：** 可将网上任意 **3D `.CUBE`（17/33/65 点）** 转为完整 **405-word 硬件 3D LUT**（`ZVLOOK01` `.BIN` 存入 `SD:/ZVC/`）并在机内支持完整 10 轴微调，还支持一键 **`Install 56 3D Film Packs → SD`**。
+
+#### 4. 机内 24MP 双重曝光工坊（`4 PHOTO` 标签页 — v4.1 新增！）
+- **全尺寸 24MP（`6000×4000`）机内合成**，直接保存至 **`SD:/DOUBLE/DBL_XXXX.JPG`**（无需电脑，流式处理内存占用 < 1.2 MB，不阻塞界面）。
+- **自动双拍模式（Auto 2-Shot）+ 实时取景重影叠加（Ghost Overlay）：** 拍下第 1 张 → 取景画面自动叠加 55% 半透明重影方便精准构图 → 拍下第 2 张 → 自动 24MP 合成并弹出**机内预览**！
+- **5 种标准混合模式 + 10%–100% 不透明度：** `SCREEN`（滤色）、`AVERAGE`（平均，含更快的 4:2:2 DCT 快速路径 `AVG FAST` ~2–3 秒）、`BRIGHT`（变亮）、`ADDITIVE`（线性减淡/相加）与 `DARK`（变暗）。
+- **防连拍保护：** 内置硬件 `captureStatus()` 防连拍检测，防止误触发。
+
+#### 5. Sony VENICE / FX6 风格 `BIG 6 (Home)` 主屏 & `REC Auto AWB/AE Lock`（v4.3 新增！）
+- **原汁原味 Sony VENICE / FX6 `BIG 6 (Home)` 全屏监看界面（`1 HUD → Cinema HUD → BIG 6 HOME`）：**
+  - 实时显示 **Bitrate（码率）**、**ISO**（含 `AUTO`）、**快门速度（Shutter）**、**光圈（Iris）**、**当前 Look/LUT**、**白平衡（预设/色温 K）**、**时间码（`TCG`）**、**`Stby` / `REC` 状态**、**精准电池电量 `%`**，以及 **30fps 双声道音频 VU 表（15 段 dB + 索尼硬件峰值保持）**。
+  - **一键直达原厂菜单 + 自动返回 BIG 6：** 点击 **ISO**、**Shutter** 或 **WB** 可直接跳转索尼原生调节界面 —— 按 **OK** 或 **MENU** 后自动带着最新参数返回 **BIG 6**！
+  - **快捷操作：** 点击 **Bitrate** 循环切换 `STOCK / 150M / 200M`，点击 **Look** 打开 **LookPicker**，选中 **Iris** 后转动**控制拨轮**即可在 Big 6 上直接调光圈，点击 **Lock** 可循环切换 `OFF / AWB / AE / BOTH`。
+- **实时取景 `MINI HUD` + 真实 `REC Tally` 红框（`1 HUD → Cinema HUD → MINI HUD / REC TALLY`）：** 简洁电影参数栏 + 录制时醒目红色边框提示。
+- **录制自动锁定白平衡/曝光（`3 CINE → REC Auto Lock`）：** 开始录制瞬间自动锁定白平衡（`AWB`）、曝光（`AE`）或两者同时锁定（`AWB+AE`），停止录制自动解锁*（已集成，尚未实机充分测试）*。
+
+#### 6. 全新 5 标签悬浮菜单 & LookPicker（56 LUTs + 10 轴实时调色）
+- **5 标签悬浮菜单**（实时取景下按 **垃圾桶/C 键** 或 **从顶部边缘向下滑动** 呼出，绝不替换索尼原厂菜单）：
+  - **`HUD`：** 16 种透明**画幅参考线**（`2.76:1`、`2.39:1`、`16:9`、`4:5`、`9:16` 等）、**遮幅样式**（`LINE` / `DIM 50%`）、**中心标记**（`CROSS`、`CORNERS`、`BOTH`）与 **Cinema HUD**（`OFF`、`BIG 6 HOME`、`MINI HUD`、`TALLY`）。
+  - **`LOOK`：** 打开 **LookPicker（56 款胶片 LUT）**、快速 **LUT 强度**（`10%–100%`）、**A/B 旁路对比** 与 **LCD Monitor**（硬件伪色 + 仅监看 1D Log 辅助）。
+  - **`CINE`：** **Bitrate**（`STOCK`、`150/100/150`、`200/194/200`）、**Chroma 10b 4:2:2**（`OFF / 1080p / 4K + HD`）、**REC Auto Lock** 与 **Open Gate 3:2**（`OFF / 3:2 + LV`）。
+  - **`PHOTO`：** **Double Exposure（24MP 双重曝光）**、**Auto 2-Shot**、**Preview Double** 与 **Focus Bracketing（景深包围对焦 3–40 张）**。
+  - **`SYSTEM`：** 开关 **Trash/C 菜单**、**左滑 Look**、**下滑菜单** 以及 **Reset All Mods** 一键重置。
+
+#### 7. 内置社区 FW 2.03 扩展套件（`Tab 7 Mods` — 英文界面）& 快门声工坊
+> *来源与测试说明：以下模块（`ScreenCal`、`SoftSkinMenu`、`ShutterSound`、`AspectCrop`、`MenuTouchFull`、`MenuA7C2`）均**移植/整合自社区开源项目并翻译为英文**（详见底部开源致谢），并非 ABayCine 从零编写。实测状态：**`SoftSkinMenu`** 已验证正常 ✅；**`ScreenCal`** 可正常打开菜单（尚未深度测试）；**`ShutterSound`** 与 **`AspectCrop`** **尚未实机测试**。*
+- **打开方式：** 在相机上按 **MENU → 第 7 标签页（`Mods` ★）**。
+- **Screen Cal (`ScreenCal.mod`)：** 8 轴硬件 LCD 校色（`R/G/B` 增益、`Temp`、`Gamma`、`Sat`、`Hue`、`Bright`）+ sRGB D65 预设，改善 α7C 屏幕偏绿/偏黄（仅作用于屏幕，对照片/视频 0 影响）— *可打开，尚未深度测试*。
+- **Soft Skin Menu (`SoftSkinMenu.mod`)：** 解锁索尼隐藏原生**美肤效果（`Soft Skin Effect`：`Off / Low / Mid / High`）**，位于 `📷1 → 第 14 页（拍摄辅助）` — *已验证正常 ✅*。*（⚠️ 重要：恢复原厂或拔电池前，请先在相机内将 `Soft Skin Effect` 设为 `Off`！）*
+- **Shutter Sound Studio（`ShutterSound.mod` + 桌面端标签页）：** 将任意 `.WAV / .MP3` 转为 **Sony SDS ADPCM (24 kHz)** 电子快门声，支持试听并一键推送至 **`SD:/SOUNDS/*.bin`** — *尚未实机测试*。
+- **Aspect Crop (`AspectCrop.mod`)：** 机内无损 JPEG 比例裁切（`XPan 65:24`、`2.39:1`、`4:5`、`9:16` → `SD:/CROP/`）— *尚未实机测试*。
+- **Menu A7C2 (`MenuA7C2.mod`)：** 为相机菜单叠加 α7C II 风格的现代化竖排标签界面。
+- **全触控菜单（`MenuTouchFull` v0.5.1）& 回放垃圾桶原生删除修复：** 为索尼原厂菜单启用全触控操作，并结合硬件回放状态标志（`libObj + 0x13E90D0 == 0x100`）—— 实时取景按 **垃圾桶/C 键** 打开 ABayCine 菜单，进入**回放模式**时 100% 保持原厂**删除**功能！
+
+### 🚀 安全安装与操作指南
+1. **准备工作：** Sony α7C（`ILCE-7C`）**固件 2.03**、Windows 10/11、USB-C 数据线，相机设置 `USB 连接 → 大容量存储（Mass Storage）`，并使用 **Zadig**（`WinUSB` 或 `libusb-win32`）为以下**两个**相机 USB PID 安装驱动：
+   - **`054C:0D29`**（`ILCE-7C` — 大容量存储模式）
+   - **`054C:0336`**（`Sony USB Device` — 服务模式；首次使用 ABayCine 将相机切入服务模式时会在 Zadig / 设备管理器中出现！）
+2. **关键 USB 连接顺序（务必遵守）：**
+   - **先拔掉 USB 线**，开启相机电源并**等待进入实时取景画面（2–3 秒）**。
+   - **然后再插入 USB 数据线。** *（若插着 USB 线开机，索尼系统不会给 ISP 供时钟，会导致加载 `zvc_fl4.ko` 时相机重启。）*
+3. 运行 **`ABayCine_v471.exe`** → 在 **`Select Optional Mods (Opt-in)`** 中勾选需要的模块（`All Mods` 或 `Stills Minimal`）→ 选择 **`Pure RAM（推荐）`** 或 **`Auto-Boot`** → 点击 **`Install to Camera`**（v4.7 纯内存部署仅需约 25 秒！）→ 完成后拔掉 USB 即可使用。
+   - **Auto-Boot 说明与死机恢复：** 安装 **Auto-Boot** 后，请拔电池约 5 秒再装回，开机等待约 5–10 秒即可自动加载 `Tab 7 (Mods)` 与插件。若在 **Auto-Boot** 下不慎**死机**（例如开启 Open Gate 时切错模式），**请勿惊慌** —— Open Gate、4:2:2、码率与伪色**每次开机在内存中均默认 `OFF`（原厂）**；只需执行一次**彻底冷重置（Full Cold Reset）**（**拔出电池 → 开关拨至 ON 5 秒放电 → 拨回 OFF → 等待 10 秒 → 装回电池**）即可恢复正常。如需彻底卸载 Auto-Boot，连接 USB 在软件中点击 **`Restore Stock`** 即可。*（强烈建议先用 **Pure RAM** 测试新功能，安装/卸载 Auto-Boot 过程中切勿拔线或断电，目前尚无硬件救砖刷机工具。）*
+4. **相机端快捷操作：**
+   - **垃圾桶/C 键**（实时取景下）或 **从屏幕上边缘向下滑动** = 打开/关闭 **ABayCine 菜单**（`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`）。在**回放模式**下，垃圾桶键 100% 保持原厂**删除**功能！
+   - **从屏幕左边缘向右滑动** = 快速打开 **LookPicker（内置 56 款 3D LUT + 10 轴实时调色）**。
+   - **MENU → 第 7 标签页（`Mods`）** = 访问 `Screen Cal`、`Soft Skin Menu`、`Shutter Sound`、`Aspect Crop`、`Menu Touch Full`、`Menu A7C2` 与 `CineA7C v3`。
+   - **半按快门** = 立即退出悬浮界面。
+
+---
+
 ## 🗺️ Roadmap (Upcoming / Dự kiến phát triển)
 
 *All future features will strictly remain **Pure-RAM / safety-first** with hardware signature verification:*
@@ -282,14 +389,16 @@ ABayCine builds upon the incredible open-source reverse-engineering work of the 
 
 ---
 
-## 💬 Feedback & Bug Reports / Góp ý & Báo lỗi
+## 💬 Feedback & Bug Reports / Góp ý & Báo lỗi / 反馈与建议
 
-Have feedback, suggestions, or bug reports after trying **ABayCine**? Drop a comment directly in the **[Feedback Thread (#1)](https://github.com/tinthien7918/ABayCine/issues/1)**!
-*Bạn dùng thử **ABayCine** thấy ổn hay gặp lỗi gì cứ để lại bình luận trực tiếp tại **[Luồng Góp ý (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** nhé!*
+Have feedback, suggestions, or bug reports after trying **ABayCine**? Drop a comment directly in the **[Feedback Thread (#1)](https://github.com/tinthien7918/ABayCine/issues/1)**!  
+*Bạn dùng thử **ABayCine** thấy ổn hay gặp lỗi gì cứ để lại bình luận trực tiếp tại **[Luồng Góp ý (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** nhé!*  
+*使用 **ABayCine** 后有任何建议或 Bug 反馈，欢迎直接在 **[反馈专帖 (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** 留言！*
 
 ---
 
-## ⚠️ Disclaimer / Miễn trừ trách nhiệm
+## ⚠️ Disclaimer / Miễn trừ trách nhiệm / 免责声明
 
 - **English:** This project is an independent, non-commercial open-source research tool and is **not affiliated with, endorsed by, or connected to Sony Corporation** or any camera manufacturer. All trademarks belong to their respective owners. Software is provided **"AS-IS"** without any warranty of any kind. Modifying camera runtime memory or flash (Auto-Boot) carries inherent risks including crashes, data/SD corruption, overheating, or voiding your warranty. **You use this software entirely at your own risk**; the author and contributors accept no liability for any damage or loss.
 - **Tiếng Việt:** Dự án này là công cụ nghiên cứu mã nguồn mở cá nhân, **phi lợi nhuận**, và **không liên kết hay được ủy quyền bởi Sony Corporation** hay bất kỳ hãng máy ảnh nào. Phần mềm được cung cấp nguyên trạng (**"AS-IS"**), không đi kèm bảo hành. Việc can thiệp RAM hoặc bộ nhớ máy (Auto-Boot) luôn tiềm ẩn rủi ro (treo máy, lỗi thẻ nhớ, quá nhiệt, mất bảo hành hãng...). **Người dùng tự chịu hoàn toàn trách nhiệm khi sử dụng**; tác giả và cộng đồng không chịu trách nhiệm cho bất kỳ hư hại hay mất mát dữ liệu nào phát sinh.
+- **中文：** 本项目为个人独立、**非营利**的开源研究工具，**与索尼公司（Sony Corporation）或任何相机厂商无任何关联、背书或授权关系**。软件按现状（**"AS-IS"**）提供，不附带任何形式的担保。修改相机运行内存或闪存（Auto-Boot）均存在固有风险（包括但不限于死机、存储卡/数据损坏、过热或失去官方保修）。**使用本软件的全部风险由用户自行承担**，作者与贡献者不对任何损失或损坏负责。
