@@ -29,7 +29,8 @@ It builds upon and incorporates open-source components and research from:
    - Repositories: https://github.com/abetllacer/a7iii-mods-private (GPL-3.0)
      & https://github.com/AlphaPrism-dev/prism-research (MIT)
    - Pro 4:2:2 HRD c1/c2 & 04/06 chroma descriptor, Open Gate 3:2 (R726) IMX410
-     sensor readout research, and Hardware LCD False Color palettes.
+     sensor readout & Live View Desqueeze (VphCalcPanelAutoAspectBars) research,
+     Focus Bracketing (MSG_ID_STEP_FOCUS) protocol, and Hardware LCD False Color palettes.
 
 5. ZVE10-Plugin (nolan2628)
    - Repository: https://github.com/nolan2628/ZVE10-Plugin (GPL-3.0)
