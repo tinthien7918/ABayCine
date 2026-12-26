@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABayCine — Sony α7C (FW 2.03) Open Cinema &amp; Photo Suite</title>
+  <meta name="description" content="Open-source (GPL-3.0) Pure-RAM &amp; Auto-Boot Cinema &amp; Photo Mod Suite for Sony α7C (ILCE-7C) Firmware 2.03: Open Gate 3:2 + LV Desqueeze, 4K 200M 4:2:2, 56 3D LUTs, Focus Bracketing &amp; Hardware False Color." />
+  <style>
+    :root {
+      --bg: #07090e;
+      --bg-2: #0d111a;
+      --card: rgba(18, 23, 34, 0.76);
+      --card-solid: #121722;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(232, 168, 56, 0.45);
+      --gold: #e8a838;
+      --gold-2: #f5c969;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --radius: 16px;
+      --max: 1160px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(900px 520px at 15% -5%, rgba(232, 168, 56, 0.12), transparent 60%),
+        radial-gradient(800px 480px at 88% 8%, rgba(16, 185, 129, 0.09), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: var(--gold-2);
+    }
+
+    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+
+    /* Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 9, 14, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f5b942, #d47926);
+      color: #090b10;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      box-shadow: 0 4px 18px rgba(232, 168, 56, 0.28);
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lang-pill {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-pill button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .lang-pill button.active {
+      background: rgba(232, 168, 56, 0.18);
+      color: var(--gold-2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3ba4a, #d9822b);
+      color: #090b10;
+      box-shadow: 0 8px 26px rgba(232, 168, 56, 0.24);
+    }
+    .btn-gold:hover { box-shadow: 0 10px 30px rgba(232, 168, 56, 0.36); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.07); }
+    .btn-sm { padding: 7px 14px; font-size: 12.5px; }
+
+    /* Hero */
+    .hero { padding: 68px 0 56px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-2);
+      background: rgba(232, 168, 56, 0.1);
+      border: 1px solid rgba(232, 168, 56, 0.26);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .dot-live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    h1 {
+      font-size: clamp(32px, 4.4vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .grad-text {
+      background: linear-gradient(120deg, #ffffff 30%, #f5c969 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 560px;
+      margin-bottom: 26px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 26px; }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .stat strong { display: block; font-size: 19px; font-weight: 800; color: #fff; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    .hero-visual {
+      position: relative;
+      border-radius: 20px;
+      padding: 10px;
+      background: linear-gradient(160deg, rgba(232, 168, 56, 0.2), rgba(16, 185, 129, 0.08), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+    .hero-visual img {
+      width: 100%;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+      justify-content: center;
+    }
+    .spec-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #dbeafe;
+      background: rgba(11, 15, 24, 0.88);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Sections */
+    section { padding: 62px 0; }
+    .sec-head { margin-bottom: 30px; }
+    .sec-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+    .sec-desc { color: var(--muted); max-width: 660px; font-size: 15px; }
+
+    /* Bento Features */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+    .card-ico {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      margin-bottom: 14px;
+      background: rgba(232, 168, 56, 0.12);
+      border: 1px solid rgba(232, 168, 56, 0.22);
+    }
+    .card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--muted); }
+    .badge-ver {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Before/After Compare Slider */
+    .compare-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 540px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #000;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .compare-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .compare-after-wrap {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 50%);
+    }
+    .compare-line {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 2px;
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(232, 168, 56, 0.8);
+      pointer-events: none;
+    }
+    .compare-knob {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #090b10;
+      font-weight: 900;
+      font-size: 14px;
+      display: grid; place-items: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+    .compare-label {
+      position: absolute;
+      top: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(7, 9, 14, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .compare-label.left { left: 12px; color: #cbd5e1; }
+    .compare-label.right { right: 12px; color: var(--gold-2); }
+    .compare-range {
+      width: 100%;
+      margin-top: 14px;
+      accent-color: var(--gold);
+      cursor: ew-resize;
+    }
+
+    /* Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .shot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .shot:hover { transform: translateY(-3px); border-color: var(--border-hi); }
+    .shot img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #0a0d14;
+    }
+    .shot figcaption {
+      padding: 10px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Install Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px;
+      background: rgba(232, 168, 56, 0.16);
+      color: var(--gold-2);
+      margin-bottom: 12px;
+    }
+    .warn-box {
+      background: rgba(232, 168, 56, 0.08);
+      border: 1px solid rgba(232, 168, 56, 0.28);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+    .warn-box strong { color: var(--gold-2); }
+
+    /* Roadmap */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .rm-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .rm-card.current { border-color: rgba(16, 185, 129, 0.45); }
+    .rm-ver {
+      display: inline-block;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--gold-2);
+    }
+    .rm-card.current .rm-ver { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .rm-card h4 { font-size: 15px; margin-bottom: 8px; }
+    .rm-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.8px; color: var(--muted); }
+    .rm-card li::before { content: "• "; color: var(--gold); font-weight: 800; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 38px 0 54px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .foot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
+    .foot-links a:hover { color: var(--gold-2); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 10, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { max-width: 1120px; width: 100%; text-align: center; }
+    .lightbox img {
+      max-height: 82vh;
+      margin: 0 auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .lightbox p { margin-top: 12px; color: #e2e8f0; font-size: 14px; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .bento, .gallery, .steps { grid-template-columns: 1fr 1fr; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .roadmap { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .bento, .gallery, .steps, .roadmap { grid-template-columns: 1fr; }
+      .hero { padding: 42px 0 36px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Navbar -->
+  <header class="nav-wrap">
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-badge">α7C</span>
+        <span>ABayCine <small>A Bảy Cine · FW 2.03</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#opengate" data-i18n="navCompare">Open Gate 3:2</a>
+        <a href="#gallery" data-i18n="navGallery">Gallery</a>
+        <a href="#install" data-i18n="navInstall">Install</a>
+        <a href="#roadmap" data-i18n="navRoadmap">Roadmap</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button id="btnEn" class="active" onclick="setLang('en')">EN</button>
+          <button id="btnVi" onclick="setLang('vi')">VI</button>
+        </div>
+        <a class="btn btn-gold btn-sm" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" id="navDl">Download v4.7.1</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot-live"></span> SONY α7C (ILCE-7C) · FW 2.03 · GPL-3.0</div>
+          <h1><span class="grad-text" data-i18n="heroTitle">Open Cinema &amp; Photo Suite for Sony α7C</span></h1>
+          <p class="hero-sub" data-i18n="heroSub">
+            Pure-RAM &amp; Auto-Boot mod suite bringing Open Gate 3:2 + Live View Desqueeze, 4K 200M &amp; 1080p 120p 4:2:2, 56 built-in 3D LUTs with 10-axis live tune, Focus Bracketing, and Hardware False Color to FW 2.03. Pull battery 5s to return 100% stock.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-gold" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" data-i18n="ctaDownload">⬇ Download Latest (.EXE)</a>
+            <a class="btn btn-ghost" href="https://github.com/tinthien7918/ABayCine" target="_blank" rel="noopener" data-i18n="ctaGitHub">GitHub Repo</a>
+            <a class="btn btn-ghost" href="https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing" target="_blank" rel="noopener" data-i18n="ctaSamples">📂 Sample Files</a>
+          </div>
+          <div class="stats-row">
+            <div class="stat"><strong id="statVer">v4.7.1</strong><span data-i18n="statVerLbl">Latest Release</span></div>
+            <div class="stat"><strong id="statDl">107+</strong><span data-i18n="statDlLbl">Total Downloads</span></div>
+            <div class="stat"><strong id="statStars">7+</strong><span data-i18n="statStarLbl">GitHub Stars</span></div>
+            <div class="stat"><strong>0 Bytes</strong><span data-i18n="statSafeLbl">Flash Written (Pure-RAM)</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="images/cam_menu_cine_v47.jpg" alt="ABayCine v4.7 On-Camera Menu on Sony a7C" />
+          <div class="hero-pills">
+            <span class="spec-pill">Open Gate 3:2 + LV</span>
+            <span class="spec-pill">4K 200M · 1080p 120p 4:2:2</span>
+            <span class="spec-pill">56 3D LUTs · 10-Axis</span>
+            <span class="spec-pill">Focus Bracketing</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-tag" data-i18n="featTag">Hardware-Verified Capabilities</div>
+          <h2 class="sec-title" data-i18n="featTitle">Built &amp; Tested on a Real α7C FW 2.03</h2>
+          <p class="sec-desc" data-i18n="featDesc">Honest technical specs — every feature below has been verified on real camera hardware with sample RAWs and MP4s available on Google Drive.</p>
+        </div>
+        <div class="bento">
+          <article class="card">
+            <div class="card-ico">🎞️</div>
+            <h3 data-i18n="f1Title">Open Gate 3:2 + LV Desqueeze</h3>
+            <p data-i18n="f1Desc">Full IMX410 3:2 sensor readout at 4K 24p NTSC, live 3:2 desqueezed framing on both Rear LCD &amp; EVF, plus automatic 3:2 MP4 display aspect tagging.</p>
+            <span class="badge-ver">NEW v4.7 · Hardware Verified</span>
+          </article>
+          <article class="card">
+            <div class="card-ico">🎥</div>
+            <h3 data-i18n="f2Title">4K 200M &amp; 1080p 120p 4:2:2</h3>
+            <p data-i18n="f2Desc">High 4:2:2@L5.1 (10-bit coded <code>yuv422p10le</code>) up to 200 Mbps in 4K and 194/200 Mbps in 1080p 60p/120p — Full-Frame 0% extra crop. (BIONZ X ISP input remains 8-bit.)</p>
+            <span class="badge-ver">ffprobe Verified · 198 Mbps</span>
+          </article>
+          <article class="card">
+            <div class="card-ico">🎨</div>
+            <h3 data-i18n="f3Title">56 3D LUTs + 10-Axis Live Tune</h3>
+            <p data-i18n="f3Desc">Sony Creative Look (readable names), Fuji/GR, Kodak/Leica &amp; ARRI/HNCS embedded in RAM — swap/format SD freely! Includes Desktop 3D <code>.CUBE</code> Studio with custom <code>.BIN</code> pack naming.</p>
+            <span class="badge-ver">v4.7.1 · No SD Required</span>
+          </article>
+          <article class="card">
+            <div class="card-ico">🎯</div>
+            <h3 data-i18n="f4Title">In-Camera Focus Bracketing</h3>
+            <p data-i18n="f4Desc">3 to 40 shots, step width 2–50, FAR/NEAR motor stepping paired with real <code>A:/DCIM/</code> file confirmation (<code>.JPG</code> / <code>.ARW</code>) — 0% skipped shots on any SD card.</p>
+            <span class="badge-ver">NEW v4.7 · 5/5 &amp; 15/15 Verified</span>
+          </article>
+          <article class="card">
+            <div class="card-ico">🌈</div>
+            <h3 data-i18n="f5Title">LCD False Color &amp; Log Assist</h3>
+            <p data-i18n="f5Desc">Monitor-only rear LCD hardware VPH LUT (<code>REC.709 / S-LOG3 / ATOMOS / SKIN</code> + 15-step IRE legend) plus Beta 1D Log Display Assist (<code>SLOG3 709 / CINE / HLG 709</code>). 0% file impact.</p>
+            <span class="badge-ver">Monitor-Only · VPH 0xF3445000</span>
+          </article>
+          <article class="card">
+            <div class="card-ico">📸</div>
+            <h3 data-i18n="f6Title">24MP Double Exposure &amp; BIG 6</h3>
+            <p data-i18n="f6Desc">Burst-safe ~2–3s 24MP Double Exposure (<code>AVG FAST</code> DCT + Ghost Overlay) alongside Sony VENICE/FX6-style <code>BIG 6</code> HUD with 30fps live Audio VU &amp; one-tap native controls.</p>
+            <span class="badge-ver">Burst-Safe · ~2–3s Merge</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Gate Before/After -->
+    <section id="opengate">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-tag" data-i18n="ogTag">Interactive Comparison</div>
+          <h2 class="sec-title" data-i18n="ogTitle">Stock 16:9 vs Open Gate 3:2 (Full IMX410 Height)</h2>
+          <p class="sec-desc" data-i18n="ogDesc">Drag the slider to compare stock 16:9 crop against full-sensor 3:2 Open Gate recorded simultaneously with 4K 200M High 4:2:2 on α7C.</p>
+        </div>
+        <div class="compare-box">
+          <div class="compare-stage" id="compareStage">
+            <img src="images/cam_opengate_stock_169.jpg" alt="Stock 16:9 Video" />
+            <div class="compare-after-wrap" id="compareAfter">
+              <img src="images/cam_opengate_32_422.jpg" alt="Open Gate 3:2 Full Sensor" />
+            </div>
+            <div class="compare-line" id="compareLine"></div>
+            <div class="compare-knob" id="compareKnob">⇄</div>
+            <span class="compare-label left" data-i18n="ogLeft">Stock 16:9 (Cropped)</span>
+            <span class="compare-label right" data-i18n="ogRight">Open Gate 3:2 + 4K 200M 4:2:2</span>
+          </div>
+          <input class="compare-range" id="compareSlider" type="range" min="0" max="100" value="50" aria-label="Compare Stock vs Open Gate" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-tag" data-i18n="galTag">Real Hardware Captures</div>
+          <h2 class="sec-title" data-i18n="galTitle">On-Camera UI, Desktop App &amp; Samples</h2>
+          <p class="sec-desc" data-i18n="galDesc">Click any image to inspect full size.</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/cam_menu_cine_v47.jpg" alt="CINE Tab Open Gate 3:2 + LV" loading="lazy" />
+            <figcaption>Redesigned Menu — CINE (Open Gate 3:2 + LV)</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/cam_look_list_v47.jpg" alt="LookPicker 56 LUTs" loading="lazy" />
+            <figcaption>4-Edge LookPicker — 56 3D LUTs &amp; 10-Axis Tune</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/cam_menu_look_v47.jpg" alt="LOOK Tab LCD Monitor" loading="lazy" />
+            <figcaption>LOOK Tab — LCD Monitor (SLOG3 CINE / False Color)</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/cam_big6_home.jpg" alt="VENICE BIG 6 HUD" loading="lazy" />
+            <figcaption>Sony VENICE / FX6 BIG 6 HUD + 30fps Audio VU</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/cam_falsecolor_rec709.jpg" alt="Hardware False Color Rec.709" loading="lazy" />
+            <figcaption>Hardware LCD False Color — Rec.709 + IRE Legend</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/cam_falsecolor_slog3.jpg" alt="Hardware False Color S-Log3" loading="lazy" />
+            <figcaption>Hardware LCD False Color — S-Log3</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/ui_deploy_v471.jpg" alt="Desktop Deployer Opt-in Mods" loading="lazy" />
+            <figcaption>Desktop App — Opt-in Mods &amp; ~25s Pure-RAM Deploy</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/ui_luts_v471.jpg" alt="Desktop Color & LUT Studio" loading="lazy" />
+            <figcaption>Desktop App — 3D .CUBE Studio &amp; Custom .BIN Naming</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/sample_double_exposure_v47.jpg" alt="24MP Double Exposure Sample" loading="lazy" />
+            <figcaption>In-Camera 24MP Double Exposure Sample (AVG FAST)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start & Safety -->
+    <section id="install">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-tag" data-i18n="insTag">Safe Setup</div>
+          <h2 class="sec-title" data-i18n="insTitle">3-Step Pure-RAM Quick Start (~25s)</h2>
+          <p class="sec-desc" data-i18n="insDesc">Always test in Pure-RAM mode first — 0 bytes written to camera flash.</p>
+        </div>
+        <div class="steps">
+          <div class="card">
+            <span class="step-num">1</span>
+            <h3 data-i18n="s1Title">Bind Zadig USB Drivers</h3>
+            <p data-i18n="s1Desc">Set α7C to <code>USB → Mass Storage</code>. On Windows, bind Zadig (WinUSB / libusb-win32) to <strong>both</strong> <code>054C:0D29</code> (ILCE-7C) and <code>054C:0336</code> (Sony USB Device).</p>
+          </div>
+          <div class="card">
+            <span class="step-num">2</span>
+            <h3 data-i18n="s2Title">Live View First, Then Plug USB</h3>
+            <p data-i18n="s2Desc">Unplug USB → power ON camera and wait <strong>3 seconds</strong> until Live View appears → plug USB cable into your PC.</p>
+          </div>
+          <div class="card">
+            <span class="step-num">3</span>
+            <h3 data-i18n="s3Title">Click Install to Camera</h3>
+            <p data-i18n="s3Desc">Open <code>ABayCine_v471.exe</code>, pick your optional mods, select <strong>Pure RAM</strong>, click <strong>Install</strong> (~25s). Press <strong>Trash/C</strong> on camera for Menu or swipe left edge for 56 LUTs!</p>
+          </div>
+        </div>
+        <div class="warn-box" data-i18n="safetyNote">
+          <strong>Important Safety Rules:</strong> Toggle Open Gate <code>3:2 + LV</code> ON/OFF <strong>only in Photo mode (P/A/S/M)</strong>, then switch to Movie 4K 24p NTSC. If the camera ever freezes, run a <strong>Full Cold Reset</strong> (pull battery → switch ON 5s → switch OFF → wait 10s → reinsert battery). Never unplug USB mid-install when using Auto-Boot.
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-tag" data-i18n="rmTag">What's Coming Next</div>
+          <h2 class="sec-title" data-i18n="rmTitle">Development Roadmap</h2>
+        </div>
+        <div class="roadmap">
+          <div class="rm-card current">
+            <span class="rm-ver">v4.7.1 · LIVE</span>
+            <h4 data-i18n="rm1Title">Open Gate LV &amp; Focus Bracket</h4>
+            <ul>
+              <li>Open Gate <code>3:2 + LV</code> Desqueeze</li>
+              <li>Focus Bracketing (real <code>/DCIM</code> check)</li>
+              <li>~4× faster USB deploy (~25s)</li>
+              <li>Custom <code>.BIN</code> pack naming &amp; readable Sony looks</li>
+            </ul>
+          </div>
+          <div class="rm-card">
+            <span class="rm-ver">v4.8 · NEXT</span>
+            <h4 data-i18n="rm2Title">Safety, QoL &amp; macOS</h4>
+            <ul>
+              <li>Auto <code>boot_guard</code> &amp; Crash-Only Logger</li>
+              <li>Atomic Auto-Boot (Battery ≥ 30%) &amp; In-Camera Uninstall</li>
+              <li><code>BIG 6</code> Remaining Recording Time</li>
+              <li>Skip NTSC warning, SD LUT Recipes &amp; macOS <code>.dmg</code></li>
+            </ul>
+          </div>
+          <div class="rm-card">
+            <span class="rm-ver">v4.9</span>
+            <h4 data-i18n="rm3Title">Pro Cinema &amp; Photo</h4>
+            <ul>
+              <li>Anamorphic Desqueeze (1.33×–2.0×)</li>
+              <li>In-Camera Bulb Timer (&gt;30s) &amp; Timelapse</li>
+              <li>Live Luma Waveform &amp; Histogram</li>
+            </ul>
+          </div>
+          <div class="rm-card">
+            <span class="rm-ver">v5.0</span>
+            <h4 data-i18n="rm4Title">Mobile &amp; Signed Builds</h4>
+            <ul>
+              <li>Android OTG Companion App (<code>.APK</code>, no PC/root)</li>
+              <li>GitHub Actions + SignPath Signed Windows Releases</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-grid">
+      <div>
+        <strong style="color:#f1f5f9;">ABayCine ("A Bảy Cine")</strong> · Open Source <code>GPL-3.0</code> · Made in Vietnam 🇻🇳<br />
+        <span data-i18n="footDisc">Independent non-commercial research project. Not affiliated with Sony Corporation. Provided AS-IS.</span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/tinthien7918/ABayCine" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener">Releases</a>
+        <a href="https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing" target="_blank" rel="noopener">Sample Drive</a>
+        <a href="https://github.com/tinthien7918/ABayCine/issues" target="_blank" rel="noopener">Issues / PRs</a>
+        <a href="https://www.reddit.com/r/SonyA7C_Open/" target="_blank" rel="noopener">r/SonyA7C_Open</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="closeLb()">
+    <div class="lightbox-inner">
+      <img id="lbImg" src="" alt="" />
+      <p id="lbCap"></p>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        navFeatures: "Features", navCompare: "Open Gate 3:2", navGallery: "Gallery", navInstall: "Install", navRoadmap: "Roadmap",
+        heroTitle: "Open Cinema & Photo Suite for Sony α7C",
+        heroSub: "Pure-RAM & Auto-Boot mod suite bringing Open Gate 3:2 + Live View Desqueeze, 4K 200M & 1080p 120p 4:2:2, 56 built-in 3D LUTs with 10-axis live tune, Focus Bracketing, and Hardware False Color to FW 2.03. Pull battery 5s to return 100% stock.",
+        ctaDownload: "⬇ Download Latest (.EXE)", ctaGitHub: "GitHub Repo", ctaSamples: "📂 Sample Files",
+        statVerLbl: "Latest Release", statDlLbl: "Total Downloads", statStarLbl: "GitHub Stars", statSafeLbl: "Flash Written (Pure-RAM)",
+        featTag: "Hardware-Verified Capabilities", featTitle: "Built & Tested on a Real α7C FW 2.03",
+        featDesc: "Honest technical specs — every feature below has been verified on real camera hardware with sample RAWs and MP4s available on Google Drive.",
+        f1Title: "Open Gate 3:2 + LV Desqueeze", f1Desc: "Full IMX410 3:2 sensor readout at 4K 24p NTSC, live 3:2 desqueezed framing on both Rear LCD & EVF, plus automatic 3:2 MP4 display aspect tagging.",
+        f2Title: "4K 200M & 1080p 120p 4:2:2", f2Desc: "High 4:2:2@L5.1 (10-bit coded yuv422p10le) up to 200 Mbps in 4K and 194/200 Mbps in 1080p 60p/120p — Full-Frame 0% extra crop. (BIONZ X ISP input remains 8-bit.)",
+        f3Title: "56 3D LUTs + 10-Axis Live Tune", f3Desc: "Sony Creative Look (readable names), Fuji/GR, Kodak/Leica & ARRI/HNCS embedded in RAM — swap/format SD freely! Includes Desktop 3D .CUBE Studio with custom .BIN pack naming.",
+        f4Title: "In-Camera Focus Bracketing", f4Desc: "3 to 40 shots, step width 2–50, FAR/NEAR motor stepping paired with real A:/DCIM/ file confirmation (.JPG / .ARW) — 0% skipped shots on any SD card.",
+        f5Title: "LCD False Color & Log Assist", f5Desc: "Monitor-only rear LCD hardware VPH LUT (REC.709 / S-LOG3 / ATOMOS / SKIN + 15-step IRE legend) plus Beta 1D Log Display Assist (SLOG3 709 / CINE / HLG 709). 0% file impact.",
+        f6Title: "24MP Double Exposure & BIG 6", f6Desc: "Burst-safe ~2–3s 24MP Double Exposure (AVG FAST DCT + Ghost Overlay) alongside Sony VENICE/FX6-style BIG 6 HUD with 30fps live Audio VU & one-tap native controls.",
+        ogTag: "Interactive Comparison", ogTitle: "Stock 16:9 vs Open Gate 3:2 (Full IMX410 Height)",
+        ogDesc: "Drag the slider to compare stock 16:9 crop against full-sensor 3:2 Open Gate recorded simultaneously with 4K 200M High 4:2:2 on α7C.",
+        ogLeft: "Stock 16:9 (Cropped)", ogRight: "Open Gate 3:2 + 4K 200M 4:2:2",
+        galTag: "Real Hardware Captures", galTitle: "On-Camera UI, Desktop App & Samples", galDesc: "Click any image to inspect full size.",
+        insTag: "Safe Setup", insTitle: "3-Step Pure-RAM Quick Start (~25s)", insDesc: "Always test in Pure-RAM mode first — 0 bytes written to camera flash.",
+        s1Title: "Bind Zadig USB Drivers", s1Desc: "Set α7C to USB → Mass Storage. On Windows, bind Zadig (WinUSB / libusb-win32) to both 054C:0D29 (ILCE-7C) and 054C:0336 (Sony USB Device).",
+        s2Title: "Live View First, Then Plug USB", s2Desc: "Unplug USB → power ON camera and wait 3 seconds until Live View appears → plug USB cable into your PC.",
+        s3Title: "Click Install to Camera", s3Desc: "Open ABayCine_v471.exe, pick your optional mods, select Pure RAM, click Install (~25s). Press Trash/C on camera for Menu or swipe left edge for 56 LUTs!",
+        safetyNote: "Important Safety Rules: Toggle Open Gate 3:2 + LV ON/OFF only in Photo mode (P/A/S/M), then switch to Movie 4K 24p NTSC. If the camera ever freezes, run a Full Cold Reset (pull battery → switch ON 5s → switch OFF → wait 10s → reinsert battery). Never unplug USB mid-install when using Auto-Boot.",
+        rmTag: "What's Coming Next", rmTitle: "Development Roadmap",
+        rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "Safety, QoL & macOS", rm3Title: "Pro Cinema & Photo", rm4Title: "Mobile & Signed Builds",
+        footDisc: "Independent non-commercial research project. Not affiliated with Sony Corporation. Provided AS-IS."
+      },
+      vi: {
+        navFeatures: "Tính năng", navCompare: "Open Gate 3:2", navGallery: "Ảnh thực tế", navInstall: "Cài đặt", navRoadmap: "Lộ trình",
+        heroTitle: "A Bảy Cine — Bộ Mod Quay & Chụp Cho Sony α7C",
+        heroSub: "Chào mừng đến với dự án mã nguồn mở từ Việt Nam (GPL-3.0) cho Sony α7C FW 2.03: Open Gate 3:2 + Giãn Live View, 4K 200M & 1080p 120p 4:2:2, 56 màu 3D LUT chỉnh 10 trục, Focus Bracketing và False Color phần cứng. Chế độ Pure-RAM tháo pin 5s về zin 100%.",
+        ctaDownload: "⬇ Tải Bản Mới Nhất (.EXE)", ctaGitHub: "Mã nguồn GitHub", ctaSamples: "📂 Thư mục File Mẫu",
+        statVerLbl: "Bản mới nhất", statDlLbl: "Tổng lượt tải", statStarLbl: "Sao GitHub", statSafeLbl: "Ghi Flash (Pure-RAM)",
+        featTag: "Đã Kiểm Chứng Trên Máy Thật", featTitle: "Chạy Thực Tế Trên Sony α7C FW 2.03",
+        featDesc: "Thông số kỹ thuật minh bạch 100% — toàn bộ tính năng dưới đây đều đã quay/chụp kiểm chứng kèm file mẫu RAW & MP4 gốc trên Google Drive.",
+        f1Title: "Open Gate 3:2 + Giãn Live View", f1Desc: "Đọc full chiều cao cảm biến 3:2 ở 4K 24p NTSC, tự giãn khung Live View 3:2 chuẩn ngay trên LCD & EVF và tự gắn tag tỉ lệ 3:2 vào file MP4.",
+        f2Title: "4K 200M & 1080p 120p 4:2:2", f2Desc: "High 4:2:2@L5.1 (encoder 10-bit yuv422p10le) lên tới 200 Mbps ở 4K và 194/200 Mbps ở 1080p 60p/120p — Full-Frame 0% crop. (Đầu vào ISP BIONZ X vẫn là 8-bit.)",
+        f3Title: "56 Màu 3D LUT + Chỉnh 10 Trục", f3Desc: "Sony Creative Look (tên dễ đọc), Fuji/GR, Kodak/Leica & ARRI/HNCS nhúng sẵn trong RAM — đổi/format thẻ SD thoải mái! Kèm Studio chuyển .CUBE và tự đặt tên gói .BIN.",
+        f4Title: "Focus Bracketing Trên Máy", f4Desc: "Chụp tự động 3–40 tấm, bước nét 2–50, chiều FAR/NEAR kết hợp xác nhận file thật trong A:/DCIM/ (.JPG / .ARW) — 0% skip trên mọi loại thẻ nhớ.",
+        f5Title: "False Color LCD & Hỗ Trợ Log", f5Desc: "Chạy trực tiếp trên phần cứng màn LCD VPH (REC.709 / S-LOG3 / ATOMOS / SKIN + thanh 15 mức IRE) và hỗ trợ xem Log 1D Beta (SLOG3 709 / CINE / HLG 709). 0% ảnh hưởng file quay.",
+        f6Title: "Phơi Sáng Kép 24MP & BIG 6", f6Desc: "Ghép ảnh Double Exposure 24MP chống treo burst (~2–3s AVG FAST + bóng mờ Ghost Overlay) cùng màn hình BIG 6 phong cách VENICE/FX6 có cột Audio VU 30fps.",
+        ogTag: "So Sánh Trực Quan", ogTitle: "16:9 Zin vs Open Gate 3:2 (Full Cảm Biến IMX410)",
+        ogDesc: "Kéo thanh trượt để so khung hình 16:9 zin với Open Gate 3:2 quay song song 4K 200M High 4:2:2 trên α7C.",
+        ogLeft: "16:9 Zin (Bị cắt trên/dưới)", ogRight: "Open Gate 3:2 + 4K 200M 4:2:2",
+        galTag: "Ảnh Chụp Thực Tế", galTitle: "Giao Diện Máy Ảnh, App Desktop & Ảnh Mẫu", galDesc: "Bấm vào bất kỳ ảnh nào để phóng to.",
+        insTag: "Cài Đặt An Toàn", insTitle: "3 Bước Nạp Pure-RAM Nhanh (~25 giây)", insDesc: "Luôn thử chế độ Pure-RAM trước — ghi 0 byte vào bộ nhớ máy.",
+        s1Title: "Cài Driver USB Zadig", s1Desc: "Chỉnh α7C sang USB → Mass Storage. Trên Windows dùng Zadig (WinUSB / libusb-win32) cho CẢ HAI mã 054C:0D29 (ILCE-7C) và 054C:0336 (Sony USB Device).",
+        s2Title: "Bật Live View Trước, Cắm Cáp Sau", s2Desc: "Rút cáp USB → bật nguồn máy ảnh đợi 3 giây lên hẳn Live View → rồi mới cắm cáp USB vào máy tính.",
+        s3Title: "Bấm Nạp Vào Máy Ảnh", s3Desc: "Mở ABayCine_v471.exe, chọn các mod muốn dùng, chọn Pure RAM rồi bấm Nạp (~25s). Bấm nút Thùng rác/C để mở Menu hoặc vuốt mép trái mở 56 màu!",
+        safetyNote: "Quy tắc an toàn quan trọng: Chỉ bật/tắt Open Gate 3:2 + LV ở chế độ Chụp ảnh (P/A/S/M), sau đó mới xoay sang Movie 4K 24p NTSC. Nếu lỡ treo máy chỉ cần Full Cold Reset (tháo pin → gạt ON 5s → gạt OFF → đợi 10s → lắp pin). Tuyệt đối không rút cáp giữa chừng khi cài Auto-Boot.",
+        rmTag: "Kế Hoạch Sắp Tới", rmTitle: "Lộ Trình Phát Triển",
+        rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "An Toàn, Tiện Ích & macOS", rm3Title: "Quay & Chụp Chuyên Sâu", rm4Title: "App Điện Thoại & Ký Số",
+        footDisc: "Dự án nghiên cứu mã nguồn mở phi lợi nhuận, không liên kết với Sony Corporation. Sử dụng tự chịu trách nhiệm."
+      }
+    };
+
+    function setLang(l) {
+      localStorage.setItem('abay_lang', l);
+      document.documentElement.lang = l;
+      document.getElementById('btnEn').classList.toggle('active', l === 'en');
+      document.getElementById('btnVi').classList.toggle('active', l === 'vi');
+      const dict = I18N[l] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+
+    // Compare slider
+    const slider = document.getElementById('compareSlider');
+    const afterWrap = document.getElementById('compareAfter');
+    const line = document.getElementById('compareLine');
+    const knob = document.getElementById('compareKnob');
+    function updateCompare(v) {
+      afterWrap.style.clipPath = `inset(0 0 0 ${v}%)`;
+      line.style.left = v + '%';
+      knob.style.left = v + '%';
+    }
+    slider.addEventListener('input', e => updateCompare(e.target.value));
+
+    // Lightbox
+    function openLb(fig) {
+      const img = fig.querySelector('img');
+      const cap = fig.querySelector('figcaption');
+      document.getElementById('lbImg').src = img.src;
+      document.getElementById('lbCap').textContent = cap ? cap.textContent : '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+    // Live GitHub stats (graceful fallback if rate-limited)
+    (async () => {
+      try {
+        const [repoRes, relRes] = await Promise.all([
+          fetch('https://api.github.com/repos/tinthien7918/ABayCine'),
+          fetch('https://api.github.com/repos/tinthien7918/ABayCine/releases?per_page=30')
+        ]);
+        if (repoRes.ok) {
+          const repo = await repoRes.json();
+          if (typeof repo.stargazers_count === 'number') {
+            document.getElementById('statStars').textContent = repo.stargazers_count;
+          }
+        }
+        if (relRes.ok) {
+          const rels = await relRes.json();
+          if (Array.isArray(rels) && rels.length) {
+            const latest = rels.find(r => !r.prerelease) || rels[0];
+            if (latest && latest.tag_name) {
+              document.getElementById('statVer').textContent = latest.tag_name;
+              document.getElementById('navDl').textContent = 'Download ' + latest.tag_name;
+            }
+            let total = 0;
+            rels.forEach(r => (r.assets || []).forEach(a => total += (a.download_count || 0)));
+            if (total > 0) document.getElementById('statDl').textContent = total.toLocaleString();
+          }
+        }
+      } catch (_) {}
+    })();
+
+    const saved = localStorage.getItem('abay_lang');
+    if (saved === 'vi') setLang('vi');
+  </script>
+</body>
+</html>
