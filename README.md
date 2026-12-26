@@ -32,15 +32,15 @@
 
 | Redesigned v4.7 Menu (`CINE · Open Gate 3:2 + LV`) | 4-Edge Translucent LookPicker (`56 LUTs + 10-Axis Tune`) |
 | :---: | :---: |
-| ![v4.7 On-Camera Menu](docs/images/cam_menu_cine.jpg) | ![v4.7 LookPicker](docs/images/cam_look_list.jpg) |
+| ![v4.7 On-Camera Menu](docs/images/cam_menu_cine_v47.jpg) | ![v4.7 LookPicker](docs/images/cam_look_list_v47.jpg) |
 
 | Color & LUT Studio (Custom `.BIN` Naming · EN / VI) | Shutter Sound Studio (`.WAV/.MP3 → .BIN`) |
 | :---: | :---: |
-| ![Color & LUT Studio](docs/images/ui_luts.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
+| ![Color & LUT Studio](docs/images/ui_luts_v47.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
 
 | Mod & Firmware Deployer (Pure RAM / Auto-Boot) | In-Camera 24MP Double Exposure Sample |
 | :---: | :---: |
-| ![Mod & Firmware Deployer](docs/images/ui_deploy.jpg) | ![24MP Double Exposure Sample](docs/images/sample_double_exposure_v2.jpg) |
+| ![Mod & Firmware Deployer](docs/images/ui_deploy.jpg) | ![24MP Double Exposure Sample](docs/images/sample_double_exposure_v47.jpg) |
 
 ---
 
@@ -132,7 +132,7 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 
 | `LOOK` Tab (`LCD Monitor · SLOG3 CINE`) | `CINE` Tab (`Open Gate 3:2 + LV`) | 4-Edge LookPicker (`56 LUTs + 10-Axis`) |
 | :---: | :---: | :---: |
-| ![Look Tab v4.7](docs/images/cam_menu_look.jpg) | ![Cine Tab v4.7](docs/images/cam_menu_cine.jpg) | ![LookPicker v4.7](docs/images/cam_look_list.jpg) |
+| ![Look Tab v4.7](docs/images/cam_menu_look_v47.jpg) | ![Cine Tab v4.7](docs/images/cam_menu_cine_v47.jpg) | ![LookPicker v4.7](docs/images/cam_look_list_v47.jpg) |
 
 | `HUD` Aspect Guide (`2.76:1 + Dim 50%`) | In-Camera JPEG Sample (`Leica High-Contrast BW` LUT) |
 | :---: | :---: |
