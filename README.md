@@ -5,6 +5,7 @@
 </a>
 
 # ABayCine
+<sub>A Bảy Cine</sub>
 
 **Open Cinema & Photo Mod Suite for Sony α7C (`ILCE-7C`, FW `2.03`)**  
 *Pure-RAM · Open Gate `3:2 + LV` · 4K 200M 4:2:2 · 56 Built-in 3D LUTs · Focus Bracketing · Hardware False Color*
