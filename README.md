@@ -86,6 +86,7 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 - Automated focus-shift shooting right on your α7C (`3 / 5 / 7 / 10 / 15 / 25 / 40` shots, step width `2 / 5 / 10 / 20 / 35 / 50`, direction `FAR (+)` / `NEAR (-)`).
 - Uses Sony's native `ObjCamera MSG_ID_STEP_FOCUS` motor command (`libObj.so`) paired with **real `A:/DCIM/` file confirmation (`.JPG` or `.ARW`)** — supports RAW-only, JPG-only, RAW+JPG, long exposures, and any SD card speed with **0% skipped shots** (verified 5/5 & 15/15 on real α7C).
 - **Recommended Setup:** Set Drive Mode to **Single Shooting**, focus on the **nearest point** of your subject, switch to **MF**, then start Focus Bracketing. Stack the resulting frames in Photoshop (*Auto-Blend Layers → Stack Images*) or Helicon Focus.
+- **Sample RAW + JPG Sets (5-shot & 15-shot on real α7C):** [Google Drive Folder](https://drive.google.com/drive/folders/1-8CKo8ry77F7uJsFEuXA9Dcv7o2U-_jQ)
 
 #### 3. 56 Built-in 3D LUTs + 10-Axis Live Tune + Custom 3D `.CUBE` Studio — NEW in v4.5! (Hardware Verified!)
 - **56 Built-in Hardware 3D LUT Film Simulations (Embedded in RAM — No SD Card Required!):**
@@ -162,8 +163,8 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 2. **CRITICAL USB Boot Order:**
    - **Unplug USB first**, power on the camera, and **wait until Live View appears (2–3 seconds)**.
    - **Then plug in the USB cable.** *(Booting with USB already plugged in prevents Sony from clocking the ISP, causing `zvc_fl4.ko` to reboot the camera during loading).*
-3. Run **`ABayCine_v45.exe`** → choose **`Pure RAM (Recommended)`** or **`Auto-Boot`** → click **`Install to Camera`** → unplug USB when complete.
-   - **Auto-Boot Note & Freeze Recovery:** After installing **Auto-Boot**, pull the battery for ~5s, reinsert it, power ON, and wait ~5–10s for `Tab 7 (Mods)` and the mods to load. If the camera ever **freezes while using Auto-Boot** (e.g. from wrong Open Gate mode switching), **do not panic** — Open Gate, 4:2:2, Bitrate, and False Color **always boot `OFF` (stock)** in RAM; simply run a **Full Cold Reset** (**pull battery → flip power ON 5s to drain capacitor → flip OFF → wait 10s → reinsert battery**) to boot cleanly back to normal. To uninstall Auto-Boot completely, click **`Restore Stock`** in `ABayCine_v45.exe`. *(Always test new Beta features in **Pure RAM** first, and never unplug USB or pull the battery mid-install during Auto-Boot setup — there is no emergency brick-recovery flasher.)*
+3. Run **`ABayCine_v47.exe`** → choose **`Pure RAM (Recommended)`** or **`Auto-Boot`** → click **`Install to Camera`** → unplug USB when complete.
+   - **Auto-Boot Note & Freeze Recovery:** After installing **Auto-Boot**, pull the battery for ~5s, reinsert it, power ON, and wait ~5–10s for `Tab 7 (Mods)` and the mods to load. If the camera ever **freezes while using Auto-Boot** (e.g. from wrong Open Gate mode switching), **do not panic** — Open Gate, 4:2:2, Bitrate, and False Color **always boot `OFF` (stock)** in RAM; simply run a **Full Cold Reset** (**pull battery → flip power ON 5s to drain capacitor → flip OFF → wait 10s → reinsert battery**) to boot cleanly back to normal. To uninstall Auto-Boot completely, click **`Restore Stock`** in `ABayCine_v47.exe`. *(Always test new Beta features in **Pure RAM** first, and never unplug USB or pull the battery mid-install during Auto-Boot setup — there is no emergency brick-recovery flasher.)*
 4. **Controls on Camera:**
    - **Trash/C button** (in Live View) or **Swipe down from top edge** = Open/close **ABayCine Menu** (`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`). In **Playback**, Trash works 100% natively as **Delete**!
    - **Swipe right from left edge** = Open **LookPicker (56 Built-in 3D LUTs + 10-Axis Live Tune)**.
@@ -175,7 +176,8 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 <a id="tiếng-việt"></a>
 ## 🇻🇳 Tiếng Việt — A Bảy Cine (α7C Cine)
 
-> **A Bảy Cine (`ABayCine`)** — Bộ công cụ mở khóa tính năng quay phim & chụp ảnh mã nguồn mở (chạy trên RAM 100%, không ghi Flash) dành riêng cho **Sony α7C (`ILCE-7C`) Firmware `2.03`**.
+> Chào mừng mọi người đến với dự án **A Bảy Cine (`ABayCine`)** — bộ công cụ mở khóa tính năng quay phim & chụp ảnh mã nguồn mở từ Việt Nam 🇻🇳 (chạy Pure-RAM không ghi Flash, hoặc Auto-Boot) dành riêng cho **Sony α7C (`ILCE-7C`) Firmware `2.03`**!
+> - **Ảnh mẫu Focus Bracketing gốc (RAW `.ARW` + `.JPG`, 5 & 15 tấm trên α7C thật):** [Google Drive](https://drive.google.com/drive/folders/1-8CKo8ry77F7uJsFEuXA9Dcv7o2U-_jQ)
 
 ### ✨ Tính năng chính
 
