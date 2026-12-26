@@ -145,6 +145,7 @@
       border-radius: 999px;
       cursor: pointer;
       transition: 0.15s;
+      white-space: nowrap;
     }
     .lang-pill button.active {
       background: rgba(232, 168, 56, 0.18);
@@ -189,7 +190,7 @@
       color: #ecfdf5;
       box-shadow: 0 8px 26px rgba(16, 185, 129, 0.28);
     }
-    .btn-sm { padding: 7px 14px; font-size: 12.5px; }
+    .btn-sm { padding: 7px 14px; font-size: 12.5px; white-space: nowrap; }
 
     /* Hero */
     .hero { padding: 68px 0 56px; }
@@ -541,6 +542,25 @@
     @media (max-width: 600px) {
       .bento, .gallery, .steps, .roadmap { grid-template-columns: 1fr; }
       .hero { padding: 42px 0 36px; }
+      .nav { gap: 8px; }
+      .brand { font-size: 14.5px; gap: 8px; }
+      .brand small { display: none; }
+      .brand-badge { width: 30px; height: 30px; font-size: 12px; }
+      .lang-pill button { padding: 4px 7px; font-size: 11px; }
+      .btn-sm { padding: 6px 10px; font-size: 11.5px; }
+      .compare-box { padding: 12px; }
+      .compare-label {
+        top: 6px;
+        font-size: 10px;
+        padding: 3px 7px;
+        max-width: 46%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .compare-label.left { left: 6px; }
+      .compare-label.right { right: 6px; }
+      .compare-knob { width: 32px; height: 32px; font-size: 12px; }
     }
   </style>
 </head>
@@ -834,6 +854,11 @@
             </ul>
           </div>
         </div>
+        <div class="warn-box" style="margin-top:20px; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.07);">
+          <strong style="color:#6ee7b7;" data-i18n="testTitle">🤝 Testers &amp; Contributors Welcome!</strong>
+          <span data-i18n="testBody"> Help test long-duration 4K 200M 4:2:2 / Open Gate thermals, community modules (ShutterSound, AspectCrop, ScreenCal, REC Auto Lock), or submit Chinese translation / v4.8 PRs via</span>
+          <a href="https://github.com/tinthien7918/ABayCine/issues/1" target="_blank" rel="noopener" style="color:var(--gold-2); text-decoration:underline; font-weight:700;">GitHub Issue #1</a>.
+        </div>
       </div>
     </section>
   </main>
@@ -892,6 +917,8 @@
         safetyNote: "Important Safety Rules: Toggle Open Gate 3:2 + LV ON/OFF only in Photo mode (P/A/S/M), then switch to Movie 4K 24p NTSC. If the camera ever freezes, run a Full Cold Reset (pull battery → switch ON 5s → switch OFF → wait 10s → reinsert battery). Never unplug USB mid-install when using Auto-Boot.",
         rmTag: "What's Coming Next", rmTitle: "Development Roadmap",
         rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "Safety, QoL & macOS", rm3Title: "Pro Cinema & Photo", rm4Title: "Mobile & Signed Builds",
+        testTitle: "🤝 Testers & Contributors Welcome!",
+        testBody: " Help test long-duration 4K 200M 4:2:2 / Open Gate thermals, community modules (ShutterSound, AspectCrop, ScreenCal, REC Auto Lock), or submit Chinese translation / v4.8 PRs via ",
         footDisc: "Independent non-commercial research project. Not affiliated with Sony Corporation. Provided AS-IS."
       },
       vi: {
@@ -922,6 +949,8 @@
         safetyNote: "Quy tắc an toàn quan trọng: Chỉ bật/tắt Open Gate 3:2 + LV ở chế độ Chụp ảnh (P/A/S/M), sau đó mới xoay sang Movie 4K 24p NTSC. Nếu lỡ treo máy chỉ cần Full Cold Reset (tháo pin → gạt ON 5s → gạt OFF → đợi 10s → lắp pin). Tuyệt đối không rút cáp giữa chừng khi cài Auto-Boot.",
         rmTag: "Kế Hoạch Sắp Tới", rmTitle: "Lộ Trình Phát Triển",
         rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "An Toàn, Tiện Ích & macOS", rm3Title: "Quay & Chụp Chuyên Sâu", rm4Title: "App Điện Thoại & Ký Số",
+        testTitle: "🤝 Hoan Nghênh Tester & Cộng Tác Viên!",
+        testBody: " Rất mong mọi người phụ test quay dài 4K 200M 4:2:2 / Open Gate (nhiệt độ & ổn định), các mod cộng đồng (ShutterSound, AspectCrop, ScreenCal, REC Auto Lock), hoặc góp ý/PR cho v4.8 tại ",
         footDisc: "Dự án nghiên cứu mã nguồn mở phi lợi nhuận, không liên kết với Sony Corporation. Sử dụng tự chịu trách nhiệm."
       },
       zh: {
@@ -952,6 +981,8 @@
         safetyNote: "重要安全提示：仅在拍照模式（P/A/S/M）下开关 Open Gate 3:2 + LV，然后再切至视频 4K 24p NTSC。若不慎死机请执行彻底冷重置（拔电池 → 开关拨至 ON 5 秒放电 → 拨回 OFF → 等 10 秒 → 装回电池）。安装 Auto-Boot 过程中切勿拔线。",
         rmTag: "后续计划", rmTitle: "开发路线图",
         rm1Title: "Open Gate 反挤压 & 景深包围", rm2Title: "安全机制、体验与 macOS", rm3Title: "专业电影与摄影扩展", rm4Title: "移动端与签名构建",
+        testTitle: "🤝 欢迎测试者与贡献者加入！",
+        testBody: " 欢迎协助实测长时间 4K 200M 4:2:2 / Open Gate 发热与稳定性、社区模块（ShutterSound、AspectCrop、ScreenCal、REC Auto Lock），或提交中文翻译与 v4.8 PR：",
         footDisc: "个人非营利开源研究项目，与索尼公司无任何关联，软件按现状提供（使用风险自负）。中文界面由 AI 辅助翻译。"
       }
     };
