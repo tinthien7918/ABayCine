@@ -121,26 +121,22 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 | :---: |
 | ![BIG 6 Home Screen](docs/images/cam_big6_home.jpg) |
 
-#### 6. ABayCine 5-Tab On-Camera Menu & LookPicker (18 LUTs + 6-Axis ISP Tune)
+#### 6. Redesigned 5-Tab On-Camera Menu & LookPicker (56 LUTs + 10-Axis Live Tune)
 - **5-Tab Floating Menu** (Open via **Trash/C** in Live View or **Swipe Down** from top edge; never replaces Sony's stock menu):
-  - **`1 HUD`:** 16 transparent **Aspect Guides** (`2.76:1`, `2.39:1`, `16:9`, `4:5`, `9:16`, etc.), **Guide Matte** (`LINE` / `DIM 50%`), **Markers** (`CROSS`, `CORNERS`, `BOTH`), and **Cinema HUD** (`OFF`, `BIG 6 HOME`, `MINI HUD`, `REC TALLY`).
-  - **`2 LOOK`:** Open **LookPicker (18 Film LUTs)**, quick **LUT Strength** (`10%–100%`), **A/B Bypass LUT** (`ORIG` vs `LUT ON`), and **Disable LUT**.
-  - **`3 CINE`:** **Bitrate** (`STOCK`, `150/100/150`, `200/120/180`), **1080p 10b 4:2:2** toggle, **REC Auto Lock** (`OFF / AWB / AE / AWB+AE`), and **Reset All Mods**.
-  - **`4 PHOTO`:** **Double Exposure (24MP)**, **Auto 2-Shot**, **Preview Double**, and **Focus Bracketing** (`SOON`).
-  - **`5 SYS`:** Toggle **Trash/C → Menu**, **Swipe Left → Look**, **Swipe Top → Menu**, and **Close**.
-- **LookPicker (`2 LOOK` or Swipe Right from left edge):** Switch between **18 built-in Film LUTs**, fine-tune **6 hardware ISP axes** (`Contrast`, `Saturation`, `Highlight`, `Shadow`, `Fade`, `Strength`), or **Import** custom `.BIN` packs from `SD:/ZVC/`. *(LUTs are baked directly into the hardware BIONZ X ISP pipeline — they are saved straight into **out-of-camera JPEGs** and MP4 video on your SD card, while RAW `.ARW` remains 100% untouched.)*
+  - **`HUD`:** 16 transparent **Aspect Guides** (`2.76:1`, `2.39:1`, `16:9`, `4:5`, `9:16`, etc.), **Guide Matte** (`LINE` / `DIM 50%`), **Markers** (`CROSS`, `CORNERS`, `BOTH`), and **Cinema HUD** (`OFF`, `BIG 6 HOME`, `MINI HUD`, `TALLY`).
+  - **`LOOK`:** Open **LookPicker (56 Film LUTs)**, quick **LUT Strength** (`10%–100%`), **A/B Bypass LUT** (`STOCK` vs `LUT ON`), and **LCD Monitor** (False Color + Monitor-Only 1D Log Display Assist).
+  - **`CINE`:** **Bitrate** (`STOCK`, `150/100/150`, `200/194/200`), **Chroma 10b 4:2:2** (`OFF / 1080p / 4K + HD`), **REC Auto Lock** (`OFF / AWB / AE / AWB+AE`), and **Open Gate 3:2** (`OFF / 3:2 + LV`).
+  - **`PHOTO`:** **Double Exposure (24MP)**, **Auto 2-Shot**, **Preview Double**, and **Focus Bracketing** (`3–40 shots`).
+  - **`SYSTEM`:** Toggle **Trash/C Menu**, **Swipe Left Look**, **Swipe Top Menu**, and **Reset All Mods**.
+- **LookPicker (`LOOK` or Swipe Right from left edge):** 4-edge translucent dock leaving the center Live View completely open — switch between **56 built-in 3D LUTs** (`SONY · FUJI · CINE · FILM · SD`), fine-tune **10 hardware axes**, or **Import** custom `.BIN` packs from `SD:/ZVC/`.
 
-| In-Camera JPEG Sample (`Leica High-Contrast BW` LUT) |
-| :---: |
-| ![JPEG Sample 1](docs/images/sample_lut_jpeg_1.jpg) |
+| `LOOK` Tab (`LCD Monitor · SLOG3 CINE`) | `CINE` Tab (`Open Gate 3:2 + LV`) | 4-Edge LookPicker (`56 LUTs + 10-Axis`) |
+| :---: | :---: | :---: |
+| ![Look Tab v4.7](docs/images/cam_menu_look.jpg) | ![Cine Tab v4.7](docs/images/cam_menu_cine.jpg) | ![LookPicker v4.7](docs/images/cam_look_list.jpg) |
 
-| `1 HUD` (2.76:1 + Dim 50%) | `2 LOOK` (18 LUTs) | `3 CINE` (Bitrate & 4:2:2) | `4 PHOTO` (Double Exposure) |
-| :---: | :---: | :---: | :---: |
-| ![HUD](docs/images/cam_aspect_276.jpg) | ![Look List](docs/images/cam_look_list.jpg) | ![Cine Menu](docs/images/cam_menu_cine.jpg) | ![Photo Menu](docs/images/cam_menu_photo.jpg) |
-
-| LookPicker 6-Axis ISP Tune | LookPicker Import (`/ZVC/`) | Double Exposure Studio | `5 SYS` Settings |
-| :---: | :---: | :---: | :---: |
-| ![Look Tune](docs/images/cam_look_tune.jpg) | ![Look Import](docs/images/cam_look_import.jpg) | ![Double Studio](docs/images/cam_double_studio.jpg) | ![Sys Menu](docs/images/cam_menu_sys.jpg) |
+| `HUD` Aspect Guide (`2.76:1 + Dim 50%`) | In-Camera JPEG Sample (`Leica High-Contrast BW` LUT) |
+| :---: | :---: |
+| ![HUD](docs/images/cam_aspect_276.jpg) | ![JPEG Sample 1](docs/images/sample_lut_jpeg_1.jpg) |
 
 #### 7. Bundled Community FW 2.03 Suite (`Tab 7 Mods` — 100% English UI) & Shutter Sound Studio
 > *Attribution & Testing Note: The modules below (`ScreenCal`, `SoftSkinMenu`, `ShutterSound`, `AspectCrop`, `MenuTouchFull`, `MenuA7C2`) are **ported/bundled and translated to English from community open-source projects** (see Credits below) — not written from scratch by ABayCine. Testing status: **`SoftSkinMenu`** verified working; **`ScreenCal`** opens cleanly (not thoroughly tested yet); **`ShutterSound`** and **`AspectCrop`** are **not yet hardware-tested**.*
@@ -217,14 +213,13 @@ Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`*
 - **`MINI HUD` Live View + `REC Tally` thật (`1 HUD → Cinema HUD → MINI HUD / REC TALLY`):** Thanh thông số nhỏ gọn ngoài Live View + viền đỏ báo quay thật.
 - **Khóa tự động AWB/AE khi bấm quay (`3 CINE → REC Auto Lock`):** Tự động khóa Cân bằng trắng (`AWB`), Phơi sáng (`AE`) hoặc cả hai (`AWB+AE`) ngay khi bấm REC và tự mở khóa khi dừng quay *(đã tích hợp, chưa test thực tế)*.
 
-#### 6. Menu nổi 5 Tab trên máy & LookPicker (18 LUTs + Chỉnh ISP 6 trục)
+#### 6. Menu nổi 5 Tab thiết kế mới & LookPicker (56 LUTs + Chỉnh 10 trục)
 - **Menu nổi 5 Tab** (Mở bằng nút **Thùng rác/C** ngoài Live View hoặc **Vuốt từ mép trên xuống**; không làm mất Menu zin của Sony):
-  - **`1 HUD`:** 16 khung **Aspect Guides** trong suốt (`2.76:1`, `2.39:1`, `16:9`, `4:5`, `9:16`...), **Guide Matte** (`LINE` / `DIM 50%`), **Markers** (`CROSS`, `CORNERS`, `BOTH`) và **Cinema HUD** (`OFF`, `BIG 6 HOME`, `MINI HUD`, `REC TALLY`).
-  - **`2 LOOK`:** Mở **LookPicker (18 Film LUTs)**, chỉnh nhanh **LUT Strength** (`10%–100%`), **A/B Bypass LUT** (so sánh gốc vs LUT) và **Disable LUT**.
-  - **`3 CINE`:** **Bitrate** (`STOCK`, `150/100/150`, `200/120/180`), bật/tắt **1080p 10b 4:2:2**, **REC Auto Lock** (`OFF / AWB / AE / AWB+AE`) và **Reset All Mods**.
-  - **`4 PHOTO`:** **Double Exposure (24MP)**, **Auto 2-Shot**, **Preview Double** và **Focus Bracketing** (`SOON`).
-  - **`5 SYS`:** Bật/tắt phím tắt **Trash/C → Menu**, **Swipe Left → Look**, **Swipe Top → Menu** và **Close**.
-- **LookPicker (`2 LOOK` hoặc Vuốt từ mép trái sang):** Chọn nhanh **18 màu phim điện ảnh**, tinh chỉnh **6 trục ISP phần cứng** (`Contrast`, `Saturation`, `Highlight`, `Shadow`, `Fade`, `Strength`), hoặc **Import** gói `.BIN` từ thẻ `SD:/ZVC/`.
+  - **`HUD`:** 16 khung **Aspect Guides** (`2.76:1`, `2.39:1`, `16:9`, `4:5`, `9:16`...), **Guide Matte** (`LINE` / `DIM 50%`), **Markers** (`CROSS`, `CORNERS`, `BOTH`) và **Cinema HUD** (`OFF`, `BIG 6 HOME`, `MINI HUD`, `TALLY`).
+  - **`LOOK`:** Mở **LookPicker (56 màu 3D LUT)**, **LUT Strength** (`10%–100%`), **A/B Bypass LUT** và **LCD Monitor** (False Color + hỗ trợ hiển thị Log 1D Beta).
+  - **`CINE`:** **Bitrate** (`STOCK`, `150/100/150`, `200/194/200`), **Chroma 10b 4:2:2** (`OFF / 1080p / 4K + HD`), **REC Auto Lock** (`OFF / AWB / AE / AWB+AE`) và **Open Gate 3:2** (`OFF / 3:2 + LV`).
+  - **`PHOTO`:** **Double Exposure (24MP, ~2–3s AVG FAST)**, **Auto 2-Shot**, **Preview Double** và **Focus Bracketing** (`3–40 tấm`, đếm file thật `/DCIM`).
+  - **`SYSTEM`:** Bật/tắt **Trash/C Menu**, **Swipe Left Look**, **Swipe Top Menu** và **Reset All Mods**.
 
 #### 7. Bộ mở rộng cộng đồng FW 2.03 (`Tab 7 Mods` — 100% tiếng Anh) & Tạo Tiếng Màn Trập
 > *Lưu ý nguồn gốc & kiểm thử: Các module dưới đây (`ScreenCal`, `SoftSkinMenu`, `ShutterSound`, `AspectCrop`, `MenuTouchFull`, `MenuA7C2`) được **port/tích hợp lại và Việt/Anh hóa từ dự án nguồn mở của cộng đồng** (xem mục Ghi nhận nguồn mở bên dưới), **không phải do ABayCine tự viết mới**. Trạng thái test thực tế: **`SoftSkinMenu`** đã test bật/tắt chạy bình thường ✅; **`ScreenCal`** mới mở thử menu (chưa test kỹ); **`ShutterSound`** và **`AspectCrop`** **chưa test thực tế**.*
