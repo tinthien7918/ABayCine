@@ -7,11 +7,11 @@
 
 [![Total Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/total?style=for-the-badge&logo=github&color=e8a838&label=Total%20Downloads)](https://github.com/tinthien7918/ABayCine/releases)
 [![Latest Release](https://img.shields.io/github/v/release/tinthien7918/ABayCine?include_prereleases&style=for-the-badge&color=2563eb&label=Latest)](https://github.com/tinthien7918/ABayCine/releases/latest)
-[![v4.7 Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/v4.7/total?style=for-the-badge&color=10b981&label=v4.7%20Downloads)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7)
+[![v4.7.1 Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/v4.7.1/total?style=for-the-badge&color=10b981&label=v4.7.1%20Downloads)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7.1)
 [![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
 
-**[⬇️ Download ABayCine v4.7 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
+**[⬇️ Download ABayCine v4.7.1 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7.1)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
 
 </div>
 
@@ -163,8 +163,8 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 2. **CRITICAL USB Boot Order:**
    - **Unplug USB first**, power on the camera, and **wait until Live View appears (2–3 seconds)**.
    - **Then plug in the USB cable.** *(Booting with USB already plugged in prevents Sony from clocking the ISP, causing `zvc_fl4.ko` to reboot the camera during loading).*
-3. Run **`ABayCine_v47.exe`** → choose **`Pure RAM (Recommended)`** or **`Auto-Boot`** → click **`Install to Camera`** → unplug USB when complete.
-   - **Auto-Boot Note & Freeze Recovery:** After installing **Auto-Boot**, pull the battery for ~5s, reinsert it, power ON, and wait ~5–10s for `Tab 7 (Mods)` and the mods to load. If the camera ever **freezes while using Auto-Boot** (e.g. from wrong Open Gate mode switching), **do not panic** — Open Gate, 4:2:2, Bitrate, and False Color **always boot `OFF` (stock)** in RAM; simply run a **Full Cold Reset** (**pull battery → flip power ON 5s to drain capacitor → flip OFF → wait 10s → reinsert battery**) to boot cleanly back to normal. To uninstall Auto-Boot completely, click **`Restore Stock`** in `ABayCine_v47.exe`. *(Always test new Beta features in **Pure RAM** first, and never unplug USB or pull the battery mid-install during Auto-Boot setup — there is no emergency brick-recovery flasher.)*
+3. Run **`ABayCine_v471.exe`** → choose **`Pure RAM (Recommended)`** or **`Auto-Boot`** → click **`Install to Camera`** → unplug USB when complete.
+   - **Auto-Boot Note & Freeze Recovery:** After installing **Auto-Boot**, pull the battery for ~5s, reinsert it, power ON, and wait ~5–10s for `Tab 7 (Mods)` and the mods to load. If the camera ever **freezes while using Auto-Boot** (e.g. from wrong Open Gate mode switching), **do not panic** — Open Gate, 4:2:2, Bitrate, and False Color **always boot `OFF` (stock)** in RAM; simply run a **Full Cold Reset** (**pull battery → flip power ON 5s to drain capacitor → flip OFF → wait 10s → reinsert battery**) to boot cleanly back to normal. To uninstall Auto-Boot completely, click **`Restore Stock`** in `ABayCine_v471.exe`. *(Always test new Beta features in **Pure RAM** first, and never unplug USB or pull the battery mid-install during Auto-Boot setup — there is no emergency brick-recovery flasher.)*
 4. **Controls on Camera:**
    - **Trash/C button** (in Live View) or **Swipe down from top edge** = Open/close **ABayCine Menu** (`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`). In **Playback**, Trash works 100% natively as **Delete**!
    - **Swipe right from left edge** = Open **LookPicker (56 Built-in 3D LUTs + 10-Axis Live Tune)**.
@@ -235,7 +235,7 @@ Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`*
 1. **Yêu cầu & Quy trình cắm cáp USB (QUAN TRỌNG):**
    - Cài driver **Zadig** (`WinUSB` hoặc `libusb-win32`) cho **CẢ HAI** mã USB của máy ảnh: **`054C:0D29`** (`ILCE-7C` Mass Storage) **và** **`054C:0336`** (`Sony USB Device` Service Mode — hiện ra trong Zadig ở lần đầu app chuyển máy sang Service Mode).
    - **Rút cáp USB ra trước** → bật máy chờ lên **Live View (2–3 giây)** → **sau đó mới cắm cáp USB** (chế độ Mass Storage).
-2. Mở **`ABayCine_v47.exe`** → chọn các mod tùy chọn trong mục **`Select Optional Mods (Opt-in)`** (`All Mods` hoặc `Stills Minimal`) → chọn **`Thử trên RAM (Khuyên dùng)`** hoặc **`Auto-Boot`** → bấm **`Nạp vào Máy ảnh`** (~25 giây ở bản v4.7!) → rút cáp USB và dùng ngay.
+2. Mở **`ABayCine_v471.exe`** → chọn các mod tùy chọn trong mục **`Select Optional Mods (Opt-in)`** (`All Mods` hoặc `Stills Minimal`) → chọn **`Thử trên RAM (Khuyên dùng)`** hoặc **`Auto-Boot`** → bấm **`Nạp vào Máy ảnh`** (~25 giây ở bản v4.7!) → rút cáp USB và dùng ngay.
    - **Lưu ý Auto-Boot & Cách xử lý khi treo máy:** Sau khi cài **Auto-Boot**, bạn phải **rút pin ~5s rồi lắp lại, bật máy và đợi ~5–10 giây** để mod tự nạp. Nếu chẳng may **bị treo máy khi đang dùng Auto-Boot** (ví dụ đổi nhầm mode lúc bật Open Gate), **đừng hoảng** — Open Gate, 4:2:2, Bitrate và False Color **luôn khởi động ở trạng thái `OFF` (zin)** trên RAM; chỉ cần **Full Cold Reset** (**rút pin → gạt nguồn ON 5s xả tụ → gạt OFF → đợi 10s → lắp pin lại**) là máy lên bình thường. Muốn gỡ hẳn Auto-Boot thì cắm USB bấm **`Restore Stock`** trong app. *(Khuyên test tính năng Beta mới bằng **Pure RAM** trước, và tuyệt đối không rút cáp USB hay tháo pin giữa chừng lúc đang nạp/gỡ Auto-Boot vì hiện chưa có công cụ cứu brick phần cứng.)*
 3. **Thao tác trên máy:**
    - **Nút Thùng rác** (ngoài Live View) hoặc **Vuốt từ mép trên xuống** = Mở / đóng **ABayCine Menu** (`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`). Trong **Playback**, nút Thùng rác hoạt động 100% như nút **Xóa ảnh zin**!

@@ -9,18 +9,18 @@
 
 /* Display names (record offset 32..55, NUL-trimmed) */
 static const char cine_lut56_names[CINE_LUT56_COUNT][24] = {
-    "M2_ST", /* [ 0] 1_SONY_CL_3D.BIN[0] */
-    "M2_VV", /* [ 1] 1_SONY_CL_3D.BIN[1] */
-    "M2_VV2", /* [ 2] 1_SONY_CL_3D.BIN[2] */
-    "M2_NT", /* [ 3] 1_SONY_CL_3D.BIN[3] */
-    "M2_PT", /* [ 4] 1_SONY_CL_3D.BIN[4] */
-    "M2_FL", /* [ 5] 1_SONY_CL_3D.BIN[5] */
-    "M2_FL2", /* [ 6] 1_SONY_CL_3D.BIN[6] */
-    "M2_FL3", /* [ 7] 1_SONY_CL_3D.BIN[7] */
-    "M2_IN", /* [ 8] 1_SONY_CL_3D.BIN[8] */
-    "M2_SH", /* [ 9] 1_SONY_CL_3D.BIN[9] */
-    "M2_BW", /* [10] 1_SONY_CL_3D.BIN[10] */
-    "M2_SE", /* [11] 1_SONY_CL_3D.BIN[11] */
+    "ST Standard", /* [ 0] 1_SONY_CL_3D.BIN[0] */
+    "VV Vivid", /* [ 1] 1_SONY_CL_3D.BIN[1] */
+    "VV2 Vivid 2", /* [ 2] 1_SONY_CL_3D.BIN[2] */
+    "NT Neutral", /* [ 3] 1_SONY_CL_3D.BIN[3] */
+    "PT Portrait", /* [ 4] 1_SONY_CL_3D.BIN[4] */
+    "FL Film", /* [ 5] 1_SONY_CL_3D.BIN[5] */
+    "FL2 Film 2", /* [ 6] 1_SONY_CL_3D.BIN[6] */
+    "FL3 Film 3", /* [ 7] 1_SONY_CL_3D.BIN[7] */
+    "IN Instant", /* [ 8] 1_SONY_CL_3D.BIN[8] */
+    "SH SoftHi", /* [ 9] 1_SONY_CL_3D.BIN[9] */
+    "BW Mono", /* [10] 1_SONY_CL_3D.BIN[10] */
+    "SE Sepia", /* [11] 1_SONY_CL_3D.BIN[11] */
     "Provia", /* [12] 2_FUJI_FILM_3D.BIN[0] */
     "Velvia", /* [13] 2_FUJI_FILM_3D.BIN[1] */
     "Astia", /* [14] 2_FUJI_FILM_3D.BIN[2] */

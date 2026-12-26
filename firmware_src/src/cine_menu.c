@@ -460,7 +460,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_X + 16, CM_Y + 14, 3, 20, kMenuGold, 0, 0);
     ui_text(ui, CM_X + 28, CM_Y + 10, 150, 28, "ABAYCINE",
             kMenuWhite, HALIGN_LEFT, 0.86f);
-    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.7",
+    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.7.1",
             kMenuSlate, HALIGN_LEFT, 0.62f);
 
     char badge[36];
