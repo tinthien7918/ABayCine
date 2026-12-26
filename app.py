@@ -243,7 +243,9 @@ def main() -> None:
         background_color="#0b0e14",
     )
     api.set_window(win)
+    win.events.closed += lambda: os._exit(0)
     webview.start()
+    os._exit(0)
 
 
 if __name__ == "__main__":
