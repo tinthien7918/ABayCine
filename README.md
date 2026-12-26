@@ -11,7 +11,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
 
-**[⬇️ Download ABayCine v4.7.1 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7.1)** · **[📂 Sample Files (Drive)](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
+**[🌐 Website](https://tinthien7918.github.io/ABayCine/)** · **[⬇️ Download ABayCine v4.7.1 (.EXE)](https://github.com/tinthien7918/ABayCine/releases/latest)** · **[📂 Sample Files (Drive)](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
 
 </div>
 
