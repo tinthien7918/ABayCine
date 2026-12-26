@@ -329,7 +329,8 @@
       border-radius: 12px;
       background: #000;
       user-select: none;
-      touch-action: pan-y;
+      touch-action: none;
+      cursor: ew-resize;
     }
     .compare-stage img {
       position: absolute;
@@ -912,17 +913,37 @@
       });
     }
 
-    // Compare slider
+    // Compare slider (supports dragging directly on image/knob + range slider)
+    const stage = document.getElementById('compareStage');
     const slider = document.getElementById('compareSlider');
     const afterWrap = document.getElementById('compareAfter');
     const line = document.getElementById('compareLine');
     const knob = document.getElementById('compareKnob');
     function updateCompare(v) {
-      afterWrap.style.clipPath = `inset(0 0 0 ${v}%)`;
-      line.style.left = v + '%';
-      knob.style.left = v + '%';
+      const clamped = Math.max(0, Math.min(100, Number(v)));
+      afterWrap.style.clipPath = `inset(0 0 0 ${clamped}%)`;
+      line.style.left = clamped + '%';
+      knob.style.left = clamped + '%';
+      slider.value = clamped;
     }
     slider.addEventListener('input', e => updateCompare(e.target.value));
+    let dragging = false;
+    function setFromClientX(clientX) {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      updateCompare(pct);
+    }
+    stage.addEventListener('pointerdown', e => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      setFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', e => {
+      if (dragging) setFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
 
     // Lightbox
     function openLb(fig) {
