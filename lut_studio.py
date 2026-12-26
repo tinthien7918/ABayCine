@@ -407,9 +407,21 @@ def pack_zvlook_bin(looks: list[dict[str, Any]]) -> bytes:
 
 
 def list_sd_drives() -> list[dict[str, Any]]:
-    """Detect Windows removable / SD card drives (prioritizing drives with DCIM/PRIVATE/ZVC)."""
+    """Detect Windows or macOS removable / SD card drives (prioritizing DCIM/PRIVATE/ZVC)."""
     drives: list[dict[str, Any]] = []
     if os.name != "nt":
+        vols = Path("/Volumes")
+        if vols.exists():
+            for p in sorted(vols.iterdir()):
+                if not p.is_dir() or p.is_symlink():
+                    continue
+                is_sony = (p / "PRIVATE" / "M4ROOT").exists() or (p / "DCIM").exists() or (p / "ZVC").exists()
+                drives.append({
+                    "drive": str(p),
+                    "label": f"{p.name} {'(Sony SD)' if is_sony else '(Volume)'}",
+                    "is_sony": is_sony,
+                })
+            drives.sort(key=lambda d: (not d["is_sony"], d["drive"]))
         return drives
     kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
     mask = kernel32.GetLogicalDrives()

@@ -1,0 +1,79 @@
+name: Build macOS (.dmg)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version suffix for artifact filename (e.g. v480)'
+        required: false
+        default: 'v48-preview'
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install libusb & Python dependencies
+        run: |
+          brew install libusb
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build ABayCine.app with PyInstaller
+        run: |
+          python3 -m PyInstaller \
+            --noconfirm \
+            --windowed \
+            --name="ABayCine" \
+            --osx-bundle-identifier="com.abaycine.app" \
+            --add-data="ui:ui" \
+            --add-data="payload:payload" \
+            --add-data="lut_packs_56:lut_packs_56" \
+            --add-data="vendor:vendor" \
+            --paths="vendor" \
+            --collect-all=libusb_package \
+            --collect-submodules=Crypto \
+            --collect-submodules=Cryptodome \
+            --hidden-import=usb.core \
+            --hidden-import=usb.util \
+            --hidden-import=usb.backend.libusb1 \
+            --hidden-import=libusb_package \
+            --hidden-import=yaml \
+            --hidden-import=certifi \
+            --hidden-import=configparser \
+            --hidden-import=queue \
+            --hidden-import=socket \
+            --hidden-import=select \
+            --hidden-import=ssl \
+            --hidden-import=xml.dom.minidom \
+            app.py
+
+      - name: Package ABayCine macOS .dmg
+        run: |
+          VER="${{ github.event.inputs.version || github.ref_name }}"
+          DMG_NAME="ABayCine_${VER}_macOS_arm64.dmg"
+          mkdir -p dmg_stage
+          cp -R dist/ABayCine.app dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "ABayCine" -srcfolder dmg_stage -ov -format UDZO "${DMG_NAME}"
+          shasum -a 256 "${DMG_NAME}" | tee "${DMG_NAME}.sha256"
+          echo "DMG_NAME=${DMG_NAME}" >> "$GITHUB_ENV"
+
+      - name: Upload macOS .dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ABayCine-macOS-arm64
+          path: |
+            ${{ env.DMG_NAME }}
+            ${{ env.DMG_NAME }}.sha256
+          retention-days: 30

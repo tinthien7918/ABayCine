@@ -770,6 +770,7 @@
         <div class="lang-row">
           <button id="langEn" class="lang-btn active" onclick="setLang('en')">EN</button>
           <button id="langVi" class="lang-btn" onclick="setLang('vi')">VI</button>
+          <button id="langZh" class="lang-btn" onclick="setLang('zh')">中文</button>
         </div>
         <div id="usbBox" class="usb-box">
           <div class="usb-head"><span class="dot"></span><span id="usbTitle">Sony α7C</span></div>
@@ -1172,14 +1173,92 @@
         logDone: 'HOÀN TẤT! Rút cáp USB và sử dụng ngay trên máy ảnh.',
         logRestStart: 'Đang khôi phục về zin 100%...',
         logRestDone: 'ĐÃ KHÔI PHỤC VỀ ZIN 100%! Tắt máy, tháo pin 5 giây rồi bật lại.',
+      },
+      zh: {
+        navColor: '🎨 色彩与 LUTs',
+        navSound: '🔊 快门声工坊',
+        navMod: '⚙️ 模块与固件',
+        usbWait: '未连接 · 等待 USB 接入',
+        usbConn: (m) => `已连接 · FW 2.03 (${m})`,
+        deployTitle: '部署 CineA7C 套件',
+        deploySub: '先拔掉 USB 开机 → 等待进入实时取景 → 再插入 USB 数据线。',
+        modeLabel: '部署模式',
+        mRam: '✓ Pure RAM 纯内存（推荐）',
+        mAuto: 'Auto-Boot 开机自启',
+        hintRam: '100% 安全 · 仅在内存运行 · 拔电池 5 秒恢复原厂',
+        hintAuto: '每次开机自动加载 · 可随时通过「恢复原厂」彻底卸载',
+        optTitle: '选择可选模块（按需勾选）',
+        presetAll: '全部模块',
+        presetMin: '拍照精简',
+        optNote: '核心文件与 CineA7C 始终会部署。未勾选的可选模块将自动移除。',
+        btnInstall: '⬇ 安装到相机',
+        readyNote: '✓ FW 2.03 已验证 · 100% 可逆',
+        featTitle: '相机端快捷操作',
+        feats: [
+          '<b>按垃圾桶 / C 键：</b> 打开 ABayCine 五标签悬浮菜单',
+          '<b>左边缘向右滑动：</b> 打开实时 LookPicker（内置 56 款 LUT）',
+          '<b>上边缘向下滑动：</b> 在任意取景画面打开 ABayCine 菜单',
+          '<b>拔电池 5 秒：</b> 立即恢复 100% 原厂状态（Pure-RAM 模式）',
+        ],
+        restTitle: '恢复 100% 原厂状态',
+        restSub: '移除 <code>/etc/ld.so.preload</code> 与 <code>/setting/a7c_boot</code>。恢复前请先在相机内将 <b>Soft Skin Effect → Off</b>。',
+        btnRestore: '恢复原厂',
+        guideTitle: '快速指南与安全须知',
+        guideSub: '部署前请阅读 — 保护 α7C 安全的 3 条准则。',
+        guideUsbTitle: '1. USB 连接顺序',
+        guideUsbText: '<b>先拔掉 USB</b> → 开机进入 <b>实时取景（Live View）</b> → 再插 USB。',
+        guideOgTitle: '2. Open Gate 3:2 规则',
+        guideOgText: '仅在 <b>拍照模式（P/A/S/M）</b> 下开关 Open Gate，再切换到 <b>视频 4K 24p NTSC</b>。',
+        guideResetTitle: '3. 死机彻底冷重置',
+        guideResetText: '如遇死机：拔电池 → 电源拨至 ON <b>5 秒</b> → 拨回 OFF → 等待 <b>10 秒</b> → 装回电池。',
+        logReady: '[就绪] ABayCine v4.7.1 已准备就绪。请先开机进入实时取景，再连接 USB（大容量存储模式）。',
+        lutTitle: 'LUT 滤镜库（ZVC LOOKS）',
+        dropStrong: '⬆ 导入 .CUBE / .BIN',
+        dropSpan: '支持 1D/3D .CUBE（17/33/65）与 .BIN 滤镜包',
+        lblPackName: '包名',
+        btnPushFmt: (fn) => `⬆ 写入 /ZVC/${fn}`,
+        btnPack: '⟳ 转换并另存为 (.BIN)',
+        btnPacks56: '⚡ 一键写入 56 款 3D 胶片包 → SD 卡',
+        packs56Done: (c, b, p) => `✓ 已写入 ${c} 个 3D 滤镜包（${b} B）→ ${p}`,
+        packs56NeedSd: '请先选择 SD 卡盘符。',
+        btnPhoto: '🖼 加载样张',
+        btnChart: '↺ 色卡',
+        tagOrig: '原图（原厂）',
+        lblStr: '强度（Strength）',
+        lblSplit: 'A/B 对比分屏',
+        lutStatus: '导入 .CUBE / .BIN 文件，点击写入 /ZVC/ 即可直接导出到 SD 卡。',
+        sndLibTitle: '电子快门声工坊',
+        sndDropStrong: '⬆ 导入 .WAV / .MP3',
+        sndDropSpan: '转换为 Sony SDS ADPCM（24 kHz）',
+        sndOutLabel: '输出文件名',
+        btnPushSnd: '⬆ 写入 /SOUNDS/',
+        btnSaveSnd: '⟳ 转换并另存为 (.BIN)',
+        sndPrevTitle: '波形与裁剪（最长 ~1180 ms）',
+        btnPlayOrig: '▶ 试听原音',
+        btnPlayCam: '▶ 模拟 α7C 听感 (SDS)',
+        lblSndStart: '起始偏移',
+        lblSndDur: '裁剪时长',
+        lblSndGain: '音量增益',
+        lblSndFade: '淡出时长',
+        sndStatus: '导入快门音效，试听 α7C 播放效果后，一键写入 SD:/SOUNDS/。',
+        noSd: '未检测到 SD 卡（请插入读卡器）',
+        confirmRestore: '确定要移除所有插件并恢复 100% 原厂状态吗？（请先在相机内将 Soft Skin Effect 设为 Off！）',
+        logStartRam: '开始 Pure-RAM 纯内存部署（FW 2.03）...',
+        logStartAuto: '开始安装 Auto-Boot 自启动（FW 2.03）...',
+        logDone: '完成！请拔掉 USB 数据线，直接在 Sony α7C 上体验。',
+        logRestStart: '正在恢复 100% 原厂状态...',
+        logRestDone: '已恢复 100% 原厂状态！请关机、拔电池 5 秒后重新开机。',
       }
     };
 
     function setLang(l) {
-      lang = l;
-      const t = I18N[l];
-      document.getElementById('langEn').classList.toggle('active', l === 'en');
-      document.getElementById('langVi').classList.toggle('active', l === 'vi');
+      lang = I18N[l] ? l : 'en';
+      try { localStorage.setItem('abay_app_lang', lang); } catch (_) {}
+      const t = I18N[lang];
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+      document.getElementById('langVi').classList.toggle('active', lang === 'vi');
+      const btnZh = document.getElementById('langZh');
+      if (btnZh) btnZh.classList.toggle('active', lang === 'zh');
       document.getElementById('navColor').textContent = t.navColor;
       document.getElementById('navSound').textContent = t.navSound;
       document.getElementById('navMod').textContent = t.navMod;
@@ -1906,7 +1985,9 @@
     }
 
     async function initApp() {
-      setLang('en');
+      let savedLang = 'en';
+      try { savedLang = localStorage.getItem('abay_app_lang') || 'en'; } catch (_) {}
+      setLang(savedLang);
       syncOptCards();
       syncPresetState();
       if (window.pywebview && window.pywebview.api) {
