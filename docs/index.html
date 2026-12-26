@@ -587,8 +587,8 @@
           </div>
           <div class="stats-row">
             <div class="stat"><strong id="statVer">v4.7.1</strong><span data-i18n="statVerLbl">Latest Release</span></div>
-            <div class="stat"><strong id="statDl">107+</strong><span data-i18n="statDlLbl">Total Downloads</span></div>
-            <div class="stat"><strong id="statStars">7+</strong><span data-i18n="statStarLbl">GitHub Stars</span></div>
+            <div class="stat"><strong id="statDl">—</strong><span data-i18n="statDlLbl">Total Downloads</span></div>
+            <div class="stat"><strong id="statStars">—</strong><span data-i18n="statStarLbl">GitHub Stars</span></div>
             <div class="stat"><strong>0 Bytes</strong><span data-i18n="statSafeLbl">Flash Written (Pure-RAM)</span></div>
           </div>
         </div>
@@ -1014,31 +1014,34 @@
     function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
 
-    // Live GitHub stats (graceful fallback if rate-limited)
+    // Live GitHub stats via Shields.io JSON (avoids GitHub 60/hr IP rate limit) + localStorage cache
     (async () => {
-      try {
-        const [repoRes, relRes] = await Promise.all([
-          fetch('https://api.github.com/repos/tinthien7918/ABayCine'),
-          fetch('https://api.github.com/repos/tinthien7918/ABayCine/releases?per_page=30')
-        ]);
-        if (repoRes.ok) {
-          const repo = await repoRes.json();
-          if (typeof repo.stargazers_count === 'number') {
-            document.getElementById('statStars').textContent = repo.stargazers_count;
-          }
+      const applyStats = (s) => {
+        if (!s) return;
+        if (s.ver) {
+          document.getElementById('statVer').textContent = s.ver;
+          document.getElementById('navDl').textContent = 'Download ' + s.ver;
         }
-        if (relRes.ok) {
-          const rels = await relRes.json();
-          if (Array.isArray(rels) && rels.length) {
-            const latest = rels.find(r => !r.prerelease) || rels[0];
-            if (latest && latest.tag_name) {
-              document.getElementById('statVer').textContent = latest.tag_name;
-              document.getElementById('navDl').textContent = 'Download ' + latest.tag_name;
-            }
-            let total = 0;
-            rels.forEach(r => (r.assets || []).forEach(a => total += (a.download_count || 0)));
-            if (total > 0) document.getElementById('statDl').textContent = total.toLocaleString();
-          }
+        if (s.dl) document.getElementById('statDl').textContent = s.dl;
+        if (s.stars) document.getElementById('statStars').textContent = s.stars;
+      };
+      try {
+        const cached = JSON.parse(localStorage.getItem('abay_gh_stats') || 'null');
+        if (cached) applyStats(cached);
+      } catch (_) {}
+      try {
+        const [dlRes, stRes, vrRes] = await Promise.all([
+          fetch('https://img.shields.io/github/downloads/tinthien7918/ABayCine/total.json'),
+          fetch('https://img.shields.io/github/stars/tinthien7918/ABayCine.json'),
+          fetch('https://img.shields.io/github/v/release/tinthien7918/ABayCine.json')
+        ]);
+        const next = {};
+        if (dlRes.ok) { const j = await dlRes.json(); if (j && j.value) next.dl = j.value; }
+        if (stRes.ok) { const j = await stRes.json(); if (j && j.value) next.stars = j.value; }
+        if (vrRes.ok) { const j = await vrRes.json(); if (j && j.value) next.ver = j.value; }
+        if (next.dl || next.stars || next.ver) {
+          applyStats(next);
+          try { localStorage.setItem('abay_gh_stats', JSON.stringify(next)); } catch (_) {}
         }
       } catch (_) {}
     })();
