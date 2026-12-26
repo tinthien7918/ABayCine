@@ -28,33 +28,33 @@
   </script>
   <style>
     :root {
-      --bg: #07090e;
-      --bg-2: #0d111a;
-      --card: rgba(18, 23, 34, 0.76);
-      --card-solid: #121722;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hi: rgba(232, 168, 56, 0.45);
+      --bg: #08080a;
+      --bg-2: #0f0f12;
+      --card: #101014;
+      --card-hi: #15151a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent: #f97316;
+      --accent-2: #fb923c;
       --gold: #e8a838;
       --gold-2: #f5c969;
+      --rec: #dc2626;
       --emerald: #10b981;
-      --cyan: #38bdf8;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --radius: 16px;
-      --max: 1160px;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;
+      --radius: 4px;
+      --max: 1180px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      background:
-        radial-gradient(900px 520px at 15% -5%, rgba(232, 168, 56, 0.12), transparent 60%),
-        radial-gradient(800px 480px at 88% 8%, rgba(16, 185, 129, 0.09), transparent 58%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.58;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -62,32 +62,32 @@
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
     code {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.88em;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 1px 6px;
-      border-radius: 6px;
-      color: var(--gold-2);
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 2px;
+      color: #e4e4e7;
     }
 
-    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
-    /* Navbar */
+    /* Navbar — Flat Hardware Instrument Bar */
     .nav-wrap {
       position: sticky;
       top: 0;
       z-index: 50;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(7, 9, 14, 0.78);
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
+      height: 58px;
       gap: 16px;
     }
     .brand {
@@ -96,33 +96,39 @@
       gap: 11px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      font-size: 16px;
+      font-size: 15.5px;
     }
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f5b942, #d47926);
-      color: #090b10;
+      width: 32px;
+      height: 32px;
+      border-radius: 3px;
+      background: var(--accent);
+      color: #09090b;
       display: grid;
       place-items: center;
+      font-family: var(--mono);
       font-weight: 900;
-      font-size: 13px;
-      box-shadow: 0 4px 18px rgba(232, 168, 56, 0.28);
+      font-size: 12px;
+      letter-spacing: -0.04em;
     }
     .brand small {
       display: block;
-      font-size: 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
       font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.02em;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
-      font-size: 13.5px;
+      gap: 24px;
+      font-family: var(--mono);
+      font-size: 12px;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--muted);
     }
     .nav-links a:hover { color: var(--text); }
@@ -130,26 +136,27 @@
 
     .lang-pill {
       display: inline-flex;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--bg-2);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
+      border-radius: 3px;
+      padding: 2px;
     }
     .lang-pill button {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 11.5px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
+      padding: 4px 9px;
+      border-radius: 2px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.14s;
       white-space: nowrap;
     }
     .lang-pill button.active {
-      background: rgba(232, 168, 56, 0.18);
-      color: var(--gold-2);
+      background: #27272a;
+      color: var(--text);
     }
 
     .btn {
@@ -158,189 +165,220 @@
       justify-content: center;
       gap: 8px;
       padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 13.5px;
+      border-radius: 3px;
+      font-size: 13px;
       font-weight: 700;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
       border: 1px solid transparent;
     }
-    .btn:hover { transform: translateY(-1px); }
     .btn-gold {
-      background: linear-gradient(135deg, #f3ba4a, #d9822b);
-      color: #090b10;
-      box-shadow: 0 8px 26px rgba(232, 168, 56, 0.24);
+      background: var(--accent);
+      color: #09090b;
     }
-    .btn-gold:hover { box-shadow: 0 10px 30px rgba(232, 168, 56, 0.36); }
+    .btn-gold:hover { background: var(--accent-2); }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: var(--border);
+      background: transparent;
+      border-color: var(--border-strong);
       color: var(--text);
     }
-    .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.07); }
+    .btn-ghost:hover { border-color: #a1a1aa; background: rgba(255, 255, 255, 0.04); }
     .btn-sample {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
-      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
-      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.16);
     }
     .btn-sample:hover {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(56, 189, 248, 0.24));
+      background: rgba(16, 185, 129, 0.18);
       border-color: #34d399;
       color: #ecfdf5;
-      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.28);
     }
-    .btn-sm { padding: 7px 14px; font-size: 12.5px; white-space: nowrap; }
+    .btn-sm { padding: 7px 13px; font-size: 12px; white-space: nowrap; }
 
-    /* Hero */
-    .hero { padding: 68px 0 56px; }
+    /* Hero — Editorial Camera Spec Sheet */
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 40px;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 44px;
       align-items: center;
     }
     .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: var(--gold-2);
-      background: rgba(232, 168, 56, 0.1);
-      border: 1px solid rgba(232, 168, 56, 0.26);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 18px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      padding: 5px 11px;
+      border-radius: 2px;
+      margin-bottom: 20px;
     }
     .dot-live {
       width: 7px; height: 7px; border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
+      background: var(--rec);
     }
     h1 {
-      font-size: clamp(32px, 4.4vw, 52px);
-      line-height: 1.08;
-      letter-spacing: -0.03em;
+      font-size: clamp(32px, 4.3vw, 50px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
       font-weight: 800;
       margin-bottom: 18px;
+      color: #ffffff;
     }
-    .grad-text {
-      background: linear-gradient(120deg, #ffffff 30%, #f5c969 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .grad-text { color: #ffffff; }
     .hero-sub {
       color: var(--muted);
-      font-size: 16px;
-      max-width: 560px;
-      margin-bottom: 26px;
+      font-size: 15.5px;
+      max-width: 550px;
+      margin-bottom: 28px;
     }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 26px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
 
     .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 22px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      background: var(--bg-2);
     }
-    .stat strong { display: block; font-size: 19px; font-weight: 800; color: #fff; }
-    .stat span { font-size: 12px; color: var(--muted); }
+    .stat {
+      padding: 13px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .stat span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+      margin-top: 2px;
+    }
 
     .hero-visual {
       position: relative;
-      border-radius: 20px;
-      padding: 10px;
-      background: linear-gradient(160deg, rgba(232, 168, 56, 0.2), rgba(16, 185, 129, 0.08), rgba(255, 255, 255, 0.04));
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 8px;
+      background: var(--bg-2);
     }
     .hero-visual img {
       width: 100%;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      border: 1px solid var(--border);
     }
     .hero-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 11px;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
     }
     .spec-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #dbeafe;
-      background: rgba(11, 15, 24, 0.88);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #d4d4d8;
+      background: var(--bg);
       border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
+      padding: 5px 9px;
+      border-radius: 2px;
+      text-align: center;
     }
 
     /* Sections */
-    section { padding: 62px 0; }
-    .sec-head { margin-bottom: 30px; }
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-head { margin-bottom: 32px; }
     .sec-tag {
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 6px;
+      color: var(--accent);
+      margin-bottom: 8px;
     }
     .sec-title {
       font-size: clamp(24px, 3vw, 34px);
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
       margin-bottom: 8px;
+      color: #ffffff;
     }
-    .sec-desc { color: var(--muted); max-width: 660px; font-size: 15px; }
+    .sec-desc { color: var(--muted); max-width: 660px; font-size: 14.5px; }
 
-    /* Bento Features */
+    /* Hardware Spec Matrix (Hairline 1px Architectural Grid) */
     .bento {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
     }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      transition: border-color 0.2s, transform 0.2s;
+      padding: 24px 22px;
+      transition: background 0.15s;
+      display: flex;
+      flex-direction: column;
     }
-    .card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+    .card:hover { background: var(--card-hi); }
     .card-ico {
-      width: 38px; height: 38px;
-      border-radius: 10px;
-      display: grid; place-items: center;
-      font-size: 18px;
-      margin-bottom: 14px;
-      background: rgba(232, 168, 56, 0.12);
-      border: 1px solid rgba(232, 168, 56, 0.22);
-    }
-    .card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 8px; }
-    .card p { font-size: 13.5px; color: var(--muted); }
-    .badge-ver {
-      display: inline-block;
-      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      padding: 2px 8px;
-      border-radius: 999px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-ico span { color: var(--dim); font-weight: 600; }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.015em; color: #fff; }
+    .card p { font-size: 13.5px; color: var(--muted); flex: 1; }
+    .badge-ver {
+      align-self: flex-start;
+      margin-top: 16px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 2px;
     }
 
     /* Before/After Compare Slider */
     .compare-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      background: var(--bg-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 14px;
     }
     .compare-stage {
       position: relative;
@@ -348,11 +386,12 @@
       aspect-ratio: 16 / 10;
       max-height: 540px;
       overflow: hidden;
-      border-radius: 12px;
+      border-radius: 2px;
       background: #000;
       user-select: none;
       touch-action: none;
       cursor: ew-resize;
+      border: 1px solid var(--border);
     }
     .compare-stage img {
       position: absolute;
@@ -372,40 +411,41 @@
       position: absolute;
       top: 0; bottom: 0; left: 50%;
       width: 2px;
-      background: var(--gold);
-      box-shadow: 0 0 12px rgba(232, 168, 56, 0.8);
+      background: var(--accent);
       pointer-events: none;
     }
     .compare-knob {
       position: absolute;
       top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      background: var(--gold);
-      color: #090b10;
+      width: 34px; height: 34px;
+      border-radius: 3px;
+      background: var(--accent);
+      color: #09090b;
       font-weight: 900;
       font-size: 14px;
       display: grid; place-items: center;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
       pointer-events: none;
     }
     .compare-label {
       position: absolute;
-      top: 12px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
+      top: 10px;
+      padding: 4px 9px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      background: rgba(7, 9, 14, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      letter-spacing: 0.03em;
+      background: rgba(8, 8, 10, 0.88);
+      border: 1px solid var(--border-strong);
     }
-    .compare-label.left { left: 12px; color: #cbd5e1; }
-    .compare-label.right { right: 12px; color: var(--gold-2); }
+    .compare-label.left { left: 10px; color: #d4d4d8; }
+    .compare-label.right { right: 10px; color: var(--accent-2); }
     .compare-range {
       width: 100%;
-      margin-top: 14px;
-      accent-color: var(--gold);
+      margin-top: 12px;
+      accent-color: var(--accent);
       cursor: ew-resize;
     }
 
@@ -413,28 +453,29 @@
     .gallery {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+      gap: 12px;
     }
     .shot {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 3px;
       overflow: hidden;
       cursor: zoom-in;
-      transition: transform 0.18s, border-color 0.18s;
+      transition: border-color 0.16s;
     }
-    .shot:hover { transform: translateY(-3px); border-color: var(--border-hi); }
+    .shot:hover { border-color: var(--accent); }
     .shot img {
       width: 100%;
       aspect-ratio: 16 / 10;
       object-fit: cover;
-      background: #0a0d14;
+      background: #050507;
     }
     .shot figcaption {
-      padding: 10px 13px;
-      font-size: 12.5px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: #d4d4d8;
       border-top: 1px solid var(--border);
     }
 
@@ -442,64 +483,74 @@
     .steps {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
       margin-bottom: 18px;
     }
     .step-num {
       display: inline-flex;
-      width: 28px; height: 28px;
-      border-radius: 8px;
-      align-items: center; justify-content: center;
-      font-weight: 800; font-size: 13px;
-      background: rgba(232, 168, 56, 0.16);
-      color: var(--gold-2);
-      margin-bottom: 12px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-weight: 800; font-size: 11.5px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      color: var(--accent-2);
+      margin-bottom: 14px;
+      align-self: flex-start;
     }
     .warn-box {
-      background: rgba(232, 168, 56, 0.08);
-      border: 1px solid rgba(232, 168, 56, 0.28);
-      border-radius: 14px;
-      padding: 16px 20px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 3px;
+      padding: 15px 18px;
       font-size: 13.5px;
-      color: #e2e8f0;
+      color: #d4d4d8;
     }
-    .warn-box strong { color: var(--gold-2); }
+    .warn-box strong { color: var(--accent-2); }
 
     /* Roadmap */
     .roadmap {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
     }
     .rm-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      padding: 20px 18px;
     }
-    .rm-card.current { border-color: rgba(16, 185, 129, 0.45); }
+    .rm-card.current { background: #121514; }
     .rm-ver {
       display: inline-block;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--gold-2);
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 2px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
     }
-    .rm-card.current .rm-ver { background: rgba(16, 185, 129, 0.16); color: #34d399; }
-    .rm-card h4 { font-size: 15px; margin-bottom: 8px; }
-    .rm-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.8px; color: var(--muted); }
-    .rm-card li::before { content: "• "; color: var(--gold); font-weight: 800; }
+    .rm-card.current .rm-ver {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .rm-card h4 { font-size: 15px; margin-bottom: 10px; color: #fff; }
+    .rm-card ul { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 12.8px; color: var(--muted); }
+    .rm-card li::before { content: "— "; color: var(--accent); font-family: var(--mono); font-weight: 700; }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 38px 0 54px;
+      padding: 36px 0 52px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .foot-grid {
       display: flex;
@@ -508,15 +559,22 @@
       gap: 20px;
       align-items: center;
     }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
-    .foot-links a:hover { color: var(--gold-2); }
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .foot-links a:hover { color: var(--accent-2); }
 
     /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(4, 6, 10, 0.92);
+      background: rgba(5, 5, 7, 0.95);
       display: none;
       align-items: center;
       justify-content: center;
@@ -528,10 +586,10 @@
     .lightbox img {
       max-height: 82vh;
       margin: 0 auto;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
     }
-    .lightbox p { margin-top: 12px; color: #e2e8f0; font-size: 14px; font-weight: 600; }
+    .lightbox p { margin-top: 12px; color: #e4e4e7; font-family: var(--mono); font-size: 13px; font-weight: 600; }
 
     /* Back to Top circular button */
     .back-top {
@@ -539,22 +597,22 @@
       right: 22px;
       bottom: 24px;
       z-index: 60;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: 1px solid rgba(232, 168, 56, 0.45);
-      background: rgba(13, 17, 26, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--gold-2);
+      border: 1px solid rgba(249, 115, 22, 0.55);
+      background: rgba(15, 15, 18, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--accent-2);
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
       opacity: 0;
       visibility: hidden;
-      transform: translateY(12px);
-      transition: opacity 0.22s, transform 0.22s, visibility 0.22s, background 0.18s, border-color 0.18s;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s, visibility 0.2s, background 0.16s;
     }
     .back-top.show {
       opacity: 1;
@@ -562,12 +620,11 @@
       transform: translateY(0);
     }
     .back-top:hover {
-      background: linear-gradient(135deg, #f3ba4a, #d9822b);
-      color: #090b10;
-      border-color: var(--gold-2);
-      transform: translateY(-2px);
+      background: var(--accent);
+      color: #09090b;
+      border-color: var(--accent-2);
     }
-    .back-top svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .back-top svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
     @media (max-width: 960px) {
       .hero-grid, .bento, .gallery, .steps { grid-template-columns: 1fr 1fr; }
@@ -577,18 +634,20 @@
     }
     @media (max-width: 600px) {
       .bento, .gallery, .steps, .roadmap { grid-template-columns: 1fr; }
-      .hero { padding: 42px 0 36px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stat { border-bottom: 1px solid var(--border); }
+      .hero { padding: 40px 0 36px; }
       .nav { gap: 8px; }
       .brand { font-size: 14.5px; gap: 8px; }
       .brand small { display: none; }
-      .brand-badge { width: 30px; height: 30px; font-size: 12px; }
+      .brand-badge { width: 28px; height: 28px; font-size: 11px; }
       .lang-pill button { padding: 4px 7px; font-size: 11px; }
       .btn-sm { padding: 6px 10px; font-size: 11.5px; }
-      .compare-box { padding: 12px; }
+      .compare-box { padding: 10px; }
       .compare-label {
         top: 6px;
         font-size: 10px;
-        padding: 3px 7px;
+        padding: 3px 6px;
         max-width: 46%;
         white-space: nowrap;
         overflow: hidden;
@@ -596,7 +655,7 @@
       }
       .compare-label.left { left: 6px; }
       .compare-label.right { right: 6px; }
-      .compare-knob { width: 32px; height: 32px; font-size: 12px; }
+      .compare-knob { width: 30px; height: 30px; font-size: 12px; }
     }
   </style>
 </head>
@@ -670,55 +729,55 @@
         </div>
         <div class="bento">
           <article class="card">
-            <div class="card-ico">🎞️</div>
+            <div class="card-ico">01<span>OG · 3:2</span></div>
             <h3 data-i18n="f1Title">Open Gate 3:2 + LV Desqueeze</h3>
             <p data-i18n="f1Desc">Full IMX410 3:2 sensor readout at 4K 24p NTSC, live 3:2 desqueezed framing on both Rear LCD &amp; EVF, plus automatic 3:2 MP4 display aspect tagging.</p>
             <span class="badge-ver">NEW v4.7 · Hardware Verified</span>
           </article>
           <article class="card">
-            <div class="card-ico">🎥</div>
+            <div class="card-ico">02<span>VENC · 422</span></div>
             <h3 data-i18n="f2Title">4K 200M &amp; 1080p 120p 4:2:2</h3>
             <p data-i18n="f2Desc">High 4:2:2@L5.1 (10-bit coded <code>yuv422p10le</code>) up to 200 Mbps in 4K and 194/200 Mbps in 1080p 60p/120p — Full-Frame 0% extra crop. (BIONZ X ISP input remains 8-bit.)</p>
             <span class="badge-ver">ffprobe Verified · 198 Mbps</span>
           </article>
           <article class="card">
-            <div class="card-ico">🎨</div>
+            <div class="card-ico">03<span>LUT · 3D</span></div>
             <h3 data-i18n="f3Title">56 3D LUTs + 10-Axis Live Tune</h3>
             <p data-i18n="f3Desc">Sony Creative Look (readable names), Fuji/GR, Kodak/Leica &amp; ARRI/HNCS embedded in RAM — swap/format SD freely! Includes Desktop 3D <code>.CUBE</code> Studio with custom <code>.BIN</code> pack naming.</p>
             <span class="badge-ver">v4.7.1 · No SD Required</span>
           </article>
           <article class="card">
-            <div class="card-ico">🎯</div>
+            <div class="card-ico">04<span>AF · BRK</span></div>
             <h3 data-i18n="f4Title">In-Camera Focus Bracketing</h3>
             <p data-i18n="f4Desc">3 to 40 shots, step width 2–50, FAR/NEAR motor stepping paired with real <code>A:/DCIM/</code> file confirmation (<code>.JPG</code> / <code>.ARW</code>) — 0% skipped shots on any SD card.</p>
             <span class="badge-ver">NEW v4.7 · 5/5 &amp; 15/15 Verified</span>
           </article>
           <article class="card">
-            <div class="card-ico">🌈</div>
+            <div class="card-ico">05<span>VPH · IRE</span></div>
             <h3 data-i18n="f5Title">LCD False Color &amp; Log Assist</h3>
             <p data-i18n="f5Desc">Monitor-only rear LCD hardware VPH LUT (<code>REC.709 / S-LOG3 / ATOMOS / SKIN</code> + 15-step IRE legend) plus Beta 1D Log Display Assist (<code>SLOG3 709 / CINE / HLG 709</code>). 0% file impact.</p>
             <span class="badge-ver">Monitor-Only · VPH 0xF3445000</span>
           </article>
           <article class="card">
-            <div class="card-ico">📸</div>
+            <div class="card-ico">06<span>DBL · 24M</span></div>
             <h3 data-i18n="f6Title">24MP Double Exposure (~2–3s)</h3>
             <p data-i18n="f6Desc">In-camera 24MP (<code>6000×4000</code>) Double Exposure with Auto 2-Shot Ghost Overlay, live Preview, 5 blend modes + Opacity, hardware burst guard &amp; fast <code>AVG FAST</code> DCT merge.</p>
             <span class="badge-ver">Burst-Safe · ~2–3s Merge</span>
           </article>
           <article class="card">
-            <div class="card-ico">📟</div>
+            <div class="card-ico">07<span>HUD · BIG6</span></div>
             <h3 data-i18n="f7Title">VENICE BIG 6 HUD &amp; 16 Frame Guides</h3>
             <p data-i18n="f7Desc">Full-screen <code>BIG 6</code> HUD with 30fps live Audio VU &amp; one-tap native ISO/WB/Shutter, plus <code>MINI HUD</code>, <code>REC Tally</code>, 16 transparent aspect guides (<code>2.76:1</code>–<code>9:16</code>), 50% matte &amp; REC Auto Lock.</p>
             <span class="badge-ver">30fps Audio VU · 16 Guides</span>
           </article>
           <article class="card">
-            <div class="card-ico">🧩</div>
+            <div class="card-ico">08<span>MOD · T7</span></div>
             <h3 data-i18n="f8Title">Opt-in Community Suite (Tab 7 Mods)</h3>
             <p data-i18n="f8Desc">Pick exactly what you want: <code>MenuTouchFull</code> (with native Playback Trash fix), <code>MenuA7C2</code> vertical menu, <code>SoftSkinMenu</code>, <code>ScreenCal</code> 8-axis LCD cal, <code>AspectCrop</code> &amp; <code>ShutterSound</code>.</p>
             <span class="badge-ver">Opt-in · All / Stills Minimal</span>
           </article>
           <article class="card">
-            <div class="card-ico">💻</div>
+            <div class="card-ico">09<span>APP · USB</span></div>
             <h3 data-i18n="f9Title">Desktop Studio (LUTs · Sound · USB)</h3>
             <p data-i18n="f9Desc">Standalone Windows app (EN/VI): ~25s Pure-RAM &amp; Auto-Boot deployer, 3D <code>.CUBE → .BIN</code> LUT converter with live A/B preview &amp; custom pack naming, plus <code>.WAV/.MP3 → SDS</code> Shutter Sound Studio.</p>
             <span class="badge-ver">~4× Faster Deploy · ~25s</span>
@@ -822,17 +881,17 @@
         </div>
         <div class="steps">
           <div class="card">
-            <span class="step-num">1</span>
+            <span class="step-num">STEP 01</span>
             <h3 data-i18n="s1Title">Bind Zadig USB Drivers</h3>
             <p data-i18n="s1Desc">Set α7C to <code>USB → Mass Storage</code>. On Windows, bind Zadig (WinUSB / libusb-win32) to <strong>both</strong> <code>054C:0D29</code> (ILCE-7C) and <code>054C:0336</code> (Sony USB Device).</p>
           </div>
           <div class="card">
-            <span class="step-num">2</span>
+            <span class="step-num">STEP 02</span>
             <h3 data-i18n="s2Title">Live View First, Then Plug USB</h3>
             <p data-i18n="s2Desc">Unplug USB → power ON camera and wait <strong>3 seconds</strong> until Live View appears → plug USB cable into your PC.</p>
           </div>
           <div class="card">
-            <span class="step-num">3</span>
+            <span class="step-num">STEP 03</span>
             <h3 data-i18n="s3Title">Click Install to Camera</h3>
             <p data-i18n="s3Desc">Open <code>ABayCine_v471.exe</code>, pick your optional mods, select <strong>Pure RAM</strong>, click <strong>Install</strong> (~25s). Press <strong>Trash/C</strong> on camera for Menu or swipe left edge for 56 LUTs!</p>
           </div>
