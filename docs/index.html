@@ -659,9 +659,9 @@
         </div>
         <div class="compare-box">
           <div class="compare-stage" id="compareStage">
-            <img src="images/cam_opengate_stock_169.jpg" alt="Stock 16:9 Video" />
+            <img src="images/cam_opengate_stock_169.jpg" alt="Stock 16:9 Video" draggable="false" />
             <div class="compare-after-wrap" id="compareAfter">
-              <img src="images/cam_opengate_32_422.jpg" alt="Open Gate 3:2 Full Sensor" />
+              <img src="images/cam_opengate_32_422.jpg" alt="Open Gate 3:2 Full Sensor" draggable="false" />
             </div>
             <div class="compare-line" id="compareLine"></div>
             <div class="compare-knob" id="compareKnob">⇄</div>
@@ -936,7 +936,9 @@
       const pct = ((clientX - rect.left) / rect.width) * 100;
       updateCompare(pct);
     }
+    stage.addEventListener('dragstart', e => e.preventDefault());
     stage.addEventListener('pointerdown', e => {
+      e.preventDefault();
       dragging = true;
       stage.setPointerCapture(e.pointerId);
       setFromClientX(e.clientX);
