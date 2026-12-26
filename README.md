@@ -1,17 +1,51 @@
 <div align="center">
 
-# 🎬 ABayCine — Sony α7C Open Cinema & Photo Suite
+<a href="https://tinthien7918.github.io/ABayCine/">
+  <img src="docs/favicon-192x192.png" alt="ABayCine Logo" width="78" height="78" />
+</a>
 
-**Pure-RAM Cinema Mod · 56 Built-in 3D LUTs (10-Axis Live Tune) · Open Gate 3:2 · 4K 200M 4:2:2 · Hardware False Color**  
-*Exclusively for **Sony α7C (`ILCE-7C`) Firmware `2.03`** (`39119_08.2026013101`)*
+# ABayCine
 
-[![Total Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/total?style=for-the-badge&logo=github&color=e8a838&label=Total%20Downloads&cacheSeconds=3600)](https://github.com/tinthien7918/ABayCine/releases)
-[![Latest Release](https://img.shields.io/github/v/release/tinthien7918/ABayCine?style=for-the-badge&color=2563eb&label=Latest)](https://github.com/tinthien7918/ABayCine/releases/latest)
-[![Latest Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/latest/total?style=for-the-badge&color=10b981&label=Latest%20Downloads&cacheSeconds=3600)](https://github.com/tinthien7918/ABayCine/releases/latest)
-[![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
-[![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
+**Open Cinema & Photo Mod Suite for Sony α7C (`ILCE-7C`, FW `2.03`)**  
+*Pure-RAM · Open Gate `3:2 + LV` · 4K 200M 4:2:2 · 56 Built-in 3D LUTs · Focus Bracketing · Hardware False Color*
 
-**[🌐 Website](https://tinthien7918.github.io/ABayCine/)** · **[⬇️ Download ABayCine v4.7.1 (.EXE)](https://github.com/tinthien7918/ABayCine/releases/latest)** · **[📂 Sample Files (Drive)](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[🇨🇳 中文](#中文)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
+<br />
+
+<p>
+  <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
+    <img src="https://img.shields.io/badge/⬇_Download_v4.7.1_(.EXE)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.7.1" height="34" />
+  </a>
+  &nbsp;
+  <a href="https://tinthien7918.github.io/ABayCine/">
+    <img src="https://img.shields.io/badge/🌐_Official_Website-2563eb?style=for-the-badge&logoColor=white" alt="Official Website" height="34" />
+  </a>
+  &nbsp;
+  <a href="https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing">
+    <img src="https://img.shields.io/badge/📂_Sample_Files_(Drive)-10b981?style=for-the-badge&logoColor=white" alt="Sample Files" height="34" />
+  </a>
+  &nbsp;
+  <a href="https://www.reddit.com/r/SonyA7C_Open/">
+    <img src="https://img.shields.io/badge/r%2FSonyA7C__Open-ff4500?style=for-the-badge&logo=reddit&logoColor=white" alt="r/SonyA7C_Open" height="34" />
+  </a>
+</p>
+
+<p>
+  <a href="https://github.com/tinthien7918/ABayCine/releases"><img src="https://img.shields.io/github/downloads/tinthien7918/ABayCine/total?style=flat-square&logo=github&color=e8a838&label=Downloads&cacheSeconds=3600" alt="Total Downloads" /></a>
+  &nbsp;
+  <a href="https://github.com/tinthien7918/ABayCine/releases/latest"><img src="https://img.shields.io/github/v/release/tinthien7918/ABayCine?style=flat-square&color=2563eb&label=Release" alt="Latest Release" /></a>
+  &nbsp;
+  <a href="https://github.com/tinthien7918/ABayCine/stargazers"><img src="https://img.shields.io/github/stars/tinthien7918/ABayCine?style=flat-square&color=f59e0b&label=Stars" alt="GitHub Stars" /></a>
+  &nbsp;
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/tinthien7918/ABayCine?style=flat-square&color=475569&label=License" alt="License GPL-3.0" /></a>
+</p>
+
+<p>
+  <strong>Language:</strong>
+  &nbsp;&nbsp;<a href="#english">🇬🇧 English</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#tiếng-việt">🇻🇳 Tiếng Việt</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;<a href="#中文">🇨🇳 简体中文</a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://github.com/tinthien7918/ABayCine/issues/1">💬 Feedback &amp; Bugs (#1)</a>
+</p>
 
 </div>
 
