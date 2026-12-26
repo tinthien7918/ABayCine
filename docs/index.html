@@ -805,7 +805,6 @@
             <span class="compare-label left" data-i18n="ogLeft">Stock 16:9 (Cropped)</span>
             <span class="compare-label right" data-i18n="ogRight">Open Gate 3:2 + 4K 200M 4:2:2</span>
           </div>
-          <input class="compare-range" id="compareSlider" type="range" min="0" max="100" value="50" aria-label="Compare Stock vs Open Gate" />
         </div>
       </div>
     </section>
@@ -1100,9 +1099,8 @@
       });
     }
 
-    // Compare slider (supports dragging directly on image/knob + range slider)
+    // Compare slider (direct mouse/touch drag on image & handle)
     const stage = document.getElementById('compareStage');
-    const slider = document.getElementById('compareSlider');
     const afterWrap = document.getElementById('compareAfter');
     const line = document.getElementById('compareLine');
     const knob = document.getElementById('compareKnob');
@@ -1111,9 +1109,7 @@
       afterWrap.style.clipPath = `inset(0 0 0 ${clamped}%)`;
       line.style.left = clamped + '%';
       knob.style.left = clamped + '%';
-      slider.value = clamped;
     }
-    slider.addEventListener('input', e => updateCompare(e.target.value));
     let dragging = false;
     function setFromClientX(clientX) {
       const rect = stage.getBoundingClientRect();
