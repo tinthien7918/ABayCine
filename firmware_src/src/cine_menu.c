@@ -145,7 +145,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             cine_dbl_open_preview(app);
             return;
         } else {
-            /* Reserved for Focus Bracketing */
+            cine_fb_open(app);
             return;
         }
     } else {
@@ -162,6 +162,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->rec_lock_mode = 0;
             cine_tel_release_locks(app);
             cine_fc_set_mode(app, 0);
+            cine_fb_stop(app);
             (void)venc_send_cmd('G', '0');
             (void)venc_send_cmd('B', '0');
             (void)venc_send_cmd('C', '0');
@@ -363,7 +364,7 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
         } else {
             *out_name = "Open Gate 3:2";
             const char *om = "OFF";
-            if (app->venc_opengate) om = app->og_tkhd_hooked ? "ON 3:2 TAG" : "ON (4K24)";
+            if (app->venc_opengate) om = app->og_tkhd_hooked ? "3:2 + LV" : "ON + LV";
             (void)cine_str_append(val_buf, 0, val_cap, om);
         }
     } else if (tab == CM_TAB_PHOTO) {
@@ -378,7 +379,7 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             (void)cine_str_append(val_buf, 0, val_cap, "OPEN");
         } else {
             *out_name = "Focus Bracketing";
-            (void)cine_str_append(val_buf, 0, val_cap, "SOON");
+            (void)cine_str_append(val_buf, 0, val_cap, app->fb_state ? "ACTIVE" : "OPEN");
         }
     } else {
         if (item == 0) {
@@ -424,7 +425,8 @@ static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
     }
     if (tab == CM_TAB_PHOTO) {
         if (item == 1) return app->dbl_auto_stage != 0;
-        return 0; /* Double Exposure / Preview / Focus Bracket are action rows */
+        if (item == 3) return app->fb_state != 0;
+        return 0; /* Double Exposure / Preview are action rows */
     }
     if (item == 0) return app->opt_hold_trash != 0;
     if (item == 1) return app->opt_swipe_picker != 0;
@@ -458,7 +460,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_X + 16, CM_Y + 14, 3, 20, kMenuGold, 0, 0);
     ui_text(ui, CM_X + 28, CM_Y + 10, 150, 28, "ABAYCINE",
             kMenuWhite, HALIGN_LEFT, 0.86f);
-    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.6.1",
+    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.7",
             kMenuSlate, HALIGN_LEFT, 0.62f);
 
     char badge[36];
@@ -573,6 +575,29 @@ void cine_menu_render(struct cine_app *app) {
             (void)cine_str_append(msg, mp, sizeof(msg), ")");
         }
         ui_text(ui, 136, 44, 368, 30, msg, CINE_COL_AMBER, HALIGN_CENTER, 0.70f);
+    }
+
+    /* 6. Focus Bracketing Live View Progress Pill */
+    if (app->fb_state != 0 || app->fb_done_until_ms != 0u) {
+        ui_rounded_pill(ui, 150, 44, 340, 34, CINE_COL_BG_GLASS);
+        char fmsg[48];
+        if (app->fb_state != 0) {
+            int fp = cine_str_append(fmsg, 0, sizeof(fmsg), "FB ");
+            fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_shot_cur);
+            fp = cine_str_append(fmsg, fp, sizeof(fmsg), "/");
+            fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_shot_total);
+            fp = cine_str_append(fmsg, fp, sizeof(fmsg), " rc=");
+            if (app->fb_last_rc < 0) {
+                fp = cine_str_append(fmsg, fp, sizeof(fmsg), "-");
+                fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)(-app->fb_last_rc));
+            } else {
+                fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_last_rc);
+            }
+            (void)cine_str_append(fmsg, fp, sizeof(fmsg), " (MENU)");
+        } else {
+            (void)cine_str_append(fmsg, 0, sizeof(fmsg), app->fb_status);
+        }
+        ui_text(ui, 156, 44, 328, 34, fmsg, CINE_COL_AMBER, HALIGN_CENTER, 0.68f);
     }
 
     ui_end_frame(ui);
@@ -927,6 +952,29 @@ void cine_big6_render(struct cine_app *app) {
         ui_text(ui, bx + 4, 442, 204, 26, kBotHdr[i], COL_FX6_DIM, HALIGN_CENTER, 0.78f);
     }
 
+    /* 6. Focus Bracketing Live View Progress Pill */
+    if (app->fb_state != 0 || app->fb_done_until_ms != 0u) {
+        ui_rounded_pill(ui, 150, 44, 340, 34, CINE_COL_BG_GLASS);
+        char fmsg[48];
+        if (app->fb_state != 0) {
+            int fp = cine_str_append(fmsg, 0, sizeof(fmsg), "FB ");
+            fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_shot_cur);
+            fp = cine_str_append(fmsg, fp, sizeof(fmsg), "/");
+            fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_shot_total);
+            fp = cine_str_append(fmsg, fp, sizeof(fmsg), " rc=");
+            if (app->fb_last_rc < 0) {
+                fp = cine_str_append(fmsg, fp, sizeof(fmsg), "-");
+                fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)(-app->fb_last_rc));
+            } else {
+                fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_last_rc);
+            }
+            (void)cine_str_append(fmsg, fp, sizeof(fmsg), " (MENU)");
+        } else {
+            (void)cine_str_append(fmsg, 0, sizeof(fmsg), app->fb_status);
+        }
+        ui_text(ui, 156, 44, 328, 34, fmsg, CINE_COL_AMBER, HALIGN_CENTER, 0.68f);
+    }
+
     ui_end_frame(ui);
     ui_set_visible(ui, 1);
 }
@@ -947,7 +995,9 @@ void cine_hud_render(struct cine_app *app) {
                     (app->fc_mode >= 1 && app->fc_mode <= 4) ||
                     app->dbl_auto_stage > 0 ||
                     app->dbl_busy != 0 ||
-                    app->dbl_saved_until_ms != 0u);
+                    app->dbl_saved_until_ms != 0u ||
+                    app->fb_state != 0 ||
+                    app->fb_done_until_ms != 0u);
     if (!need_hud) {
         ui_set_visible(ui, 0);
         return;
@@ -1192,6 +1242,29 @@ void cine_hud_render(struct cine_app *app) {
             (void)cine_str_append(msg, mp, sizeof(msg), ")");
         }
         ui_text(ui, 136, 44, 368, 30, msg, CINE_COL_AMBER, HALIGN_CENTER, 0.70f);
+    }
+
+    /* 6. Focus Bracketing Live View Progress Pill */
+    if (app->fb_state != 0 || app->fb_done_until_ms != 0u) {
+        ui_rounded_pill(ui, 150, 44, 340, 34, CINE_COL_BG_GLASS);
+        char fmsg[48];
+        if (app->fb_state != 0) {
+            int fp = cine_str_append(fmsg, 0, sizeof(fmsg), "FB ");
+            fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_shot_cur);
+            fp = cine_str_append(fmsg, fp, sizeof(fmsg), "/");
+            fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_shot_total);
+            fp = cine_str_append(fmsg, fp, sizeof(fmsg), " rc=");
+            if (app->fb_last_rc < 0) {
+                fp = cine_str_append(fmsg, fp, sizeof(fmsg), "-");
+                fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)(-app->fb_last_rc));
+            } else {
+                fp = cine_uint_append(fmsg, fp, sizeof(fmsg), (uint32_t)app->fb_last_rc);
+            }
+            (void)cine_str_append(fmsg, fp, sizeof(fmsg), " (MENU)");
+        } else {
+            (void)cine_str_append(fmsg, 0, sizeof(fmsg), app->fb_status);
+        }
+        ui_text(ui, 156, 44, 328, 34, fmsg, CINE_COL_AMBER, HALIGN_CENTER, 0.68f);
     }
 
     ui_end_frame(ui);

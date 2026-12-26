@@ -290,4 +290,90 @@ static int dbl_find_latest_double(struct dbl_fsys *fs, char *out_path, char *out
     return 0;
 }
 
+static inline int dbl_ends_photo(const char *s) {
+    int n = dbl_str_len(s);
+    if (n < 5 || s[n - 4] != '.') return 0;
+    char c1 = s[n - 3], c2 = s[n - 2], c3 = s[n - 1];
+    if (c1 >= 'a' && c1 <= 'z') c1 -= 32;
+    if (c2 >= 'a' && c2 <= 'z') c2 -= 32;
+    if (c3 >= 'a' && c3 <= 'z') c3 -= 32;
+    if (c1 == 'J' && c2 == 'P' && c3 == 'G') return 1;
+    if (c1 == 'A' && c2 == 'R' && c3 == 'W') return 1;
+    return 0;
+}
+
+/* Find the newest .JPG or .ARW filename in <A|B>:/DCIM/<newest_folder>/ (0 = SD ready; out_name="" if empty) */
+__attribute__((unused)) static int dbl_find_latest_photo(struct dbl_fsys *fs, char *out_name, int out_cap) {
+    if (out_name && out_cap > 0) out_name[0] = '\0';
+    if (dbl_fsys_init(fs) != 0) return -1;
+    uint32_t mask = fs->base.get_mounts();
+    if ((mask & 0x03u) == 0u) return -2;
+
+    uint8_t *dta = (uint8_t *)zsd_mmap_anon(4096u);
+    if (!dta) return -1;
+
+    char top1[32];
+    top1[0] = '\0';
+
+    for (int di = 0; di < 2; di++) {
+        if (!(mask & (1u << di))) continue;
+        char drv = (char)('A' + di);
+        char best_dir[32];
+        best_dir[0] = '\0';
+
+        char dcim_pat[24];
+        dcim_pat[0] = drv; dcim_pat[1] = ':'; dcim_pat[2] = '/';
+        int dp = dbl_str_cat(dcim_pat, 3, sizeof(dcim_pat), "DCIM/*");
+        for (int i = 0; i < (int)ZSD_FSYS_DTA_BYTES; i++) dta[i] = 0;
+        int rc = fs->base.find_first(dcim_pat, 0x80u, dta);
+        if (rc != 0) {
+            dcim_pat[dp] = '.'; dcim_pat[dp + 1] = '*'; dcim_pat[dp + 2] = '\0';
+            rc = fs->base.find_first(dcim_pat, 0x80u, dta);
+        }
+        int iters = 0;
+        while (rc == 0 && iters < 256) {
+            iters++;
+            const char *fn = dbl_dta_name(dta);
+            uint8_t attr = dta[0x26u];
+            if ((attr & 0x10u) && fn[0] && fn[0] != '.' && fn[0] != '_') {
+                if (!best_dir[0] || dbl_str_cmp_ci(fn, best_dir) > 0) {
+                    dbl_str_copy(best_dir, sizeof(best_dir), fn);
+                }
+            }
+            rc = fs->base.find_next(dta);
+        }
+        if (!best_dir[0]) dbl_str_copy(best_dir, sizeof(best_dir), "100MSDCF");
+
+        char pat[80];
+        pat[0] = drv; pat[1] = ':'; pat[2] = '/';
+        int p = dbl_str_cat(pat, 3, sizeof(pat), "DCIM/");
+        p = dbl_str_cat(pat, p, sizeof(pat), best_dir);
+        int p_star = dbl_str_cat(pat, p, sizeof(pat), "/*");
+
+        for (int i = 0; i < (int)ZSD_FSYS_DTA_BYTES; i++) dta[i] = 0;
+        rc = fs->base.find_first(pat, 0x80u, dta);
+        if (rc != 0) {
+            pat[p_star] = '.'; pat[p_star + 1] = '*'; pat[p_star + 2] = '\0';
+            rc = fs->base.find_first(pat, 0x80u, dta);
+        }
+        iters = 0;
+        while (rc == 0 && iters < 8192) {
+            iters++;
+            const char *fn = dbl_dta_name(dta);
+            uint8_t attr = dta[0x26u];
+            if (!(attr & 0x1Eu) && fn[0] && fn[0] != '.' && fn[0] != '_' && dbl_ends_photo(fn)) {
+                if (!top1[0] || dbl_str_cmp_ci(fn, top1) > 0) {
+                    dbl_str_copy(top1, sizeof(top1), fn);
+                }
+            }
+            rc = fs->base.find_next(dta);
+        }
+        if (top1[0]) break;
+    }
+
+    zsd_munmap_anon(dta, 4096u);
+    if (out_name && out_cap > 0) dbl_str_copy(out_name, out_cap, top1);
+    return 0;
+}
+
 #endif /* DBL_FSYS_H */

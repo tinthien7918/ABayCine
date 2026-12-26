@@ -28,7 +28,8 @@ enum {
     CINE_VIEW_PICKER   = 2,  /* Independent Cine LookPicker (Layout A: 4-edge HUD, 10-axis Tune + SD Import) */
     CINE_VIEW_DOUBLE   = 3,  /* In-Camera 24MP Double Exposure Studio */
     CINE_VIEW_DBL_PREV = 4,  /* In-Camera Full-Color Preview of /DOUBLE/DBL_XXXX.JPG */
-    CINE_VIEW_BIG6     = 5   /* Full-Screen Sony FX6 / VENICE BIG 6 (Home) Screen */
+    CINE_VIEW_BIG6     = 5,  /* Full-Screen Sony FX6 / VENICE BIG 6 (Home) Screen */
+    CINE_VIEW_FOCUS    = 6   /* In-Camera Focus Bracketing Studio */
 };
 
 /* Cine HUD overlay style on Live View */
@@ -300,6 +301,30 @@ struct cine_app {
     int32_t   og_tkhd_hooked;   /* 1 if libmpr.so tkhd serializer hooked */
     uintptr_t og_tkhd_site;     /* live VA in libmpr.so */
     uintptr_t og_tkhd_tramp;    /* mmap2 RWX replay trampoline */
+
+    /* ---------------- Focus Bracketing (Pure-RAM State Machine) ---------------- */
+    int32_t   fb_shots_idx;     /* 0..6 -> 3, 5, 7, 10, 15, 25, 40 */
+    int32_t   fb_step_idx;      /* 0..5 -> 1, 2, 4, 6, 8, 10 steps */
+    int32_t   fb_dir_far;       /* 1=FAR (+), 0=NEAR (-) */
+    int32_t   fb_cursor;        /* 0..3 row in Focus Bracket Studio */
+    int32_t   fb_state;         /* 0=IDLE, 1=SHOOT, 2=WAIT_CAP, 3=STEPPING */
+    int32_t   fb_shot_cur;      /* current shot index 0..total-1 */
+    int32_t   fb_shot_total;    /* total shots */
+    int32_t   fb_step_rem;      /* remaining micro-steps for current shift */
+    int32_t   fb_last_rc;       /* last IssueCommandSync rc (0=OK) */
+    uint32_t  fb_next_ms;       /* next action timestamp */
+    uint32_t  fb_shot_t0;       /* timestamp when sircsCapture() was fired */
+    uint32_t  fb_done_until_ms; /* banner display expiry */
+    uint8_t   fb_released;      /* 1 after stopCapture(0) sent for current shot */
+    uint8_t   fb_retries;       /* consecutive ignored-trigger retries */
+    char      fb_last_file[32]; /* newest A:/DCIM/ .JPG/.ARW filename before current shot */
+    char      fb_status[48];
+
+    /* ---------------- Rear LCD 60fps (libbackup.so Backup_read hook) ---------------- */
+    int32_t   rlcd60_enabled;   /* 0=Stock 30fps (in High Quality), 1=60fps */
+    int32_t   rlcd60_hooked;    /* 1 if libbackup.so Backup_read hooked */
+    uintptr_t rlcd60_site;
+    uintptr_t rlcd60_tramp;
 };
 
 /* Global BSS state (linker places __smod_bss right after .text) */
@@ -341,11 +366,24 @@ void cine_tel_init(struct cine_app *app);
 void cine_tel_tick(struct cine_app *app);
 void cine_tel_release_locks(struct cine_app *app);
 int  cine_tel_still_busy(struct cine_app *app);
+void cine_tel_trigger_shutter(struct cine_app *app);
+void cine_tel_stop_shutter(struct cine_app *app);
+void cine_tel_apply_ee_fps(struct cine_app *app);
 
 void cine_fc_set_mode(struct cine_app *app, int mode);
 void cine_fc_tick(struct cine_app *app);
 void cine_fc_render_legend(const struct cine_app *app, struct ui_ctx *ui);
 
-int cine_ogtag_install(struct cine_app *app);
+int  cine_ogtag_install(struct cine_app *app);
+
+void cine_fb_init(struct cine_app *app);
+void cine_fb_open(struct cine_app *app);
+void cine_fb_stop(struct cine_app *app);
+void cine_fb_tick(struct cine_app *app);
+void cine_fb_handle_key(struct cine_app *app, uint32_t key);
+void cine_fb_handle_touch(struct cine_app *app, int x, int y, int pressed);
+void cine_fb_render(struct cine_app *app);
+
+int  cine_rlcd60_set(struct cine_app *app, int enable);
 
 #endif /* CINE_STATE_H */

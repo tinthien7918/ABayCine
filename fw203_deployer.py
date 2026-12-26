@@ -127,12 +127,31 @@ class CamTransport:
             return (int(res[0]), str(res[1] or ""))
         return (0, str(res or ""))
 
-    def write_file(self, remote_path: str, data: bytes) -> None:
+    def write_file(self, remote_path: str, data: bytes) -> str:
+        """Upload file cleanly and return its remote md5sum hex string."""
+        # Fast path for files <= 32 KiB: native USB FileControl binary write
+        if len(data) <= 32768:
+            try:
+                resp, _ = self._cam.write(remote_path, data)
+                if resp == 1:
+                    rc, out = self.run_sh(f"busybox md5sum {remote_path}")
+                    return out.strip().split()[0] if (rc == 0 and out.strip()) else ""
+            except Exception:
+                pass
+        # Fast chunked base64 (16 KiB per shell call — 4x faster than 4 KiB, well under 64 KiB USB limit)
         b64 = base64.b64encode(data).decode("ascii")
-        self.run_sh(f"busybox rm -f {remote_path}")
-        for i in range(0, len(b64), 4096):
-            chunk = b64[i : i + 4096]
-            self.run_sh(f"printf '%s' '{chunk}' | busybox base64 -d >> {remote_path}")
+        chunk_sz = 16384
+        chunks = [b64[i : i + chunk_sz] for i in range(0, len(b64), chunk_sz)] or [""]
+        last_out = ""
+        for idx, chunk in enumerate(chunks):
+            redir = ">" if idx == 0 else ">>"
+            if idx == len(chunks) - 1:
+                rc, last_out = self.run_sh(
+                    f"printf '%s' '{chunk}' | busybox base64 -d {redir} {remote_path} && busybox md5sum {remote_path}"
+                )
+                return last_out.strip().split()[0] if (rc == 0 and last_out.strip()) else ""
+            self.run_sh(f"printf '%s' '{chunk}' | busybox base64 -d {redir} {remote_path}")
+        return ""
 
     def read_file(self, remote_path: str) -> bytes:
         res = self._cam.read(remote_path)
@@ -159,11 +178,12 @@ class FW203Deployer:
 
     def _write_checked(self, remote_path: str, data: bytes) -> None:
         expected = hashlib.md5(data).hexdigest()
-        self.tr.write_file(remote_path, data)
-        rc, out = self.tr.run_sh(f"busybox md5sum {remote_path}")
-        actual = out.strip().split()[0] if out.strip() else ""
-        if rc != 0 or actual != expected:
-            raise RuntimeError(f"MD5 mismatch at {remote_path}: {actual} != {expected}")
+        actual = self.tr.write_file(remote_path, data)
+        if actual != expected:
+            rc, out = self.tr.run_sh(f"busybox md5sum {remote_path}")
+            actual = out.strip().split()[0] if (rc == 0 and out.strip()) else ""
+            if actual != expected:
+                raise RuntimeError(f"MD5 mismatch at {remote_path}: {actual} != {expected}")
 
     def _ensure_tmp_bt(self) -> None:
         self.tr.run_sh("mkdir -p /tmp_bt /tmp_bt/mlv2 /tmp_bt/mods")

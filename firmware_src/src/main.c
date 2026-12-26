@@ -47,6 +47,8 @@ static void cine_tick(void *self) {
             cine_dbl_handle_key(app, key);
         } else if (app->active_view == CINE_VIEW_BIG6) {
             cine_big6_handle_key(app, key);
+        } else if (app->active_view == CINE_VIEW_FOCUS) {
+            cine_fb_handle_key(app, key);
         }
     }
 
@@ -139,6 +141,8 @@ static void cine_tick(void *self) {
                     cine_dbl_handle_touch(app, app->touch_x, app->touch_y, 1);
                 } else if (app->active_view == CINE_VIEW_BIG6) {
                     cine_big6_handle_touch(app, app->touch_x, app->touch_y, 1);
+                } else if (app->active_view == CINE_VIEW_FOCUS) {
+                    cine_fb_handle_touch(app, app->touch_x, app->touch_y, 1);
                 }
             }
             app->last_touch_state = (uint32_t)st;
@@ -160,6 +164,11 @@ static void cine_tick(void *self) {
     /* 3c. Non-blocking incremental Double Exposure worker & Auto 2-Shot watcher */
     if (app->dbl_busy || app->dbl_auto_stage > 0 || app->dbl_saved_until_ms) {
         cine_dbl_tick(app);
+    }
+
+    /* 3c2. Non-blocking Focus Bracketing state machine */
+    if (app->fb_state != 0 || app->fb_done_until_ms) {
+        cine_fb_tick(app);
     }
 
     /* 3c. Live Big 6 Telemetry & REC Auto AWB/AE Lock (~250ms throttle) */
@@ -186,6 +195,9 @@ static void cine_tick(void *self) {
         } else if (app->active_view == CINE_VIEW_BIG6) {
             cine_dbl_bmp_set_visible(app, 0);
             cine_big6_render(app);
+        } else if (app->active_view == CINE_VIEW_FOCUS) {
+            cine_dbl_bmp_set_visible(app, 0);
+            cine_fb_render(app);
         } else {
             if (app->hud_suppressed || app->playback_active || app->dbl_auto_stage != 2) {
                 cine_dbl_bmp_set_visible(app, 0);
@@ -204,6 +216,7 @@ uint32_t cine_event_push_hook(void *mgr, void *ev, int notify) {
     if (app->magic != CINE_MAGIC || !ev) {
         return cine_orig_event_push(mgr, ev, notify);
     }
+    if (mgr && !app->evmgr_ptr) app->evmgr_ptr = mgr;
 
     uint32_t id = *(const volatile uint32_t *)((const uint8_t *)ev + 4u);
 
@@ -245,6 +258,12 @@ uint32_t cine_event_push_hook(void *mgr, void *ev, int notify) {
             app->dirty = 1u;
         }
         return cine_orig_event_push(mgr, ev, notify);
+    }
+
+    /* Abort running Focus Bracketing immediately if user presses MENU on Live View */
+    if (app->fb_state != 0 && id == KEY_MENU_PRESS) {
+        cine_fb_stop(app);
+        return 0u;
     }
 
     /* Record last physical press key ID (0x15010xx2) for 4 SYS key inspector */
@@ -380,6 +399,7 @@ int cine_life(int on) {
     cine_menu_init(app);
     cine_lp_init(app);
     cine_dbl_init(app);
+    cine_fb_init(app);
     cine_tel_init(app);
 
     int rc = setup_runtime(app);

@@ -58,6 +58,21 @@
 #define FN_PLIST_ADD        (LIBOBJ_REF_BASE + 0x008a150fu) /* ParamList::add(unsigned long, ParamBase*) */
 #define FN_PLIST_GET        (LIBOBJ_REF_BASE + 0x008a11a1u)
 #define FN_PLIST_DTOR       (LIBOBJ_REF_BASE + 0x008a0759u)
+
+/* Verified FW 2.03 libObj.so ObjCamera Step-Focus Symbols (for Focus Bracketing) */
+#define FN_GET_OBJ_HANDLE   (LIBOBJ_REF_BASE + 0x003c786fu) /* Thumb: GetObjHandle(uint32_t obj_id) */
+#define FN_OBJMSG_CTOR      (LIBOBJ_REF_BASE + 0x0010b304u) /* ARM PLT: MWF::ObjMsg::ObjMsg(uint, uint) */
+#define FN_OBJMSG_CTOR0     (LIBOBJ_REF_BASE + 0x0010b29cu) /* ARM PLT: MWF::ObjMsg::ObjMsg() */
+#define FN_OBJMSG_DTOR      (LIBOBJ_REF_BASE + 0x0010aae4u) /* ARM PLT (+4 past Thumb veneer): MWF::ObjMsg::~ObjMsg() */
+#define FN_OBJMSG_ADDPARAM  (LIBOBJ_REF_BASE + 0x0010d108u) /* ARM PLT: MWF::ObjMsg::AddParam(uint, const Param&) */
+#define FN_PARAM_INT_CTOR   (LIBOBJ_REF_BASE + 0x0010be84u) /* ARM PLT: MWF::ParamStd_Template<int>::ParamStd_Template(int) */
+#define FN_PARAM_INT_DTOR   (LIBOBJ_REF_BASE + 0x0010a424u) /* ARM PLT: MWF::ParamStd_Template<int>::~ParamStd_Template() */
+#define FN_ISSUE_CMD_SYNC   (LIBOBJ_REF_BASE + 0x0010ba48u) /* ARM PLT (+4 past Thumb veneer): MWF::ObjIf::IssueCommandSync */
+#define FN_EVENT_NEW        (LIBOBJ_REF_BASE + 0x00108c44u) /* ARM PLT (+4 past Thumb veneer): operator new(unsigned int) */
+#define FN_EVENT_CTOR       (LIBOBJ_REF_BASE + 0x008a02e9u) /* Thumb: Event::Event(uint32_t, uint8_t, uint8_t) */
+
+#define KEY_S2_PRESS        0x15010032u /* Physical shutter S2 full-press */
+#define KEY_S2_RELEASE      0x15010031u /* Physical shutter S2 release */
 #define FN_VDFCH_CTOR       (LIBOBJ_REF_BASE + 0x00109ef0u) /* ARM PLT */
 #define FN_VDFCH_DTOR       (LIBOBJ_REF_BASE + 0x0010b75cu) /* ARM PLT */
 #define FN_VDFCH_SET_PCOLOR (LIBOBJ_REF_BASE + 0x0010f854u) /* ARM PLT */

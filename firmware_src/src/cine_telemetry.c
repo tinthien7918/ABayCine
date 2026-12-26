@@ -30,6 +30,9 @@
 #define VU2_OFF_SET_AWBL      0x0042d3bdu
 #define VU2_OFF_BKUP_READ     0x0055771bu /* CmnViewModelIfWrapper::backupRead(int, void*) */
 #define VU2_OFF_CAP_STATUS    0x0047ff75u /* CmnViewModelWrpStlRecCapture::captureStatus() */
+#define VU2_OFF_SIRCS_CAP     0x0047fcd3u /* CmnViewModelWrpStlRecCapture::sircsCapture() */
+#define VU2_OFF_STOP_CAP      0x0047fe0du /* CmnViewModelWrpStlRecCapture::stopCapture(int) */
+#define VU2_OFF_EE_FPS_NOADP  0x00437665u /* CmnViewModelWrpCameraEeStatus::setCameraDispResolutionEEFrameRateNoAdapter(int) */
 
 typedef int   (*fn_vu2_get_i_t)(void);
 typedef int   (*fn_vu2_set_i_t)(int);
@@ -465,4 +468,26 @@ int cine_tel_still_busy(struct cine_app *app) {
     if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
     if (!app->vu2_base) return 0;
     return (((fn_vu2_get_i_t)(app->vu2_base + VU2_OFF_CAP_STATUS))() != 0) ? 1 : 0;
+}
+
+/* Trigger 1 still capture cleanly via Sony's native sircsCapture() */
+void cine_tel_trigger_shutter(struct cine_app *app) {
+    if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
+    if (!app->vu2_base) return;
+    typedef void (*fn_vu2_void_t)(void);
+    ((fn_vu2_void_t)(app->vu2_base + VU2_OFF_SIRCS_CAP))();
+}
+
+/* Release still capture cleanly via Sony's native stopCapture(0) */
+void cine_tel_stop_shutter(struct cine_app *app) {
+    if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
+    if (!app->vu2_base) return;
+    ((fn_vu2_set_i_t)(app->vu2_base + VU2_OFF_STOP_CAP))(0);
+}
+
+/* Re-apply Rear LCD EE Frame Rate immediately (used by RearLcd60fps toggle) */
+void cine_tel_apply_ee_fps(struct cine_app *app) {
+    if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
+    if (!app->vu2_base) return;
+    ((fn_vu2_set_i_t)(app->vu2_base + VU2_OFF_EE_FPS_NOADP))(1);
 }

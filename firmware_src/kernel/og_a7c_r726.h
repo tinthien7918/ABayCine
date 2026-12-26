@@ -7,7 +7,7 @@
 
 typedef struct { uint32_t va; uint32_t stock; uint32_t target; uint8_t width; } og_unit_t;
 
-#define OG_R726_N_UNITS 218u
+#define OG_R726_N_UNITS 220u
 static const og_unit_t kOgR726Units[OG_R726_N_UNITS] = {
     { 0x63e7d06cu, 0x0d620c60u, 0x0fd20c60u, 4u }, /* fe_rec_0a */
     { 0x63e7d074u, 0x0d400c60u, 0x0fb00c60u, 4u }, /* fe_rec_0a */
@@ -227,5 +227,7 @@ static const og_unit_t kOgR726Units[OG_R726_N_UNITS] = {
     { 0x645e5564u, 0x87aa0000u, 0x87e20000u, 4u }, /* reglist */
     { 0x645e557cu, 0x05060000u, 0x05070000u, 4u }, /* reglist */
     { 0x63964c8eu, 0x00000014u, 0x0000000eu, 1u }, /* rcfit_tbb */
+    { 0x63ddeb38u, 0x0000d007u, 0x0000d005u, 2u }, /* vph_lcd_169_to_32 (Rear LCD 3:2 desqueeze) */
+    { 0x63ddeb52u, 0x0000d003u, 0x0000d005u, 2u }, /* vph_evf_169_to_32 (EVF 3:2 desqueeze) */
 };
 #endif

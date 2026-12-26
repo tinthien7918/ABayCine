@@ -1,5 +1,5 @@
 """
-ABayCine v4.6.1 — Standalone Desktop App for Sony ILCE-7C FW 2.03
+ABayCine v4.7 — Standalone Desktop App for Sony ILCE-7C FW 2.03
 """
 from __future__ import annotations
 
@@ -100,6 +100,15 @@ class Api:
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
+    def _clean_lut_pack_name(self, pack_name: str) -> str:
+        raw_name = Path(str(pack_name or "ABAYCINE")).name.strip()
+        if raw_name.lower().endswith(".bin"):
+            raw_name = raw_name[:-4]
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_name).strip("_")[:24]
+        if not stem:
+            stem = "ABAYCINE"
+        return f"{stem.upper()}.BIN"
+
     def push_luts_to_sd(self, looks: list, drive: str, pack_name: str = "ABAYCINE.BIN") -> dict:
         try:
             if not drive:
@@ -107,9 +116,7 @@ class Api:
             raw = lut_studio.pack_zvlook_bin(looks)
             zvc_dir = Path(drive) / "ZVC"
             zvc_dir.mkdir(parents=True, exist_ok=True)
-            fname = Path(pack_name).name
-            if not fname.upper().endswith(".BIN"):
-                fname += ".BIN"
+            fname = self._clean_lut_pack_name(pack_name)
             out_path = zvc_dir / fname
             out_path.write_bytes(raw)
             return {
@@ -160,14 +167,15 @@ class Api:
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
-    def export_lut_bin(self, looks: list) -> dict:
+    def export_lut_bin(self, looks: list, pack_name: str = "ABAYCINE.BIN") -> dict:
         if not self._window:
             return {"ok": False, "error": "Window not ready"}
         try:
             raw = lut_studio.pack_zvlook_bin(looks)
+            fname = self._clean_lut_pack_name(pack_name)
             out = self._window.create_file_dialog(
                 webview.SAVE_DIALOG,
-                save_filename="ABAYCINE.BIN",
+                save_filename=fname,
                 file_types=("ZVLOOK01 Pack (*.bin)",),
             )
             if not out:
@@ -226,7 +234,7 @@ def main() -> None:
     api = Api()
     ui_path = resource_dir() / "ui" / "index.html"
     win = webview.create_window(
-        "ABayCine v4.6.1 — Sony α7C Cinema Suite",
+        "ABayCine v4.7 — Sony α7C Cinema Suite",
         url=ui_path.as_uri(),
         js_api=api,
         width=960,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABayCine v4.6.1 — Sony α7C Cinema Suite</title>
+  <title>ABayCine v4.7 — Sony α7C Cinema Suite</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -566,6 +566,8 @@
       flex-direction: column;
       gap: 10px;
       min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
     }
     .preview-card {
       background: var(--card);
@@ -575,6 +577,7 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+      flex: 0 0 auto;
     }
     .prev-top {
       display: flex;
@@ -610,13 +613,18 @@
     .canvas-wrap {
       position: relative;
       width: 100%;
-      height: 235px;
+      aspect-ratio: 16 / 9;
+      max-height: 520px;
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 9px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #0a0d13;
     }
-    #lutCanvas { width: 100%; height: 100%; display: block; }
+    #lutCanvas { width: 100%; height: 100%; object-fit: contain; display: block; }
     .tag-l, .tag-r {
       position: absolute;
       top: 8px;
@@ -653,8 +661,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      flex: 1;
-      min-height: 125px;
+      flex: 0 0 210px;
+      height: 210px;
     }
     .metric-card {
       background: var(--card);
@@ -749,7 +757,7 @@
           <div class="logo">α7C</div>
           <div>
             <h1>ABayCine</h1>
-            <span>v4.6.1 · Cinema Suite</span>
+            <span>v4.7 · Cinema Suite</span>
           </div>
         </div>
         <nav class="nav">
@@ -856,7 +864,7 @@
         <div class="console-card">
           <div class="console-hdr">ACTIVITY CONSOLE LOG</div>
           <div id="logBox" class="log-box">
-            <div id="logReadyLine">[READY] ABayCine v4.6.1 ready. Power on to Live View, then connect USB (Mass Storage).</div>
+            <div id="logReadyLine">[READY] ABayCine v4.7 ready. Power on to Live View, then connect USB (Mass Storage).</div>
           </div>
         </div>
       </section>
@@ -922,7 +930,7 @@
 
         <div class="statusbar">
           <span id="sndStatus">Import a shutter audio clip, preview how it sounds on α7C, then push directly to SD:/SOUNDS/.</span>
-          <span>ABayCine v4.6.1 · <b>READY</b></span>
+          <span>ABayCine v4.7 · <b>READY</b></span>
         </div>
       </section>
 
@@ -941,7 +949,14 @@
               <select id="sdSelect" class="sd-sel"><option value="">Đang quét thẻ SD...</option></select>
               <button class="sd-ref" onclick="refreshSD()" title="Quét lại thẻ SD">↻</button>
             </div>
-            <button class="btn-push" onclick="pushToSD()">⬆ Push to /ZVC/ABAYCINE.BIN</button>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+              <span id="lblPackName" style="font-size:11px;color:#94a3b8;white-space:nowrap;">Pack</span>
+              <input id="lutPackName" type="text" value="ABAYCINE" maxlength="24" placeholder="MY_FILM_PACK"
+                oninput="updateLutPackBtn()"
+                style="flex:1;min-width:0;background:#0f141e;border:1px solid #263144;border-radius:7px;color:#f1f5f9;font-size:12px;font-family:monospace;padding:6px 8px;outline:none;" />
+              <span style="font-size:11px;font-family:monospace;color:#e8a838;background:#1b2230;border:1px solid #2a3448;border-radius:6px;padding:5px 7px;">.BIN</span>
+            </div>
+            <button id="btnPushLutSd" class="btn-push" onclick="pushToSD()">⬆ Push to /ZVC/ABAYCINE.BIN</button>
             <button class="btn-pack" onclick="exportBin()">⟳ Convert &amp; Save As (.BIN)</button>
             <button id="btnInstall56Packs" class="btn-pack btn-packs56" onclick="install56PacksToSD()">⚡ Install 56 3D Film Packs → SD</button>
           </div>
@@ -992,7 +1007,7 @@
 
         <div class="statusbar">
           <span id="lutStatus">Chọn file .CUBE / .BIN rồi bấm Push to /ZVC/ để chép thẳng vào thẻ nhớ SD.</span>
-          <span>ABayCine v4.6.1 · <b>READY</b></span>
+          <span>ABayCine v4.7 · <b>READY</b></span>
         </div>
       </section>
     </main>
@@ -1045,11 +1060,12 @@
         guideOgText: 'Toggle Open Gate ON/OFF <b>only in Photo mode (P/A/S/M)</b>, then switch to <b>Movie 4K 24p NTSC</b>.',
         guideResetTitle: '3. Full Cold Reset',
         guideResetText: 'If frozen: pull battery → power ON <b>5s</b> → power OFF → wait <b>10s</b> → reinsert battery.',
-        logReady: '[READY] ABayCine v4.6.1 ready. Power on to Live View, then connect USB (Mass Storage).',
+        logReady: '[READY] ABayCine v4.7 ready. Power on to Live View, then connect USB (Mass Storage).',
         lutTitle: 'LUT Library (ZVC LOOKS)',
         dropStrong: '⬆ Import .CUBE / .BIN',
         dropSpan: 'Supports 1D/3D .CUBE (17/33/65) &amp; .BIN packs',
-        btnPush: '⬆ Push to /ZVC/ABAYCINE.BIN',
+        lblPackName: 'Pack',
+        btnPushFmt: (fn) => `⬆ Push to /ZVC/${fn}`,
         btnPack: '⟳ Convert &amp; Save As (.BIN)',
         btnPacks56: '⚡ Install 56 3D Film Packs → SD',
         packs56Done: (c, b, p) => `✓ Installed ${c} 3D packs (${b} B) → ${p}`,
@@ -1119,11 +1135,12 @@
         guideOgText: 'Chỉ bật/tắt Open Gate <b>ở chế độ Ảnh (P/A/S/M)</b>, sau đó chuyển sang <b>Quay phim 4K 24p NTSC</b>.',
         guideResetTitle: '3. Cold Reset khi máy bị treo',
         guideResetText: 'Nếu bị treo: tháo pin → bật nguồn <b>5 giây</b> → tắt nguồn → chờ <b>10 giây</b> → lắp pin lại.',
-        logReady: '[SẴN SÀNG] ABayCine v4.6.1 sẵn sàng. Bật máy lên Live View rồi cắm cáp USB (Mass Storage).',
+        logReady: '[SẴN SÀNG] ABayCine v4.7 sẵn sàng. Bật máy lên Live View rồi cắm cáp USB (Mass Storage).',
         lutTitle: 'Thư viện LUT (ZVC LOOKS)',
         dropStrong: '⬆ Nạp file .CUBE / .BIN',
         dropSpan: 'Hỗ trợ 1D/3D .CUBE (17/33/65) &amp; gói .BIN',
-        btnPush: '⬆ Chép vào /ZVC/ABAYCINE.BIN',
+        lblPackName: 'Tên gói',
+        btnPushFmt: (fn) => `⬆ Chép vào /ZVC/${fn}`,
         btnPack: '⟳ Chuyển đổi &amp; Lưu file (.BIN)',
         btnPacks56: '⚡ Chép 56 Màu 3D LUT → Thẻ SD',
         packs56Done: (c, b, p) => `✓ Đã chép ${c} gói 3D (${b} B) → ${p}`,
@@ -1195,7 +1212,9 @@
       document.querySelector('#tabColor .lut-lib h2').textContent = t.lutTitle;
       document.querySelector('#tabColor .drop-btn strong').textContent = t.dropStrong;
       document.querySelector('#tabColor .drop-btn span').innerHTML = t.dropSpan;
-      document.querySelector('#tabColor .btn-push').textContent = t.btnPush;
+      const lblPk = document.getElementById('lblPackName');
+      if (lblPk) lblPk.textContent = t.lblPackName;
+      updateLutPackBtn();
       document.querySelector('#tabColor .btn-pack:not(.btn-packs56)').innerHTML = t.btnPack;
       document.getElementById('btnInstall56Packs').textContent = t.btnPacks56;
       document.getElementById('btnLoadPhoto').textContent = t.btnPhoto;
@@ -1448,10 +1467,24 @@
       }
     }
 
+    function getLutPackFileName() {
+      const el = document.getElementById('lutPackName');
+      const raw = (el ? el.value : '').trim().replace(/\.bin$/i, '');
+      const clean = raw.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24).toUpperCase();
+      return (clean || 'ABAYCINE') + '.BIN';
+    }
+
+    function updateLutPackBtn() {
+      const btn = document.getElementById('btnPushLutSd');
+      if (!btn || !I18N[lang] || !I18N[lang].btnPushFmt) return;
+      btn.textContent = I18N[lang].btnPushFmt(getLutPackFileName());
+    }
+
     async function pushToSD() {
       if (!window.pywebview || !window.pywebview.api) return;
       const drive = document.getElementById('sdSelect').value;
-      const res = await window.pywebview.api.push_luts_to_sd(looks, drive, 'ABAYCINE.BIN');
+      const packName = getLutPackFileName();
+      const res = await window.pywebview.api.push_luts_to_sd(looks, drive, packName);
       if (res.ok) {
         document.getElementById('lutStatus').textContent = `✓ Đã chép ${res.count} LUT (${res.bytes}B) -> ${res.path}`;
       } else {
@@ -1477,7 +1510,7 @@
 
     async function exportBin() {
       if (!window.pywebview || !window.pywebview.api) return;
-      const res = await window.pywebview.api.export_lut_bin(looks);
+      const res = await window.pywebview.api.export_lut_bin(looks, getLutPackFileName());
       if (res.ok && !res.cancelled) {
         document.getElementById('lutStatus').textContent = `✓ Đã xuất gói ZVLOOK01 (${res.bytes}B) -> ${res.path}`;
       } else if (!res.ok) {
