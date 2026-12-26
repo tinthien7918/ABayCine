@@ -5,9 +5,9 @@
 **Pure-RAM Cinema Mod · 56 Built-in 3D LUTs (10-Axis Live Tune) · Open Gate 3:2 · 4K 200M 4:2:2 · Hardware False Color**  
 *Exclusively for **Sony α7C (`ILCE-7C`) Firmware `2.03`** (`39119_08.2026013101`)*
 
-[![Total Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/total?style=for-the-badge&logo=github&color=e8a838&label=Total%20Downloads)](https://github.com/tinthien7918/ABayCine/releases)
-[![Latest Release](https://img.shields.io/github/v/release/tinthien7918/ABayCine?include_prereleases&style=for-the-badge&color=2563eb&label=Latest)](https://github.com/tinthien7918/ABayCine/releases/latest)
-[![v4.7.1 Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/v4.7.1/total?style=for-the-badge&color=10b981&label=v4.7.1%20Downloads)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7.1)
+[![Total Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/total?style=for-the-badge&logo=github&color=e8a838&label=Total%20Downloads&cacheSeconds=3600)](https://github.com/tinthien7918/ABayCine/releases)
+[![Latest Release](https://img.shields.io/github/v/release/tinthien7918/ABayCine?style=for-the-badge&color=2563eb&label=Latest)](https://github.com/tinthien7918/ABayCine/releases/latest)
+[![Latest Downloads](https://img.shields.io/github/downloads/tinthien7918/ABayCine/latest/total?style=for-the-badge&color=10b981&label=Latest%20Downloads&cacheSeconds=3600)](https://github.com/tinthien7918/ABayCine/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
 
