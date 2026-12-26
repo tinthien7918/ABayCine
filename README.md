@@ -36,11 +36,11 @@
 
 | Color & LUT Studio (Custom `.BIN` Naming · EN / VI) | Shutter Sound Studio (`.WAV/.MP3 → .BIN`) |
 | :---: | :---: |
-| ![Color & LUT Studio](docs/images/ui_luts_v47.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
+| ![Color & LUT Studio](docs/images/ui_luts_v471.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
 
-| Mod & Firmware Deployer (Pure RAM / Auto-Boot) | In-Camera 24MP Double Exposure Sample |
+| Mod & Firmware Deployer (Opt-in Mods · Pure RAM / Auto-Boot) | In-Camera 24MP Double Exposure Sample |
 | :---: | :---: |
-| ![Mod & Firmware Deployer](docs/images/ui_deploy.jpg) | ![24MP Double Exposure Sample](docs/images/sample_double_exposure_v47.jpg) |
+| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | ![24MP Double Exposure Sample](docs/images/sample_double_exposure_v47.jpg) |
 
 ---
 
