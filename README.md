@@ -30,7 +30,11 @@
 
 ### 📸 Screenshots & Sample
 
-| Color & LUT Studio (EN / VI) | Shutter Sound Studio (`.WAV/.MP3 → .BIN`) |
+| Redesigned v4.7 Menu (`CINE · Open Gate 3:2 + LV`) | 4-Edge Translucent LookPicker (`56 LUTs + 10-Axis Tune`) |
+| :---: | :---: |
+| ![v4.7 On-Camera Menu](docs/images/cam_menu_cine.jpg) | ![v4.7 LookPicker](docs/images/cam_look_list.jpg) |
+
+| Color & LUT Studio (Custom `.BIN` Naming · EN / VI) | Shutter Sound Studio (`.WAV/.MP3 → .BIN`) |
 | :---: | :---: |
 | ![Color & LUT Studio](docs/images/ui_luts.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
 
