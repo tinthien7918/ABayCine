@@ -259,8 +259,10 @@ Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`*
 - [x] **4K 200Mbps High 4:2:2 (10-bit coded) + Open Gate 3:2 (4K 24p + Auto `3:2 File Tag`) + Hardware LCD False Color (`Rec.709 / S-Log3 / Atomos / Skin` + 15-step IRE Legend)** — Included in `v4.4 / v4.4.1` (Hardware Verified!).
 - [x] **56 Built-in Hardware 3D LUTs + 10-Axis Live Tune (`/proc/cine_lut`) + Luxury Cinema HUD v3 + Full 3D `.CUBE` Studio** — Included in `v4.5` (Hardware Verified!).
 - [x] **Luxury Rounded OLED `CineMenu`, Opt-in Optional Mods (`All` / `Stills Minimal`), Monitor-Only 1D Log Display Assist (`SLOG3 709 / SLOG3 CINE / HLG 709`, Beta) & Burst-Safe ~2–3s Double Exposure (`AVG FAST` + `captureStatus()` guard)** — Included in `v4.6 / v4.6.1` (Hardware Verified!).
-- [x] **Open Gate `3:2 + LV` Live View Desqueeze (LCD + EVF), In-Camera Focus Bracketing (`PHOTO`, real `/DCIM` `.JPG`/`.ARW` confirmation), ~4× Faster USB Deploy (~25s) & Custom `.BIN` Pack Naming + Fullscreen Responsive LUT Studio** — Included in `v4.7` (Hardware Verified!).
-- [ ] **v4.8 — Hardware Hold-Key Auto-Boot Safe Mode (boot 100% stock without PC/SD), NTSC Warning Skip, `RearLcd60fps` research & Native `MenuA7C2` Tab 7 Integration.**
+- [x] **Open Gate `3:2 + LV` Live View Desqueeze (LCD + EVF), In-Camera Focus Bracketing (`PHOTO`, real `/DCIM` `.JPG`/`.ARW` confirmation), ~4× Faster USB Deploy (~25s), Custom `.BIN` Pack Naming & Readable Sony Creative Look Names** — Included in `v4.7 / v4.7.1` (Hardware Verified!).
+- [ ] **v4.8 — Safety & Quality-of-Life:** Hardware Hold-Key Auto-Boot Safe Mode (boot 100% stock without PC/SD), Skip `"Running on NTSC"` Warning, On-SD Config & 10-Axis LUT Recipe Persistence (`SD:/ABAYCINE/`), `RearLcd60fps` research & Native `MenuA7C2` Tab 7 Integration.
+- [ ] **v4.9 — Pro Cinema & Photo Expansion:** Anamorphic Live View Desqueeze (`1.33× / 1.5× / 1.8× / 2.0×`), In-Camera Bulb Timer (> 30s) & Intervalometer/Timelapse (`PHOTO`), and Live Exposure Scopes (`Luma Waveform / Histogram`).
+- [ ] **v5.0 — Mobile & Signed Releases:** **ABayCine Android OTG App (`.APK`)** — plug an Android phone directly into α7C via USB-C to deploy Pure-RAM & push LUTs on the go (no PC or root required!), plus **GitHub Actions + SignPath Open-Source Signed Windows Builds** (zero SmartScreen warnings).
 
 ---
 
