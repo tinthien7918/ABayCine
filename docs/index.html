@@ -542,6 +542,7 @@
         <div class="lang-pill" role="group" aria-label="Language">
           <button id="btnEn" class="active" onclick="setLang('en')">EN</button>
           <button id="btnVi" onclick="setLang('vi')">VI</button>
+          <button id="btnZh" onclick="setLang('zh')">中文</button>
         </div>
         <a class="btn btn-gold btn-sm" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" id="navDl">Download v4.7.1</a>
       </div>
@@ -819,7 +820,7 @@
   <footer>
     <div class="container foot-grid">
       <div>
-        <strong style="color:#f1f5f9;">ABayCine ("A Bảy Cine")</strong> · Open Source <code>GPL-3.0</code> · Made in Vietnam 🇻🇳<br />
+        <strong style="color:#f1f5f9;">ABayCine ("A Bảy Cine")</strong> · Open Source <code>GPL-3.0</code> · Made in Vietnam 🇻🇳 · Built with Google Antigravity<br />
         <span data-i18n="footDisc">Independent non-commercial research project. Not affiliated with Sony Corporation. Provided AS-IS.</span>
       </div>
       <div class="foot-links">
@@ -901,14 +902,45 @@
         rmTag: "Kế Hoạch Sắp Tới", rmTitle: "Lộ Trình Phát Triển",
         rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "An Toàn, Tiện Ích & macOS", rm3Title: "Quay & Chụp Chuyên Sâu", rm4Title: "App Điện Thoại & Ký Số",
         footDisc: "Dự án nghiên cứu mã nguồn mở phi lợi nhuận, không liên kết với Sony Corporation. Sử dụng tự chịu trách nhiệm."
+      },
+      zh: {
+        navFeatures: "核心功能", navCompare: "Open Gate 3:2", navGallery: "实机截图", navInstall: "安全安装", navRoadmap: "路线图",
+        heroTitle: "Sony α7C 开源电影与摄影增强套件",
+        heroSub: "专用于 Sony α7C (FW 2.03) 的纯内存（Pure-RAM）与自启动增强套件：Open Gate 3:2 + 实时取景反挤压、4K 200M & 1080p 120p 4:2:2、内置 56 款 3D LUT（10 轴实时调色）、机内景深包围对焦及硬件伪色。纯内存模式下拔电池 5 秒即可 100% 恢复原厂。",
+        ctaDownload: "⬇ 下载最新版 (.EXE)", ctaGitHub: "GitHub 仓库", ctaSamples: "📂 实拍样片",
+        statVerLbl: "最新版本", statDlLbl: "总下载量", statStarLbl: "GitHub Stars", statSafeLbl: "闪存写入 (Pure-RAM)",
+        featTag: "实机硬件验证", featTitle: "基于 Sony α7C FW 2.03 实机测试",
+        featDesc: "100% 透明技术参数 —— 以下所有功能均已在实机上验证，原始 RAW 与 MP4 样片可在 Google Drive 查看。（中文由 AI 辅助翻译，欢迎提交 PR 优化措辞）",
+        f1Title: "Open Gate 3:2 + 取景反挤压", f1Desc: "4K 24p NTSC 下完整读取 IMX410 3:2 传感器高度，后置 LCD 与 EVF 实时反挤压显示标准 3:2 构图，并自动写入 3:2 MP4 显示比例标签。",
+        f2Title: "4K 200M & 1080p 120p 4:2:2", f2Desc: "High 4:2:2@L5.1（10-bit 编码 yuv422p10le），4K 最高 200 Mbps，1080p 60p/120p 达 194/200 Mbps —— 全画幅 0% 额外裁切。（BIONZ X ISP 输入仍为 8-bit。）",
+        f3Title: "56 款 3D LUT + 10 轴实时调色", f3Desc: "内置索尼创意外观（可读名称）、富士/理光 GR、柯达/徕卡与 ARRI/哈苏，常驻内存无需 SD 卡！附带桌面 3D .CUBE 工坊与自定义 .BIN 命名。",
+        f4Title: "机内景深包围对焦", f4Desc: "支持 3–40 张连拍、步幅 2–50、远/近步进对焦，结合真实 A:/DCIM/ 写入文件确认（.JPG / .ARW）—— 各种 SD 卡均 0% 漏拍。",
+        f5Title: "硬件 LCD 伪色 & Log 还原辅助", f5Desc: "纯机身屏硬件 VPH LUT（REC.709 / S-LOG3 / ATOMOS / SKIN + 15 级 IRE 图例）与 Beta 1D Log 监看辅助（SLOG3 709 / CINE / HLG 709），对录制文件 0% 影响。",
+        f6Title: "24MP 机内双重曝光（~2–3 秒）", f6Desc: "机内合成全尺寸 24MP (6000×4000) 双重曝光，支持自动双拍重影叠加、实时预览、5 种混合模式 + 不透明度、防连拍保护与 AVG FAST 快速合成。",
+        f7Title: "VENICE BIG 6 主屏 & 16 种画幅框", f7Desc: "全屏 BIG 6 监看界面（30fps 音频 VU 表、一键直达原生 ISO/WB/快门），另含 MINI HUD、REC Tally 红框、16 种透明画幅线（2.76:1–9:16）、50% 遮幅与录制自动锁定。",
+        f8Title: "可选社区扩展套件（Tab 7 Mods）", f8Desc: "按需勾选安装：MenuTouchFull（含回放垃圾桶原生删除修复）、MenuA7C2 竖排菜单、SoftSkinMenu 美肤、ScreenCal 8 轴屏幕校色、AspectCrop 与 ShutterSound。",
+        f9Title: "桌面端工坊（LUT · 快门声 · USB）", f9Desc: "独立 Windows 软件：约 25 秒纯内存/自启动部署、3D .CUBE → .BIN 转换器（支持实时 A/B 预览与自定义文件名），以及 .WAV/.MP3 → SDS 电子快门声工坊。",
+        ogTag: "交互对比", ogTitle: "原厂 16:9 vs Open Gate 3:2（完整 IMX410 传感器高度）",
+        ogDesc: "拖动滑块对比原厂 16:9 裁切与在 α7C 上同时以 4K 200M High 4:2:2 录制的完整 3:2 Open Gate 画面。",
+        ogLeft: "原厂 16:9（上下裁切）", ogRight: "Open Gate 3:2 + 4K 200M 4:2:2",
+        galTag: "实机拍摄展示", galTitle: "机内界面、桌面端与实拍样片", galDesc: "点击任意图片查看大图。",
+        insTag: "安全安装", insTitle: "3 步快速部署 Pure-RAM（约 25 秒）", insDesc: "建议始终先在纯内存模式测试 —— 向相机闪存写入 0 字节。",
+        s1Title: "安装 Zadig USB 驱动", s1Desc: "相机设为 USB → 大容量存储。在 Windows 上用 Zadig（WinUSB / libusb-win32）为 054C:0D29（ILCE-7C）和 054C:0336（Sony USB Device）两个设备绑定驱动。",
+        s2Title: "先进入取景画面，再插 USB", s2Desc: "先拔掉 USB → 开启相机等待 3 秒进入实时取景画面 → 再将 USB 数据线插入电脑。",
+        s3Title: "点击安装到相机", s3Desc: "打开 ABayCine_v471.exe，勾选可选模块，选择 Pure RAM 后点击 Install（约 25 秒）。在相机上按垃圾桶/C 键呼出菜单，或从左边缘右滑打开 56 款 LUT！",
+        safetyNote: "重要安全提示：仅在拍照模式（P/A/S/M）下开关 Open Gate 3:2 + LV，然后再切至视频 4K 24p NTSC。若不慎死机请执行彻底冷重置（拔电池 → 开关拨至 ON 5 秒放电 → 拨回 OFF → 等 10 秒 → 装回电池）。安装 Auto-Boot 过程中切勿拔线。",
+        rmTag: "后续计划", rmTitle: "开发路线图",
+        rm1Title: "Open Gate 反挤压 & 景深包围", rm2Title: "安全机制、体验与 macOS", rm3Title: "专业电影与摄影扩展", rm4Title: "移动端与签名构建",
+        footDisc: "个人非营利开源研究项目，与索尼公司无任何关联，软件按现状提供（使用风险自负）。中文界面由 AI 辅助翻译。"
       }
     };
 
     function setLang(l) {
       localStorage.setItem('abay_lang', l);
-      document.documentElement.lang = l;
+      document.documentElement.lang = l === 'zh' ? 'zh-CN' : l;
       document.getElementById('btnEn').classList.toggle('active', l === 'en');
       document.getElementById('btnVi').classList.toggle('active', l === 'vi');
+      document.getElementById('btnZh').classList.toggle('active', l === 'zh');
       const dict = I18N[l] || I18N.en;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
@@ -991,7 +1023,7 @@
     })();
 
     const saved = localStorage.getItem('abay_lang');
-    if (saved === 'vi') setLang('vi');
+    if (saved === 'vi' || saved === 'zh') setLang(saved);
   </script>
 </body>
 </html>
