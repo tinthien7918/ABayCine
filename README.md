@@ -11,7 +11,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/tinthien7918/ABayCine?style=for-the-badge&color=f59e0b)](https://github.com/tinthien7918/ABayCine/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/tinthien7918/ABayCine?style=for-the-badge&color=475569)](LICENSE)
 
-**[⬇️ Download ABayCine v4.7.1 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7.1)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
+**[⬇️ Download ABayCine v4.7.1 (Windows .EXE)](https://github.com/tinthien7918/ABayCine/releases/tag/v4.7.1)** · **[📂 Sample Files (Drive)](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)** · **[🇬🇧 English](#english)** · **[🇻🇳 Tiếng Việt](#tiếng-việt)** · **[💬 Feedback (#1)](https://github.com/tinthien7918/ABayCine/issues/1)** · **[🟠 r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)**
 
 </div>
 
@@ -61,7 +61,7 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 - **`Chroma 10b 4:2:2` (`OFF` / `1080p` / `4K + HD`):**
   - **`4K + HD` (NEW in v4.4 — Hardware Verified!):** Unlocks **4K 24p/25p/30p High 4:2:2 (`Profile 122`, `yuv422p10le`) @ up to 200 Mbps** (`198–207 Mb/s` MediaInfo verified on real α7C FW 2.03!) as well as all 1080p `50M` and `100p/120p 100M` presets.
   - **100% Honest Technical Details:** **True 4:2:2 chroma subsampling** + **10-bit H.264 encoder pipeline** (`yuv422p10le`, reduces compression banding). The BIONZ X ISP YUV input remains **8-bit** (not True 10-bit sensor readout like BIONZ XR bodies). **Full-Frame 0% extra crop** on `1080p 24–60p (50M)` & `1080p 100p/120p (100M)`!
-  - **Sample Clips (`1080p 60p` & `120p 198M` 4:2:2 on real α7C):** [Google Drive Folder](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)
+  - **All Sample Files (`ABayCine_test` — Video & Photo samples on real α7C):** [Google Drive Folder](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)
 
 #### 2. Open Gate `3:2 + LV` (4K 24p Full-Sensor Readout + Live View Desqueeze) — UPDATED in v4.7! (Hardware Verified!)
 - Toggle inside **`CINE → Open Gate 3:2`** (`OFF` / **`3:2 + LV`**).
@@ -186,7 +186,7 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 Chỉnh ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chroma 10b 4:2:2`**:
 - **Bitrate chuẩn HRD (`STOCK` / `150/100/150` / `200/194/200`):** 4K lên **200 Mbps**, 1080p 24–60p lên **194 Mbps**, 1080p 120p lên **200 Mbps**.
 - **`Chroma 10b 4:2:2` (`OFF` / `1080p` / `4K + HD`):** Đã kiểm chứng thực tế trên α7C FW 2.03 quay **4K 24p/30p High 4:2:2 10-bit @ 198–207 Mb/s** và **1080p 60p / 120p 4:2:2 @ 198 Mb/s (Full-Frame 0% crop)** mượt mà! *(4:2:2 thật + encoder 10-bit giảm banding; đầu vào ISP BIONZ X vẫn 8-bit).*
-- **Clip mẫu gốc quay trên α7C (`1080p 60p` & `120p` 4:2:2):** [Google Drive](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)
+- **Thư mục tổng hợp file mẫu gốc quay/chụp trên α7C (`ABayCine_test`):** [Google Drive](https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing)
 
 #### 2. Quay Open Gate `3:2 + LV` (Live View Desqueeze), Focus Bracketing & LCD False Color — MỚI ở v4.7!
 - **`CINE → Open Gate 3:2` (`OFF` / `3:2 + LV`):** Đọc **full chiều cao 3:2 cảm biến IMX410** ở `XAVC S 4K 24p 100M` (NTSC), tự động **giãn khung Live View 3:2 chuẩn ngay trên LCD & EVF**, tự gắn tag MP4 `3:2` và chạy chung mượt mà với **4K 200M 4:2:2**! **Lưu ý QUAN TRỌNG:** chỉ bật/tắt khi xoay vòng chế độ ở **Chụp ảnh (`P/A/S/M`)**, sau đó xoay sang **Movie**; không bật/tắt khi đang đứng sẵn trong chế độ Quay phim và không đổi sang 30p/HD/120p/PAL lúc đang ON.
