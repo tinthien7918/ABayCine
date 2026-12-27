@@ -37,6 +37,9 @@
 #define CM_ITEM_H       62
 #define CM_ITEM_GAP     8
 #define CM_ITEMS_PER_TAB 4
+static inline int tab_item_count(int tab) { return (tab == CM_TAB_CINE) ? 5 : CM_ITEMS_PER_TAB; }
+static inline int tab_item_h(int tab)     { return (tab == CM_TAB_CINE) ? 50 : CM_ITEM_H; }
+static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_CINE) ? 6 : CM_ITEM_GAP; }
 
 #define CM_FOOTER_LINE_Y 424
 
@@ -57,6 +60,7 @@ void cine_menu_init(struct cine_app *app) {
     app->venc_bitrate = 0;        /* STOCK (100M) */
     app->venc_422 = 0;            /* STOCK (4:2:0) */
     app->venc_opengate = 0;       /* OFF */
+    app->venc_nr_off   = 0;       /* STOCK */
     app->lcd_color_idx = 7;       /* 7 = Stock Neutral (0..15) */
     app->matte_dim = 0;
     app->opt_hold_trash = 1; /* Safe ON: hardware Playback guard (libObj+0x13E90D0) keeps Delete native in Playback */
@@ -129,10 +133,13 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             if (app->rec_lock_mode == 0) {
                 cine_tel_release_locks(app);
             }
-        } else {
+        } else if (item == 3) {
             app->venc_opengate = !app->venc_opengate;
             if (app->venc_opengate) (void)cine_ogtag_install(app);
             (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');
+        } else {
+            app->venc_nr_off = !app->venc_nr_off;
+            (void)venc_send_cmd('N', app->venc_nr_off ? '1' : '0');
         }
     } else if (tab == CM_TAB_PHOTO) {
         if (item == 0) {
@@ -160,6 +167,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->venc_bitrate = 0;
             app->venc_422 = 0;
             app->venc_opengate = 0;
+            app->venc_nr_off = 0;
             app->rec_lock_mode = 0;
             cine_tel_release_locks(app);
             cine_fc_set_mode(app, 0);
@@ -167,6 +175,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             (void)venc_send_cmd('G', '0');
             (void)venc_send_cmd('B', '0');
             (void)venc_send_cmd('C', '0');
+            (void)venc_send_cmd('N', '0');
             app->frame_guide = GUIDE_OFF;
             app->center_mark = 0;
             app->rec_tally = 0;
@@ -200,10 +209,12 @@ void cine_menu_handle_key(struct cine_app *app, uint32_t key) {
         }
     } else {
         if (key == KEY_UP_PRESS || key == KEY_WHEEL_CCW) {
-            app->cm_item = (app->cm_item + CM_ITEMS_PER_TAB - 1) % CM_ITEMS_PER_TAB;
+            int n = tab_item_count(app->cm_tab);
+            app->cm_item = (app->cm_item + n - 1) % n;
             app->dirty = 1u;
         } else if (key == KEY_DOWN_PRESS || key == KEY_WHEEL_CW) {
-            app->cm_item = (app->cm_item + 1) % CM_ITEMS_PER_TAB;
+            int n = tab_item_count(app->cm_tab);
+            app->cm_item = (app->cm_item + 1) % n;
             app->dirty = 1u;
         } else if (key == KEY_LEFT_PRESS) {
             app->cm_focus_col = 0;
@@ -235,9 +246,12 @@ void cine_menu_handle_touch(struct cine_app *app, int x, int y, int pressed) {
         }
     }
 
-    for (int i = 0; i < CM_ITEMS_PER_TAB; i++) {
-        int iy = CM_ITEM_Y + i * (CM_ITEM_H + CM_ITEM_GAP);
-        if (ui_in_rect(x, y, CM_ITEM_X, iy, CM_ITEM_W, CM_ITEM_H)) {
+    int n_items = tab_item_count(app->cm_tab);
+    int ih = tab_item_h(app->cm_tab);
+    int ig = tab_item_gap(app->cm_tab);
+    for (int i = 0; i < n_items; i++) {
+        int iy = CM_ITEM_Y + i * (ih + ig);
+        if (ui_in_rect(x, y, CM_ITEM_X, iy, CM_ITEM_W, ih)) {
             app->cm_focus_col = 1;
             app->cm_item = i;
             cine_menu_activate_item(app, app->cm_tab, i);
@@ -362,11 +376,14 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             else if (app->rec_lock_mode == 2) lm = "AE";
             else if (app->rec_lock_mode == 3) lm = "AWB+AE";
             (void)cine_str_append(val_buf, 0, val_cap, lm);
-        } else {
+        } else if (item == 3) {
             *out_name = L_CINE_OG;
             const char *om = "OFF";
             if (app->venc_opengate) om = app->og_tkhd_hooked ? "3:2 + LV" : "ON + LV";
             (void)cine_str_append(val_buf, 0, val_cap, om);
+        } else {
+            *out_name = L_CINE_NR;
+            (void)cine_str_append(val_buf, 0, val_cap, app->venc_nr_off ? "NR OFF" : "STOCK");
         }
     } else if (tab == CM_TAB_PHOTO) {
         if (item == 0) {
@@ -422,7 +439,8 @@ static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
         if (item == 0) return app->venc_bitrate != 0;
         if (item == 1) return app->venc_422 != 0;
         if (item == 2) return app->rec_lock_mode != 0;
-        return app->venc_opengate != 0;
+        if (item == 3) return app->venc_opengate != 0;
+        return app->venc_nr_off != 0;
     }
     if (tab == CM_TAB_PHOTO) {
         if (item == 1) return app->dbl_auto_stage != 0;
@@ -516,30 +534,34 @@ void cine_menu_render(struct cine_app *app) {
             kMenuHairline, 0, 0);
 
     /* 5. Spacious 62px rows: rounded pill highlight + floating gold bar + clean value pill */
-    for (int i = 0; i < CM_ITEMS_PER_TAB; i++) {
-        int iy = CM_ITEM_Y + i * (CM_ITEM_H + CM_ITEM_GAP);
+    int n_items = tab_item_count(app->cm_tab);
+    int ih = tab_item_h(app->cm_tab);
+    int ig = tab_item_gap(app->cm_tab);
+    int pill_y_off = (ih - 30) / 2;
+    for (int i = 0; i < n_items; i++) {
+        int iy = CM_ITEM_Y + i * (ih + ig);
         int focused = (app->cm_focus_col == 1 && app->cm_item == i);
         int is_on = menu_item_is_on(app, app->cm_tab, i);
 
         if (focused) {
-            ui_rounded_pill(ui, CM_PANEL_X, iy, CM_PANEL_W, CM_ITEM_H, kMenuElevated);
-            ui_rect(ui, CM_PANEL_X + 4, iy + 15, 3, CM_ITEM_H - 30, kMenuGold, 0, 0);
+            ui_rounded_pill(ui, CM_PANEL_X, iy, CM_PANEL_W, ih, kMenuElevated);
+            ui_rect(ui, CM_PANEL_X + 4, iy + 12, 3, ih - 24, kMenuGold, 0, 0);
         }
 
         const char *nm = "";
         char vl[24];
         get_item_label_val(app, app->cm_tab, i, &nm, vl, 24);
-        ui_text(ui, CM_PANEL_X + 18, iy, 224, CM_ITEM_H, nm,
+        ui_text(ui, CM_PANEL_X + 18, iy, 224, ih, nm,
                 focused ? kMenuWhite : kMenuSilver, HALIGN_LEFT, 0.78f);
 
         int pill_x = CM_PANEL_X + CM_PANEL_W - 16 - 152;
         if (is_on) {
-            ui_rect(ui, pill_x - 16, iy + (CM_ITEM_H - 6) / 2, 6, 6,
+            ui_rect(ui, pill_x - 16, iy + (ih - 6) / 2, 6, 6,
                     kMenuEmerald, 0, 0);
         }
-        ui_rounded_pill(ui, pill_x, iy + 16, 152, 30,
+        ui_rounded_pill(ui, pill_x, iy + pill_y_off, 152, 30,
                         is_on ? kMenuPillOn : (focused ? kMenuPillFocus : kMenuPill));
-        ui_text(ui, pill_x + 8, iy + 16, 136, 30, vl,
+        ui_text(ui, pill_x + 8, iy + pill_y_off, 136, 30, vl,
                 is_on ? kMenuEmerald : (focused ? kMenuWhite : kMenuSlate),
                 HALIGN_CENTER, 0.70f);
     }

@@ -143,8 +143,9 @@ static void apply_bitrate(int mode) {
         for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_100M, 0x07u, 0x05u);
         for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_150M, 0x08u, 0x06u);
     } else if (mode == 2) {
-        /* Max: 4K 200M | HD 24-60p 194M | HD 120p 200M */
-        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_200M, 0x08u, 0x06u);
+        /* Max: 4K 200M (c1=09/c2=07 -> 400M HRD cap, 416 Mbit CPB headroom against high-detail spikes)
+         *      HD 24-60p 194M | HD 120p 200M */
+        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_200M, 0x09u, 0x07u);
         for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_194M, 0x08u, 0x06u);
         for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_200M, 0x08u, 0x06u);
     } else {
@@ -281,6 +282,32 @@ static void apply_opengate_r726(int enable) {
     }
 }
 
+/* Live Data-RAM verified on Sony ILCE-7C FW 2.03:
+ *   0x643ec99c (5 B): CAMNRMOV OnOff[0..4] (01 01 01 01 01 -> 00 00 00 00 00)
+ *   0x643ec9b8 (8 B): Movie NR ISO knot table #1 (768, 1536, 2048, 2560 = 0x06000300, 0x0a000800)
+ *   0x643ec9c8 (8 B): Movie NR ISO knot table #2 (768, 1536, 2048, 2560 = 0x06000300, 0x0a000800)
+ */
+#define NR_CAMNRMOV_ONOFF   0x643ec99cu
+#define NR_KNOT1_VA         0x643ec9b8u
+#define NR_KNOT2_VA         0x643ec9c8u
+
+static void apply_movie_nr_off(int disable) {
+    if (!verify_avcam_live()) return;
+    /* Fail-closed signature verify on both Movie NR ISO knot tables */
+    if (*(volatile uint32_t *)(NR_KNOT1_VA + 0u) != 0x06000300u ||
+        *(volatile uint32_t *)(NR_KNOT1_VA + 4u) != 0x0a000800u ||
+        *(volatile uint32_t *)(NR_KNOT2_VA + 0u) != 0x06000300u ||
+        *(volatile uint32_t *)(NR_KNOT2_VA + 4u) != 0x0a000800u) {
+        printk("cine_venc: Movie NR knot signature mismatch, abort\n");
+        return;
+    }
+    uint8_t val = disable ? 0x00u : 0x01u;
+    for (uint32_t i = 0; i < 5u; i++) {
+        write_u8_clean(NR_CAMNRMOV_ONOFF + i, val);
+    }
+    printk("cine_venc: Movie NR %s\n", disable ? "OFF (CAMNRMOV bypassed)" : "STOCK");
+}
+
 static long cine_venc_write(void *file, const char *ubuf, unsigned long count, long long *ppos) {
     char cmd[8];
     unsigned long n = (count < 7u) ? count : 7u;
@@ -294,6 +321,8 @@ static long cine_venc_write(void *file, const char *ubuf, unsigned long count, l
         if (cmd[1] >= '0' && cmd[1] <= '2') apply_chroma_422(cmd[1] - '0');
     } else if (cmd[0] == 'G') {
         if (cmd[1] == '0' || cmd[1] == '1') apply_opengate_r726(cmd[1] - '0');
+    } else if (cmd[0] == 'N') {
+        if (cmd[1] == '0' || cmd[1] == '1') apply_movie_nr_off(cmd[1] - '0');
     }
     return (long)count;
 }
