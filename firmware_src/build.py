@@ -72,9 +72,10 @@ def check_relocs(obj_rel: str) -> None:
             raise SystemExit(f"ERROR: {obj_rel} contains forbidden relocation {bad}")
 
 
-def main() -> None:
-    shutil.rmtree(OUT_DIR, ignore_errors=True)
-    WORK_DIR.mkdir(parents=True, exist_ok=True)
+def build_one(lang: str) -> Path:
+    work = OUT_DIR / f"_work_{lang}"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True, exist_ok=True)
 
     cflags = [
         "-mthumb", "-mcpu=cortex-a5", "-mfpu=vfpv3-d16", "-mfloat-abi=softfp",
@@ -86,25 +87,30 @@ def main() -> None:
         "-Iinclude",
         f"-I{MLV2_DIR}",
     ]
+    if lang == "vi":
+        cflags.append("-DCINE_LANG_VI=1")
+    elif lang == "zh":
+        cflags.append("-DCINE_LANG_ZH=1")
 
     c_files = ["ui_cine.c", "cine_telemetry.c", "cine_falsecolor.c", "cine_ogtag.c", "cine_rlcd60.c", "cine_focus.c", "cine_menu.c", "cine_lookpicker.c", "cine_double.c", "main.c"]
     objs: list[str] = []
     for cf in c_files:
-        obj_rel = f"build/_work/{Path(cf).stem}.o"
+        obj_rel = f"build/_work_{lang}/{Path(cf).stem}.o"
         run([CC, *cflags, "-c", f"src/{cf}", "-o", obj_rel], cwd=HERE)
         check_relocs(obj_rel)
         objs.append(obj_rel)
 
-    s_obj_rel = "build/_work/cine_trampoline.o"
+    s_obj_rel = f"build/_work_{lang}/cine_trampoline.o"
     run([CC, *cflags, "-c", "src/cine_trampoline.S", "-o", s_obj_rel], cwd=HERE)
     check_relocs(s_obj_rel)
     objs.append(s_obj_rel)
 
     libgcc = run([CC, "-mthumb", "-mcpu=cortex-a5", "-mfpu=vfpv3-d16", "-mfloat-abi=softfp", "-print-libgcc-file-name"], cwd=HERE).strip()
-    elf_rel = "build/_work/cine_a7c_v3.elf"
+    elf_rel = f"build/_work_{lang}/cine_a7c_v3.elf"
     run([LD, "--build-id=none", "-T", str(MLV2_DIR / "mod_v2.ld"), *objs, libgcc, "-o", elf_rel], cwd=HERE)
 
-    out_mod = OUT_DIR / "CineA7C_v3.mod"
+    out_name = "CineA7C_v3.mod" if lang == "en" else f"CineA7C_v3_{lang}.mod"
+    out_mod = OUT_DIR / out_name
     run([
         sys.executable, str(MLV2_DIR / "pack_smod.py"),
         "--elf", elf_rel,
@@ -118,11 +124,26 @@ def main() -> None:
         "--data-symbol", "fc_pal_data",
         "--hook", "0x065a1894:2de9f04184b0044602af0846:cine_event_push_trampoline",
         "--reloc-layout", "include/reference_layout_ilce7c.txt",
-        "--out", "build/CineA7C_v3.mod",
+        "--out", f"build/{out_name}",
     ], cwd=HERE)
 
     digest = hashlib.sha256(out_mod.read_bytes()).hexdigest()[:16]
-    print(f"\nBUILD OK: {out_mod} ({out_mod.stat().st_size} bytes, sha256={digest}...)")
+    print(f"\nBUILD OK [{lang.upper()}]: {out_mod} ({out_mod.stat().st_size} bytes, sha256={digest}...)")
+    return out_mod
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    args = sys.argv[1:]
+    if "--all-langs" in args:
+        langs = ["en", "vi", "zh"]
+    elif "--lang" in args:
+        idx = args.index("--lang")
+        langs = [args[idx + 1].lower()]
+    else:
+        langs = ["en"]
+    for lang in langs:
+        build_one(lang)
 
 
 if __name__ == "__main__":

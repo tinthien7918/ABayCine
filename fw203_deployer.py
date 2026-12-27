@@ -223,9 +223,19 @@ class FW203Deployer:
         self.log(f"Removing unselected optional mods: {', '.join(unselected)}")
         self.tr.run_sh(f"busybox rm -f {paths}")
 
-    def deploy_ram_preview(self, selected_mods: list[str] | None = None) -> str:
+    def _resolve_cine_mod(self, camera_lang: str | None) -> str:
+        """Select pre-compiled on-camera Language Pack (.mod) before deploy (zero camera RAM overhead)."""
+        code = str(camera_lang or "en").strip().lower()
+        if code in ("vi", "zh"):
+            cand = f"CineA7C_v3_{code}.mod"
+            if (self.payload_dir / cand).is_file():
+                return cand
+        return "CineA7C_v3.mod"
+
+    def deploy_ram_preview(self, selected_mods: list[str] | None = None, camera_lang: str = "en") -> str:
         selected = self._resolve_optional_mods(selected_mods)
-        self.log("Verifying Sony a7C FW 2.03...")
+        cine_mod = self._resolve_cine_mod(camera_lang)
+        self.log(f"Verifying Sony a7C FW 2.03... (Camera UI Pack: {cine_mod})")
         self.verify_fw203()
         self._ensure_tmp_bt()
 
@@ -240,7 +250,7 @@ class FW203Deployer:
         ]
         for mod_name in selected:
             files.append((mod_name, f"/tmp_bt/mods/{mod_name}"))
-        files.append(("CineA7C_v3.mod", "/tmp_bt/mods/CineA7C_v3.mod"))
+        files.append((cine_mod, "/tmp_bt/mods/CineA7C_v3.mod"))
 
         self.log(
             "Optional mods: "
@@ -313,9 +323,10 @@ class FW203Deployer:
         """Backward-compatible alias for deploy_ram_preview() (all optional mods)."""
         return self.deploy_ram_preview(None)
 
-    def install_autoboot(self, selected_mods: list[str] | None = None) -> str:
+    def install_autoboot(self, selected_mods: list[str] | None = None, camera_lang: str = "en") -> str:
         selected = self._resolve_optional_mods(selected_mods)
-        self.log("Verifying Sony a7C FW 2.03...")
+        cine_mod = self._resolve_cine_mod(camera_lang)
+        self.log(f"Verifying Sony a7C FW 2.03... (Camera UI Pack: {cine_mod})")
         self.verify_fw203()
         self._ensure_tmp_bt()
         self.tr.run_sh("busybox rm -f /tmp_bt/mods/MenuA7C2.mod")
@@ -336,7 +347,7 @@ class FW203Deployer:
         ]
         for mod_name in selected:
             files.append((mod_name, f"/setting/a7c_boot/sd/mods/{mod_name}", "644"))
-        files.append(("CineA7C_v3.mod", "/setting/a7c_boot/sd/mods/CineA7C_v3.mod", "644"))
+        files.append((cine_mod, "/setting/a7c_boot/sd/mods/CineA7C_v3.mod", "644"))
 
         self.log(
             "Optional mods: "

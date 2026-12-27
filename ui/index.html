@@ -6,18 +6,19 @@
   <title>ABayCine v4.7.1 — Sony α7C Cinema Suite</title>
   <style>
     :root {
-      --bg: #0c0f15;
-      --sidebar: #11151e;
-      --card: #151a24;
-      --card-2: #191f2b;
+      --bg: #0b0b0d;
+      --sidebar: #101013;
+      --card: #141418;
+      --card-2: #1a1a20;
       --border: rgba(255, 255, 255, 0.08);
-      --border-hi: rgba(235, 134, 82, 0.45);
-      --accent: #e8844c;
-      --accent-2: #f5b041;
-      --teal: #2dd4bf;
-      --red: #f43f5e;
-      --text: #f1f5f9;
-      --dim: #8b96a8;
+      --border-hi: rgba(249, 115, 22, 0.55);
+      --accent: #f97316;
+      --accent-2: #fb923c;
+      --teal: #10b981;
+      --red: #e11d48;
+      --text: #f4f4f5;
+      --dim: #8f9099;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -33,7 +34,7 @@
       height: 100vh;
     }
 
-    /* Sidebar */
+    /* Sidebar — DaVinci / Sony Pro Flat Studio */
     .sidebar {
       width: 196px;
       background: var(--sidebar);
@@ -41,32 +42,34 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px 12px 14px;
+      padding: 14px 10px 12px;
       flex-shrink: 0;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 2px 4px 18px;
+      padding: 2px 4px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
     }
     .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #ef7f55, #d4653b);
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: var(--accent);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      font-size: 13px;
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(232, 132, 76, 0.35);
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 12px;
+      color: #09090b;
       flex-shrink: 0;
     }
-    .brand h1 { font-size: 15px; font-weight: 700; line-height: 1.15; }
-    .brand span { font-size: 10.5px; color: var(--dim); }
+    .brand h1 { font-size: 14.5px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .brand span { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.03em; }
 
-    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav { display: flex; flex-direction: column; gap: 3px; }
     .nav-btn {
       position: relative;
       display: flex;
@@ -78,91 +81,92 @@
       color: var(--dim);
       font-size: 12.5px;
       font-weight: 600;
-      padding: 10px 12px;
-      border-radius: 9px;
+      padding: 9px 10px;
+      border-radius: 4px;
       cursor: pointer;
       text-align: left;
-      transition: 0.15s;
+      transition: background 0.12s, color 0.12s;
     }
-    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
     .nav-btn.active {
-      color: #f6ad7b;
-      background: rgba(232, 132, 76, 0.12);
-      border-color: rgba(232, 132, 76, 0.25);
+      color: #ffffff;
+      background: #1c1c22;
+      border-color: rgba(255, 255, 255, 0.10);
     }
     .nav-btn.active::before {
       content: "";
       position: absolute;
-      left: -12px;
-      top: 7px;
-      bottom: 7px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
+      left: -10px;
+      top: 5px;
+      bottom: 5px;
+      width: 2.5px;
       background: var(--accent);
     }
 
     .usb-box {
-      border-radius: 10px;
-      padding: 10px 11px;
-      background: rgba(100, 116, 139, 0.1);
+      border-radius: 4px;
+      padding: 9px 10px;
+      background: #141418;
       border: 1px solid var(--border);
       font-size: 11px;
       line-height: 1.4;
     }
     .usb-box.on {
-      background: rgba(45, 212, 191, 0.08);
-      border-color: rgba(45, 212, 191, 0.3);
+      background: rgba(16, 185, 129, 0.07);
+      border-color: rgba(16, 185, 129, 0.35);
     }
     .usb-head { display: flex; align-items: center; gap: 7px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
-    .usb-box.on .dot { background: var(--teal); box-shadow: 0 0 9px rgba(45, 212, 191, 0.8); }
-    .usb-sub { color: var(--dim); font-size: 10.5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #52525b; flex-shrink: 0; }
+    .usb-box.on .dot { background: var(--teal); }
+    .usb-sub { font-family: var(--mono); color: var(--dim); font-size: 10px; }
     .lang-row {
       display: flex;
-      gap: 4px;
-      background: #0d1118;
+      gap: 2px;
+      background: #0b0b0d;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      margin-bottom: 10px;
+      border-radius: 4px;
+      padding: 2px;
+      margin-bottom: 8px;
     }
     .lang-btn {
       flex: 1;
       border: none;
-      border-radius: 6px;
+      border-radius: 3px;
       padding: 4px 0;
       background: transparent;
       color: var(--dim);
-      font-size: 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .lang-btn.active {
-      background: rgba(232, 132, 76, 0.22);
-      color: #f6ad7b;
+      background: #27272a;
+      color: #ffffff;
     }
     .upd-btn {
       width: 100%;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03);
-      color: #94a3b8;
-      font-size: 11.5px;
+      margin-bottom: 8px;
+      padding: 7px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #141418;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.16s;
+      transition: all 0.14s;
     }
-    .upd-btn:hover { background: rgba(255,255,255,0.07); color: #f8fafc; border-color: rgba(255,255,255,0.18); }
+    .upd-btn:hover { background: #1c1c22; color: #f4f4f5; border-color: rgba(255,255,255,0.18); }
     .upd-btn.has-new {
-      background: linear-gradient(135deg, rgba(232,168,56,0.22), rgba(16,185,129,0.18));
-      border-color: rgba(232,168,56,0.55);
-      color: #f5c969;
+      background: rgba(249,115,22,0.16);
+      border-color: rgba(249,115,22,0.55);
+      color: var(--accent-2);
     }
     .upd-btn.up-to-date {
       border-color: rgba(16,185,129,0.32);
@@ -174,97 +178,98 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 16px 18px 12px;
+      padding: 14px 16px 12px;
       overflow: hidden;
     }
-    .tab-pane { display: none; flex: 1; flex-direction: column; gap: 12px; min-height: 0; }
+    .tab-pane { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
     .tab-pane.active { display: flex; }
 
     /* Pills Strip */
     .pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
-      border-radius: 8px;
+      padding: 5px 10px;
+      border-radius: 3px;
       background: var(--card);
       border: 1px solid var(--border);
-      font-size: 11.5px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 600;
-      color: #dbe4f0;
+      color: #d4d4d8;
     }
     .pill i { font-style: normal; color: var(--accent-2); }
 
     /* Cards & Grids */
     .mod-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 12px;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 10px;
       align-items: start;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px 16px;
+      border-radius: 5px;
+      padding: 14px 15px;
     }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
-    .card-sub { font-size: 11.5px; color: var(--dim); margin-bottom: 13px; }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; letter-spacing: -0.01em; }
+    .card-sub { font-size: 11.5px; color: var(--dim); margin-bottom: 11px; }
 
-    .label-sm { font-size: 11.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .label-sm { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; margin-bottom: 5px; }
     .seg {
       display: flex;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 9px;
-      background: #0d1118;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 4px;
+      background: #0b0b0d;
       border: 1px solid var(--border);
       margin-bottom: 6px;
     }
     .seg-btn {
       flex: 1;
       border: none;
-      border-radius: 7px;
-      padding: 7px 8px;
+      border-radius: 3px;
+      padding: 6px 8px;
       background: transparent;
       color: var(--dim);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.12s;
     }
     .seg-btn.active {
-      background: linear-gradient(135deg, #f5b041, #e8844c);
-      color: #0b0e14;
+      background: var(--accent);
+      color: #09090b;
+      font-weight: 700;
     }
-    .hint { font-size: 11px; color: var(--dim); text-align: center; margin-bottom: 12px; }
+    .hint { font-size: 11px; color: var(--dim); text-align: center; margin-bottom: 10px; }
 
     .btn-cta {
       width: 100%;
       border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      background: linear-gradient(135deg, #ee9258, #d46d3a);
-      color: #111318;
-      font-size: 13.5px;
+      border-radius: 4px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #09090b;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 5px 18px rgba(232, 132, 76, 0.28);
-      transition: 0.15s;
+      transition: background 0.12s;
     }
-    .btn-cta:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-cta:hover:not(:disabled) { background: var(--accent-2); }
     .btn-cta:disabled { opacity: 0.45; cursor: not-allowed; }
-    .ready-note { font-size: 11px; color: var(--teal); text-align: center; margin-top: 8px; }
+    .ready-note { font-family: var(--mono); font-size: 10.5px; color: var(--teal); text-align: center; margin-top: 7px; }
 
     /* Opt-in Optional Mods */
     .opt-mods {
-      margin-top: 10px;
-      padding-top: 9px;
+      margin-top: 9px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
     .opt-head {
@@ -272,33 +277,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
     .opt-title {
-      font-size: 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.2px;
-      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a1a1aa;
       white-space: nowrap;
     }
     .opt-presets { display: flex; gap: 4px; flex-shrink: 0; }
     .preset-pill {
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 8px;
-      background: #10141d;
+      border-radius: 3px;
+      padding: 2px 7px;
+      background: #0b0b0d;
       color: var(--dim);
+      font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.14s;
+      transition: 0.12s;
       white-space: nowrap;
     }
-    .preset-pill:hover:not(:disabled) { color: var(--text); border-color: rgba(232, 132, 76, 0.45); }
+    .preset-pill:hover:not(:disabled) { color: var(--text); border-color: rgba(249, 115, 22, 0.5); }
     .preset-pill.active {
-      background: rgba(232, 132, 76, 0.16);
-      border-color: rgba(232, 132, 76, 0.55);
-      color: #f6ad7b;
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.55);
+      color: var(--accent-2);
     }
     .preset-pill:disabled { opacity: 0.5; cursor: not-allowed; }
     .opt-grid {
@@ -312,12 +320,13 @@
       gap: 5px;
       min-width: 0;
       padding: 4px 6px;
-      border-radius: 6px;
-      background: #10141d;
+      border-radius: 3px;
+      background: #0b0b0d;
       border: 1px solid var(--border);
+      font-family: var(--mono);
       font-size: 10.5px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: #d4d4d8;
       cursor: pointer;
       transition: 0.12s;
     }
@@ -821,6 +830,12 @@
               <button id="mAuto" class="seg-btn" onclick="setMode('autoboot')">Auto-Boot</button>
             </div>
             <div class="hint" id="modeHint">100% Safe · Runs purely in RAM · 5s battery pull restores stock</div>
+            <div class="label-sm" id="camLangLabel">Camera UI Language Pack (Pre-Deploy)</div>
+            <div class="seg" style="margin-bottom:8px;">
+              <button type="button" id="camLangEn" class="seg-btn active" onclick="setCamLang('en')">English</button>
+              <button type="button" id="camLangVi" class="seg-btn" onclick="setCamLang('vi')">Tiếng Việt</button>
+              <button type="button" id="camLangZh" class="seg-btn" onclick="setCamLang('zh')">中文</button>
+            </div>
             <div class="opt-mods">
               <div class="opt-head">
                 <span id="optTitle" class="opt-title">Select Optional Mods (Opt-in)</span>
@@ -846,10 +861,10 @@
           <div class="card">
             <div class="card-title">Quick Camera Controls</div>
             <ul class="feat-list">
-              <li><span class="feat-ico">⚙</span><span><b>Press Trash / C Button:</b> Open ABayCine 5-Tab Menu</span></li>
-              <li><span class="feat-ico">👉</span><span><b>Swipe Left Edge → Right:</b> Open Live LookPicker (56 LUTs)</span></li>
-              <li><span class="feat-ico">👇</span><span><b>Swipe Top Edge → Down:</b> Open ABayCine Menu anywhere</span></li>
-              <li><span class="feat-ico">🔋</span><span><b>Pull Battery 5s:</b> Instant 100% Stock (Pure-RAM mode)</span></li>
+              <li><span class="feat-ico">01</span><span><b>Press Trash / C Button:</b> Open ABayCine 5-Tab Menu</span></li>
+              <li><span class="feat-ico">02</span><span><b>Swipe Left Edge → Right:</b> Open Live LookPicker (56 LUTs)</span></li>
+              <li><span class="feat-ico">03</span><span><b>Swipe Top Edge → Down:</b> Open ABayCine Menu anywhere</span></li>
+              <li><span class="feat-ico">04</span><span><b>Pull Battery 5s:</b> Instant 100% Stock (Pure-RAM mode)</span></li>
             </ul>
           </div>
         </div>
@@ -1053,9 +1068,10 @@
 
     const I18N = {
       en: {
-        navColor: '🎨 Color & LUTs',
-        navSound: '🔊 Shutter Sound',
-        navMod: '⚙️ Mod & Firmware',
+        navColor: 'Color & LUTs',
+        navSound: 'Shutter Sound',
+        navMod: 'Mod & Firmware',
+        camLangLabel: 'Camera UI Language Pack (Pre-Deploy)',
         usbWait: 'Disconnected · Waiting for USB',
         usbConn: (m) => `Connected · FW 2.03 (${m})`,
         deployTitle: 'Deploy CineA7C Mod',
@@ -1133,9 +1149,10 @@
         updFail: '↻ Offline · Retry Update',
       },
       vi: {
-        navColor: '🎨 Màu & LUTs',
-        navSound: '🔊 Tiếng Màn Trập',
-        navMod: '⚙️ Mod & Firmware',
+        navColor: 'Màu & LUTs',
+        navSound: 'Tiếng Màn Trập',
+        navMod: 'Mod & Firmware',
+        camLangLabel: 'Gói Ngôn Ngữ Máy Ảnh (Chọn Trước Khi Nạp)',
         usbWait: 'Chưa kết nối · Chờ cáp USB',
         usbConn: (m) => `Đã kết nối · FW 2.03 (${m})`,
         deployTitle: 'Nạp CineA7C Mod',
@@ -1213,9 +1230,10 @@
         updFail: '↻ Không có mạng · Thử lại',
       },
       zh: {
-        navColor: '🎨 色彩与 LUTs',
-        navSound: '🔊 快门声工坊',
-        navMod: '⚙️ 模块与固件',
+        navColor: '色彩与 LUTs',
+        navSound: '快门声工坊',
+        navMod: '模块与固件',
+        camLangLabel: '相机端语言包（部署前选择 · 零卡顿）',
         usbWait: '未连接 · 等待 USB 接入',
         usbConn: (m) => `已连接 · FW 2.03 (${m})`,
         deployTitle: '部署 CineA7C 套件',
@@ -1305,6 +1323,8 @@
       document.getElementById('navColor').textContent = t.navColor;
       document.getElementById('navSound').textContent = t.navSound;
       document.getElementById('navMod').textContent = t.navMod;
+      const clLbl = document.getElementById('camLangLabel');
+      if (clLbl && t.camLangLabel) clLbl.textContent = t.camLangLabel;
       document.querySelector('#tabMod .card-title').textContent = t.deployTitle;
       document.querySelector('#tabMod .card-sub').textContent = t.deploySub;
       document.querySelector('#tabMod .label-sm').textContent = t.modeLabel;
@@ -1459,6 +1479,16 @@
       } catch (e) {}
     }
 
+    let camLang = 'en';
+    function setCamLang(l) {
+      camLang = (l === 'vi' || l === 'zh') ? l : 'en';
+      try { localStorage.setItem('abay_cam_lang', camLang); } catch (_) {}
+      ['En', 'Vi', 'Zh'].forEach(k => {
+        const el = document.getElementById('camLang' + k);
+        if (el) el.classList.toggle('active', camLang === k.toLowerCase());
+      });
+    }
+
     async function runInstall() {
       if (busy) return;
       setBusy(true);
@@ -1466,8 +1496,8 @@
       try {
         const selectedMods = getSelectedMods();
         const res = installMode === 'autoboot'
-          ? await window.pywebview.api.install_autoboot(selectedMods)
-          : await window.pywebview.api.deploy_ram(selectedMods);
+          ? await window.pywebview.api.install_autoboot(selectedMods, camLang)
+          : await window.pywebview.api.deploy_ram(selectedMods, camLang);
         if (res && res.ok) {
           addLog(I18N[lang].logDone, 'log-ok');
         } else {
@@ -2079,6 +2109,9 @@
       let savedLang = 'en';
       try { savedLang = localStorage.getItem('abay_app_lang') || 'en'; } catch (_) {}
       setLang(savedLang);
+      let savedCamLang = 'en';
+      try { savedCamLang = localStorage.getItem('abay_cam_lang') || 'en'; } catch (_) {}
+      setCamLang(savedCamLang);
       syncOptCards();
       syncPresetState();
       if (window.pywebview && window.pywebview.api) {

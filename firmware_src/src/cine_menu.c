@@ -6,6 +6,7 @@
  * - Full-screen Sony FX BIG 6 status view
  */
 #include "cine_state.h"
+#include "cine_lang.h"
 
 /* Luxury Obsidian Glass geometry (640x480 OSD, safe 10px bezel margin) */
 #define CM_X            10
@@ -297,20 +298,20 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
     val_buf[0] = '\0';
     if (tab == CM_TAB_HUD) {
         if (item == 0) {
-            *out_name = "Aspect Guide (16)";
+            *out_name = L_HUD_GUIDE;
             (void)cine_str_append(val_buf, 0, val_cap, guide_str(app->frame_guide));
         } else if (item == 1) {
-            *out_name = "Guide Matte";
+            *out_name = L_HUD_MATTE;
             (void)cine_str_append(val_buf, 0, val_cap, app->matte_dim ? "DIM 50%" : "LINE");
         } else if (item == 2) {
-            *out_name = "Markers";
+            *out_name = L_HUD_MARKS;
             const char *mk = "OFF";
             if (app->center_mark == 1) mk = "CROSS";
             else if (app->center_mark == 2) mk = "CORNERS";
             else if (app->center_mark == 3) mk = "BOTH";
             (void)cine_str_append(val_buf, 0, val_cap, mk);
         } else {
-            *out_name = "Cinema HUD";
+            *out_name = L_HUD_CINEMA;
             const char *hm = "OFF";
             if (app->rec_tally == 1) hm = "BIG 6 HOME";
             else if (app->rec_tally == 2) hm = "MINI HUD";
@@ -319,21 +320,21 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
         }
     } else if (tab == CM_TAB_LOOK) {
         if (item == 0) {
-            *out_name = "Open LookPicker";
+            *out_name = L_LOOK_PICKER;
             (void)cine_str_append(val_buf, 0, val_cap, "56 LUTS");
         } else if (item == 1) {
-            *out_name = "LUT Strength";
+            *out_name = L_LOOK_STR;
             int32_t slot = (app->lp_sel > 0) ? app->lp_sel : app->lp_last_sel;
             uint32_t pct = (slot >= 1 && slot <= app->lp_active_count)
                                ? (uint32_t)app->slot_adj[slot].strength10 * 10u : 100u;
             int p = cine_uint_append(val_buf, 0, val_cap, pct);
             (void)cine_str_append(val_buf, p, val_cap, "%");
         } else if (item == 2) {
-            *out_name = "A/B Bypass LUT";
+            *out_name = L_LOOK_AB;
             (void)cine_str_append(val_buf, 0, val_cap,
                 (app->lp_sel == 0) ? "STOCK" : (app->lp_ab_orig ? "ORIG" : "LUT ON"));
         } else {
-            *out_name = "LCD Monitor";
+            *out_name = L_LOOK_LCD;
             const char *fm = "OFF";
             if (app->fc_mode == 1) fm = "FC REC.709";
             else if (app->fc_mode == 2) fm = "FC S-LOG3";
@@ -346,53 +347,53 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
         }
     } else if (tab == CM_TAB_CINE) {
         if (item == 0) {
-            *out_name = "Bitrate";
+            *out_name = L_CINE_BR;
             (void)cine_str_append(val_buf, 0, val_cap, venc_br_str(app->venc_bitrate));
         } else if (item == 1) {
-            *out_name = "Chroma 10b 4:2:2";
+            *out_name = L_CINE_422;
             const char *cm = "OFF";
             if (app->venc_422 == 1) cm = "1080p";
             else if (app->venc_422 == 2) cm = "4K + HD";
             (void)cine_str_append(val_buf, 0, val_cap, cm);
         } else if (item == 2) {
-            *out_name = "REC Auto Lock";
+            *out_name = L_CINE_LOCK;
             const char *lm = "OFF";
             if (app->rec_lock_mode == 1) lm = "AWB";
             else if (app->rec_lock_mode == 2) lm = "AE";
             else if (app->rec_lock_mode == 3) lm = "AWB+AE";
             (void)cine_str_append(val_buf, 0, val_cap, lm);
         } else {
-            *out_name = "Open Gate 3:2";
+            *out_name = L_CINE_OG;
             const char *om = "OFF";
             if (app->venc_opengate) om = app->og_tkhd_hooked ? "3:2 + LV" : "ON + LV";
             (void)cine_str_append(val_buf, 0, val_cap, om);
         }
     } else if (tab == CM_TAB_PHOTO) {
         if (item == 0) {
-            *out_name = "Double Exposure";
+            *out_name = L_PHOTO_DBL;
             (void)cine_str_append(val_buf, 0, val_cap, "24MP");
         } else if (item == 1) {
-            *out_name = "Auto 2-Shot";
+            *out_name = L_PHOTO_AUTO2;
             (void)cine_str_append(val_buf, 0, val_cap, app->dbl_auto_stage ? "ON (STOP)" : "START");
         } else if (item == 2) {
-            *out_name = "Preview Double";
+            *out_name = L_PHOTO_PREV;
             (void)cine_str_append(val_buf, 0, val_cap, "OPEN");
         } else {
-            *out_name = "Focus Bracketing";
+            *out_name = L_PHOTO_FB;
             (void)cine_str_append(val_buf, 0, val_cap, app->fb_state ? "ACTIVE" : "OPEN");
         }
     } else {
         if (item == 0) {
-            *out_name = "Trash/C Menu";
+            *out_name = L_SYS_TRASH;
             (void)cine_str_append(val_buf, 0, val_cap, app->opt_hold_trash ? "ON" : "OFF");
         } else if (item == 1) {
-            *out_name = "Swipe Left Look";
+            *out_name = L_SYS_SW_LOOK;
             (void)cine_str_append(val_buf, 0, val_cap, app->opt_swipe_picker ? "ON" : "OFF");
         } else if (item == 2) {
-            *out_name = "Swipe Top Menu";
+            *out_name = L_SYS_SW_MENU;
             (void)cine_str_append(val_buf, 0, val_cap, app->opt_swipe_menu ? "ON" : "OFF");
         } else {
-            *out_name = "Reset All Mods";
+            *out_name = L_SYS_RESET;
             (void)cine_str_append(val_buf, 0, val_cap, "STOCK");
         }
     }
@@ -479,17 +480,17 @@ void cine_menu_render(struct cine_app *app) {
     }
 
     ui_rounded_pill(ui, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H, kMenuElevated);
-    ui_text(ui, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H, "DONE",
+    ui_text(ui, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H, L_DONE,
             kMenuSilver, HALIGN_CENTER, 0.68f);
 
     ui_rect(ui, CM_X + 16, CM_TOP_LINE_Y, CM_W - 32, 1, kMenuHairline, 0, 0);
 
     /* 3. Left rail: 5 clean rounded-pill tabs (no harsh lines or sharp corners) */
-    static const char kTabNames[CM_TAB_COUNT][10] = {
-        "HUD", "LOOK", "CINE", "PHOTO", "SYSTEM"
+    static const char kTabNames[CM_TAB_COUNT][24] = {
+        L_TAB_HUD, L_TAB_LOOK, L_TAB_CINE, L_TAB_PHOTO, L_TAB_SYS
     };
-    static const char kSecTitles[CM_TAB_COUNT][16] = {
-        "HUD & GUIDES", "COLOR & LUT", "CINEMA PRO", "PHOTO STUDIO", "SYSTEM"
+    static const char kSecTitles[CM_TAB_COUNT][32] = {
+        L_SEC_HUD, L_SEC_LOOK, L_SEC_CINE, L_SEC_PHOTO, L_SEC_SYS
     };
     for (int t = 0; t < CM_TAB_COUNT; t++) {
         int ty = CM_TAB_Y + t * (CM_TAB_H + CM_TAB_GAP);
@@ -547,8 +548,8 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_PANEL_X + 6, CM_FOOTER_LINE_Y, CM_PANEL_W - 12, 1,
             kMenuHairline, 0, 0);
     const char *hint = (app->cm_focus_col == 0)
-        ? "UP/DN Tab   OK Enter   MENU Close"
-        : "UP/DN Item   OK Toggle   LEFT Tabs   MENU Close";
+        ? L_HINT_RAIL
+        : L_HINT_ITEM;
     ui_text(ui, CM_PANEL_X + 6, CM_FOOTER_LINE_Y + 4, CM_PANEL_W - 12, 30,
             hint, kMenuSlate, HALIGN_CENTER, 0.62f);
 

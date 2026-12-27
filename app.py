@@ -33,16 +33,16 @@ class Api:
     def check_usb(self) -> dict:
         return check_camera_usb()
 
-    def install_mod(self, mode: str, selected_mods: list | None = None) -> dict:
+    def install_mod(self, mode: str, selected_mods: list | None = None, camera_lang: str = "en") -> dict:
         if mode == "ram":
-            return self.deploy_ram(selected_mods)
-        return self.install_autoboot(selected_mods)
+            return self.deploy_ram(selected_mods, camera_lang)
+        return self.install_autoboot(selected_mods, camera_lang)
 
-    def deploy_ram(self, selected_mods: list | None = None) -> dict:
+    def deploy_ram(self, selected_mods: list | None = None, camera_lang: str = "en") -> dict:
         dep = None
         try:
             dep = FW203Deployer(log_fn=self._log)
-            msg = dep.deploy_ram_preview(selected_mods)
+            msg = dep.deploy_ram_preview(selected_mods, camera_lang=camera_lang)
             return {"ok": True, "message": msg}
         except Exception as exc:
             self._log(f"ERROR: {exc}")
@@ -51,11 +51,11 @@ class Api:
             if dep is not None:
                 dep.tr.reset_conn()
 
-    def install_autoboot(self, selected_mods: list | None = None) -> dict:
+    def install_autoboot(self, selected_mods: list | None = None, camera_lang: str = "en") -> dict:
         dep = None
         try:
             dep = FW203Deployer(log_fn=self._log)
-            msg = dep.install_autoboot(selected_mods)
+            msg = dep.install_autoboot(selected_mods, camera_lang=camera_lang)
             return {"ok": True, "message": msg}
         except Exception as exc:
             self._log(f"ERROR: {exc}")
