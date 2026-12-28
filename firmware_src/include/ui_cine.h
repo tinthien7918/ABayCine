@@ -32,6 +32,24 @@ static const unsigned char CINE_COL_TEXT_DARK[4]   = { 18,   20,  24, 255 };
 static const unsigned char CINE_COL_GUIDE[4]       = { 255, 255, 255, 145 };
 static const unsigned char CINE_COL_TRANSPARENT[4] = { 0,     0,   0,   0 };
 
+struct ui_panel_cache {
+    int16_t  x, y, w, h;
+    uint32_t fill;
+    uint32_t border;
+    uint8_t  edge_px;
+    uint8_t  valid;
+    uint8_t  pad[2];
+};
+
+struct ui_label_cache {
+    int16_t  x, y, w, h;
+    uint32_t col;
+    uint32_t halign;
+    uint16_t scale_milli;
+    uint8_t  valid;
+    uint8_t  pad;
+};
+
 struct ui_ctx {
     void    *system;
     void    *layer;
@@ -40,6 +58,10 @@ struct ui_ctx {
     int      layer_visible;
     int      used_panels;
     int      used_labels;
+    int      prev_used_panels;
+    int      prev_used_labels;
+    struct ui_panel_cache pcache[UI_MAX_PANELS];
+    struct ui_label_cache lcache[UI_MAX_LABELS];
     uint8_t  panels[UI_MAX_PANELS][UI_PANEL_BYTES];
     uint8_t  labels[UI_MAX_LABELS][UI_LABEL_BYTES];
     char     label_cache[UI_MAX_LABELS][56];

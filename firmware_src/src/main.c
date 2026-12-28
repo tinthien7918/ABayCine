@@ -6,16 +6,18 @@
 #include "cine_state.h"
 
 static void inq_push(struct cine_app *app, uint32_t key) {
-    uint32_t next = (app->inq.head + 1u) % INPUT_Q_CAP;
-    if (next == app->inq.tail) return; /* full */
-    app->inq.keys[app->inq.head] = key;
-    app->inq.head = next;
+    uint32_t h = app->inq.head;
+    uint32_t next = (h + 1u) % INPUT_Q_CAP;
+    if (next == __atomic_load_n(&app->inq.tail, __ATOMIC_ACQUIRE)) return; /* full */
+    app->inq.keys[h] = key;
+    __atomic_store_n(&app->inq.head, next, __ATOMIC_RELEASE);
 }
 
 static int inq_pop(struct cine_app *app, uint32_t *out_key) {
-    if (app->inq.tail == app->inq.head) return 0;
-    *out_key = app->inq.keys[app->inq.tail];
-    app->inq.tail = (app->inq.tail + 1u) % INPUT_Q_CAP;
+    uint32_t t = app->inq.tail;
+    if (t == __atomic_load_n(&app->inq.head, __ATOMIC_ACQUIRE)) return 0;
+    *out_key = app->inq.keys[t];
+    __atomic_store_n(&app->inq.tail, (t + 1u) % INPUT_Q_CAP, __ATOMIC_RELEASE);
     return 1;
 }
 
@@ -431,13 +433,16 @@ int cine_life(int on) {
     struct cine_app *app = CINE_APP;
     if (!on) {
         if (app->magic == CINE_MAGIC) {
+            app->magic = 0u; /* Stop input hook & ticker immediately before destroying widgets */
+            app->status_magic = 0u;
             app->active_view = CINE_VIEW_NONE;
+            app->og_reload_stage = 0;
+            cine_fb_stop(app);
+            cine_fc_set_mode(app, 0); /* Restore stock VPH LCD & unmap /dev/mem */
             cine_tel_release_locks(app);
             cine_dbl_teardown(app);
             teardown_runtime(app);
             (void)cine_lp_apply_slot(app, 0);
-            app->status_magic = 0u;
-            app->magic = 0u;
         }
         return 0;
     }
