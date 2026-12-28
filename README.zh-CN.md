@@ -51,7 +51,7 @@
 </div>
 
 > [!CAUTION]
-> **🧪 全新实验测试版 — [`v4.8.0-pre3`](https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre3)（招募测试者 · 作者尚未实机测试）**  
+> **🧪 全新实验测试版 — [`v4.8.0-pre4`](https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre4)（招募测试者 · 作者尚未实机测试）**  
 > 包含 **4K 200M 4:2:2 CPB 416 Mbit 花屏修复**、**Open Gate 3:2 自动重载传感器**、**伪色打开菜单自动暂停**、**`MenuA7C2 v5.0`（中/英/越三语）**、**Movie NR Off** 与 **GPU 阴影缓存优化**。  
 > **强烈建议仅使用 Pure-RAM 纯内存模式测试**（拔电池 5 秒即 100% 恢复原厂）。作者将于**周三晚**完成实机验证后再升级为 `Latest`；日常稳定使用请继续下载 [`v4.7.1 (Latest)`](https://github.com/tinthien7918/ABayCine/releases/latest)。欢迎在 [GitHub Issues](https://github.com/tinthien7918/ABayCine/issues) 或 [r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/) 反馈实测体验！
 
