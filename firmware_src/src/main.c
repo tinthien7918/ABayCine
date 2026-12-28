@@ -26,6 +26,46 @@ static void destroy_ticker_layer(void *sys, uint32_t id) {
     }
 }
 
+void cine_push_native_key(struct cine_app *app, uint32_t event_id) {
+    void *mgr = app->evmgr_ptr;
+    if (!mgr) mgr = *(void *const *)FN_EVMGR_SLOT;
+    if (!mgr || !event_id) return;
+    void *ev = ((void *(*)(uint32_t))FN_EVENT_NEW)(16u);
+    if (!ev) return;
+    ((void (*)(void *, uint32_t, uint8_t, uint8_t))FN_EVENT_CTOR)(ev, event_id, 4u, 1u);
+    (void)cine_orig_event_push(mgr, ev, 1);
+}
+
+static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
+    if (app->og_reload_stage == 0) return;
+    if (app->tel_is_rec || (now - app->og_reload_t0) > 2200u) {
+        app->og_reload_stage = 0;
+        return;
+    }
+    if (app->og_reload_stage == 1) {
+        if ((int32_t)(now - app->og_reload_next_ms) >= 0) {
+            cine_push_native_key(app, KEY_PLAY_PRESS);
+            cine_push_native_key(app, KEY_PLAY_REL);
+            app->og_reload_stage = 2;
+            app->og_reload_next_ms = now + 260u;
+        }
+    } else if (app->og_reload_stage == 2) {
+        int pb_ok = (app->playback_active != 0u && (int32_t)(now - app->og_reload_next_ms) >= 0);
+        int fb_timeout = ((now - app->og_reload_t0) >= 850u);
+        if (pb_ok || fb_timeout) {
+            app->og_reload_stage = 3;
+            app->og_reload_next_ms = now + 160u;
+        }
+    } else if (app->og_reload_stage == 3) {
+        if ((int32_t)(now - app->og_reload_next_ms) >= 0) {
+            cine_push_native_key(app, KEY_SHUTTER_HALF);
+            app->og_reload_stage = 0;
+            app->hud_suppressed = 0u;
+            app->dirty = 1u;
+        }
+    }
+}
+
 /* =========================================================================
  * UI Thread 60fps Ticker (ALL GPU widget calls happen strictly here)
  * ========================================================================= */
@@ -176,9 +216,14 @@ static void cine_tick(void *self) {
         cine_tel_tick(app);
     }
 
-    /* 3d. Hardware LCD False Color watcher (re-applies if Sony resets panel after EVF) */
+    /* 3d. Hardware LCD False Color watcher (auto-pauses in menus, re-applies on Live View) */
     if (app->fc_mode > 0) {
         cine_fc_tick(app);
+    }
+
+    /* 3e. Non-blocking Open Gate IMX410 sensor auto-reload (Playback -> Half-Shutter) */
+    if (app->og_reload_stage != 0) {
+        cine_og_reload_tick(app, now);
     }
 
     /* 4. Redraw only when dirty */

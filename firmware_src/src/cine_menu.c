@@ -37,9 +37,9 @@
 #define CM_ITEM_H       62
 #define CM_ITEM_GAP     8
 #define CM_ITEMS_PER_TAB 4
-static inline int tab_item_count(int tab) { return (tab == CM_TAB_CINE) ? 5 : CM_ITEMS_PER_TAB; }
-static inline int tab_item_h(int tab)     { return (tab == CM_TAB_CINE) ? 50 : CM_ITEM_H; }
-static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_CINE) ? 6 : CM_ITEM_GAP; }
+static inline int tab_item_count(int tab) { return (tab == CM_TAB_CINE || tab == CM_TAB_SYSTEM) ? 5 : CM_ITEMS_PER_TAB; }
+static inline int tab_item_h(int tab)     { return (tab == CM_TAB_CINE || tab == CM_TAB_SYSTEM) ? 50 : CM_ITEM_H; }
+static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_CINE || tab == CM_TAB_SYSTEM) ? 6 : CM_ITEM_GAP; }
 
 #define CM_FOOTER_LINE_Y 424
 
@@ -134,9 +134,16 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
                 cine_tel_release_locks(app);
             }
         } else if (item == 3) {
-            app->venc_opengate = !app->venc_opengate;
-            if (app->venc_opengate) (void)cine_ogtag_install(app);
-            (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');
+            if (!app->tel_is_rec) {
+                app->venc_opengate = !app->venc_opengate;
+                if (app->venc_opengate) (void)cine_ogtag_install(app);
+                (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');
+                /* Auto-reload IMX410 sensor via non-blocking Playback -> Half-Shutter cycle */
+                app->active_view = CINE_VIEW_NONE;
+                app->og_reload_stage = 1;
+                app->og_reload_t0 = cine_now_ms();
+                app->og_reload_next_ms = app->og_reload_t0 + 120u;
+            }
         } else {
             app->venc_nr_off = !app->venc_nr_off;
             (void)venc_send_cmd('N', app->venc_nr_off ? '1' : '0');
@@ -163,12 +170,13 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->opt_swipe_picker = !app->opt_swipe_picker;
         } else if (item == 2) {
             app->opt_swipe_menu = !app->opt_swipe_menu;
-        } else {
+        } else if (item == 3) {
             app->venc_bitrate = 0;
             app->venc_422 = 0;
             app->venc_opengate = 0;
             app->venc_nr_off = 0;
             app->rec_lock_mode = 0;
+            app->sys_uninst_confirm = 0;
             cine_tel_release_locks(app);
             cine_fc_set_mode(app, 0);
             cine_fb_stop(app);
@@ -179,6 +187,15 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->frame_guide = GUIDE_OFF;
             app->center_mark = 0;
             app->rec_tally = 0;
+        } else {
+            /* Row 5: In-Camera 2-Tap Uninstall Auto-Boot (unlinks /etc/ld.so.preload + sync) */
+            if (app->sys_uninst_confirm == 0) {
+                app->sys_uninst_confirm = 1;
+            } else if (app->sys_uninst_confirm == 1) {
+                (void)cine_sc3(10 /* __NR_unlink */, (long)"/etc/ld.so.preload", 0, 0);
+                (void)cine_sc0(36 /* __NR_sync */);
+                app->sys_uninst_confirm = 2;
+            }
         }
     }
     app->dirty = 1u;
@@ -409,9 +426,15 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
         } else if (item == 2) {
             *out_name = L_SYS_SW_MENU;
             (void)cine_str_append(val_buf, 0, val_cap, app->opt_swipe_menu ? "ON" : "OFF");
-        } else {
+        } else if (item == 3) {
             *out_name = L_SYS_RESET;
             (void)cine_str_append(val_buf, 0, val_cap, "STOCK");
+        } else {
+            *out_name = L_SYS_UNINST;
+            const char *uv = "REMOVE";
+            if (app->sys_uninst_confirm == 1) uv = "CONFIRM?";
+            else if (app->sys_uninst_confirm == 2) uv = "REMOVED!";
+            (void)cine_str_append(val_buf, 0, val_cap, uv);
         }
     }
 }
@@ -479,7 +502,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_X + 16, CM_Y + 14, 3, 20, kMenuGold, 0, 0);
     ui_text(ui, CM_X + 28, CM_Y + 10, 150, 28, "ABAYCINE",
             kMenuWhite, HALIGN_LEFT, 0.86f);
-    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.7.1",
+    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.8.0",
             kMenuSlate, HALIGN_LEFT, 0.62f);
 
     char badge[36];
@@ -865,7 +888,28 @@ void cine_big6_render(struct cine_app *app) {
     }
     const unsigned char *bat_col = (app->tel_batt >= 0 && app->tel_batt <= 15)
         ? CINE_COL_RED : CINE_COL_TEXT_WHITE;
-    ui_text(ui, 440, 158, 180, 34, bat_buf, bat_col, HALIGN_RIGHT, 0.88f);
+    ui_text(ui, 440, 150, 180, 30, bat_buf, bat_col, HALIGN_RIGHT, 0.86f);
+
+    /* Remaining SD Recording Time (shown cleanly under Batt when SD statfs is available) */
+    if (app->tel_rem_min >= 0) {
+        char rem_buf[20];
+        int rp = cine_str_append(rem_buf, 0, sizeof(rem_buf), "Rem  ");
+        int rh = app->tel_rem_min / 60;
+        int rm = app->tel_rem_min % 60;
+        if (rh > 0) {
+            rp = cine_uint_append(rem_buf, rp, sizeof(rem_buf), (uint32_t)rh);
+            rp = cine_str_append(rem_buf, rp, sizeof(rem_buf), "h");
+            if (rm < 10) rp = cine_str_append(rem_buf, rp, sizeof(rem_buf), "0");
+            rp = cine_uint_append(rem_buf, rp, sizeof(rem_buf), (uint32_t)rm);
+            (void)cine_str_append(rem_buf, rp, sizeof(rem_buf), "m");
+        } else {
+            rp = cine_uint_append(rem_buf, rp, sizeof(rem_buf), (uint32_t)rm);
+            (void)cine_str_append(rem_buf, rp, sizeof(rem_buf), "m");
+        }
+        const unsigned char *rem_col = (app->tel_rem_min < 3) ? CINE_COL_RED
+                                     : (app->tel_rem_min < 10) ? CINE_COL_AMBER : COL_FX6_DIM;
+        ui_text(ui, 430, 178, 190, 24, rem_buf, rem_col, HALIGN_RIGHT, 0.68f);
+    }
 
     /* Middle Rows: Stby (neon green) / REC (red) + Live XAVC S 4K/HD + FPS + Active Bitrate + 4:2:2 */
     ui_text(ui, 32, 212, 110, 38, app->tel_is_rec ? "REC" : "Stby",

@@ -232,6 +232,31 @@ class FW203Deployer:
                 return cand
         return "CineA7C_v3.mod"
 
+    def _resolve_optional_local_mod(self, mod_name: str, camera_lang: str | None) -> str:
+        """Resolve localized MenuA7C2 (.mod) when VI/ZH Language Pack is selected."""
+        if mod_name == "MenuA7C2.mod":
+            code = str(camera_lang or "en").strip().lower()
+            if code in ("vi", "zh"):
+                cand = f"MenuA7C2_{code}.mod"
+                if (self.payload_dir / cand).is_file():
+                    return cand
+        return mod_name
+
+    def _check_battery_safe(self, min_pct: int = 30) -> None:
+        """Abort Auto-Boot flash if camera reports battery < min_pct% (when sysfs is readable)."""
+        _, out = self.tr.run_sh(
+            "for f in /sys/class/power_supply/*/capacity; do "
+            "[ -r \"$f\" ] && cat \"$f\" && break; done 2>/dev/null || true"
+        )
+        txt = (out or "").strip()
+        if txt.isdigit():
+            pct = int(txt)
+            self.log(f"Camera battery check: {pct}% (minimum {min_pct}% required for Auto-Boot)")
+            if pct < min_pct:
+                raise RuntimeError(
+                    f"Battery too low ({pct}% < {min_pct}%). Charge battery before installing Auto-Boot!"
+                )
+
     def deploy_ram_preview(self, selected_mods: list[str] | None = None, camera_lang: str = "en") -> str:
         selected = self._resolve_optional_mods(selected_mods)
         cine_mod = self._resolve_cine_mod(camera_lang)
@@ -249,7 +274,8 @@ class FW203Deployer:
             ("cine_venc_fw203.ko", "/tmp_bt/cine_venc.ko"),
         ]
         for mod_name in selected:
-            files.append((mod_name, f"/tmp_bt/mods/{mod_name}"))
+            local_mod = self._resolve_optional_local_mod(mod_name, camera_lang)
+            files.append((local_mod, f"/tmp_bt/mods/{mod_name}"))
         files.append((cine_mod, "/tmp_bt/mods/CineA7C_v3.mod"))
 
         self.log(
@@ -328,11 +354,13 @@ class FW203Deployer:
         cine_mod = self._resolve_cine_mod(camera_lang)
         self.log(f"Verifying Sony a7C FW 2.03... (Camera UI Pack: {cine_mod})")
         self.verify_fw203()
+        self._check_battery_safe(30)
         self._ensure_tmp_bt()
         self.tr.run_sh("busybox rm -f /tmp_bt/mods/MenuA7C2.mod")
 
         self.tr.run_sh(
-            "mkdir -p /setting/a7c_boot /setting/a7c_boot/sd/a7c_boot /setting/a7c_boot/sd/mods"
+            "mkdir -p /setting/a7c_boot /setting/a7c_boot/sd/a7c_boot /setting/a7c_boot/sd/mods; "
+            "rm -f /setting/a7c_boot/boot.guard"
         )
         self._cleanup_unselected_mods("/setting/a7c_boot/sd/mods", selected)
 
@@ -346,7 +374,8 @@ class FW203Deployer:
             ("cine_venc_fw203.ko", "/setting/a7c_boot/sd/a7c_boot/cine_venc.ko", "644"),
         ]
         for mod_name in selected:
-            files.append((mod_name, f"/setting/a7c_boot/sd/mods/{mod_name}", "644"))
+            local_mod = self._resolve_optional_local_mod(mod_name, camera_lang)
+            files.append((local_mod, f"/setting/a7c_boot/sd/mods/{mod_name}", "644"))
         files.append((cine_mod, "/setting/a7c_boot/sd/mods/CineA7C_v3.mod", "644"))
 
         self.log(
@@ -359,10 +388,13 @@ class FW203Deployer:
             self._write_checked(remote_path, data)
             self.tr.run_sh(f"chmod {mode} {remote_path}")
 
-        self.log("Writing /etc/ld.so.preload and syncing...")
-        self.tr.run_sh("printf '/setting/a7c_boot/a7c_preload.so\\n' > /etc/ld.so.preload")
-        self.tr.run_sh("chmod 644 /etc/ld.so.preload && sync")
-        return "Auto-Boot install complete! Power off and pull battery for 5s to reboot cleanly."
+        self.log("Atomically activating /etc/ld.so.preload and syncing...")
+        self.tr.run_sh(
+            "printf '/setting/a7c_boot/a7c_preload.so\\n' > /etc/ld.so.preload.tmp && "
+            "chmod 644 /etc/ld.so.preload.tmp && sync && "
+            "mv -f /etc/ld.so.preload.tmp /etc/ld.so.preload && sync"
+        )
+        return "Auto-Boot install complete (atomic + 2-strike boot.guard)! Power off and pull battery for 5s."
 
     def restore_stock(self) -> str:
         self.log("Verifying Sony a7C FW 2.03...")

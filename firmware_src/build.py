@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REF_REPO = Path(r"C:\Users\lethi\.gemini\antigravity\scratch\a7c-fw202-open-plugin")
+REF_REPO = HERE.parent / "legacy_src"
+if not (REF_REPO / "fw202_src" / "mlv2").is_dir():
+    REF_REPO = Path(r"C:\Users\lethi\.gemini\antigravity\scratch\a7c-fw202-open-plugin")
 MLV2_DIR = REF_REPO / "fw202_src" / "mlv2"
 RELOC_LAYOUT = HERE / "include" / "reference_layout_ilce7c.txt"
 
@@ -27,6 +29,7 @@ def find_toolchain() -> tuple[str, str, str]:
     if tc_env:
         candidates.append(Path(tc_env))
     candidates.extend([
+        HERE.parent / "legacy_src" / "toolchain",
         REF_REPO / "toolchain" / "xpack-arm-none-eabi-gcc-15.2.1-1.1" / "bin",
         Path(r"C:\Projects\a7c-legacy-src\toolchain"),
     ])

@@ -293,15 +293,23 @@ struct cine_app {
     /* ---------------- Hardware LCD False Color (VPH 0xF3445000) ---------------- */
     int32_t   fc_mode;          /* 0=OFF, 1=Rec.709, 2=S-Log3, 3=Atomos, 4=Skin */
     int32_t   fc_bak_valid;     /* 1 if stock LCD chroma + LUT backed up */
+    int32_t   fc_paused;        /* 1 while auto-paused in Sony Menu / ABayCine Menu / Playback */
     uintptr_t fc_panel_va;      /* mmap2 VA of 0xF3445000 */
     uint32_t  fc_last_ms;       /* watcher tick throttle */
     uint32_t  fc_bak_yc[4];     /* backup of 0xF344512C..0xF3445138 */
     uint32_t  fc_bak_lut[3][17];/* backup of 0xF3445400/450/4A0 */
 
-    /* ---------------- Open Gate 3:2 libmpr.so tkhd File Tag Hook ---------------- */
+    /* ---------------- Open Gate 3:2 libmpr.so tkhd File Tag Hook + Auto-Reload ---------------- */
     int32_t   og_tkhd_hooked;   /* 1 if libmpr.so tkhd serializer hooked */
     uintptr_t og_tkhd_site;     /* live VA in libmpr.so */
     uintptr_t og_tkhd_tramp;    /* mmap2 RWX replay trampoline */
+    int32_t   og_reload_stage;  /* 0=IDLE, 1=SEND_PLAY, 2=WAIT_PLAY, 3=SEND_HALF */
+    uint32_t  og_reload_t0;     /* start timestamp for 2s safety timeout */
+    uint32_t  og_reload_next_ms;/* next step timestamp */
+    int32_t   tel_rem_min;      /* BIG 6 remaining recording time in minutes (-1 = unknown) */
+    uint32_t  tel_sd_last_ms;   /* statfs64 throttle (~3000ms) */
+    uint8_t   lp_fav[LP_TOTAL_ITEMS]; /* 1 = Starred favorite LUT slot (persisted to SD) */
+    int32_t   sys_uninst_confirm; /* 0=idle, 1=press again to confirm Uninstall Auto-Boot */
 
     /* ---------------- Focus Bracketing (Pure-RAM State Machine) ---------------- */
     int32_t   fb_shots_idx;     /* 0..6 -> 3, 5, 7, 10, 15, 25, 40 */
@@ -374,6 +382,10 @@ void cine_tel_apply_ee_fps(struct cine_app *app);
 void cine_fc_set_mode(struct cine_app *app, int mode);
 void cine_fc_tick(struct cine_app *app);
 void cine_fc_render_legend(const struct cine_app *app, struct ui_ctx *ui);
+
+void cine_push_native_key(struct cine_app *app, uint32_t event_id);
+void cine_lp_save_recipes(struct cine_app *app);
+void cine_lp_load_recipes(struct cine_app *app);
 
 int  cine_ogtag_install(struct cine_app *app);
 

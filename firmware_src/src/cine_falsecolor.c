@@ -216,6 +216,7 @@ static void fc_restore_stock(struct cine_app *app) {
 void cine_fc_set_mode(struct cine_app *app, int mode) {
     if (mode < 0 || mode > 7) mode = 0;
     app->fc_mode = mode;
+    app->fc_paused = 0;
     if (mode == 0) {
         fc_restore_stock(app);
         fc_unmap_panel(app);
@@ -235,7 +236,11 @@ void cine_fc_set_mode(struct cine_app *app, int mode) {
         }
         app->fc_bak_valid = 1;
     }
-    if (mode <= 4) {
+    /* If currently inside a menu or playback, defer applying until back on Live View */
+    if (app->playback_active || app->hud_suppressed || app->active_view != CINE_VIEW_NONE) {
+        fc_restore_stock(app);
+        app->fc_paused = 1;
+    } else if (mode <= 4) {
         fc_write_palette(app, mode - 1);
     } else {
         fc_write_monitor_lut(app, mode - 5);
@@ -245,6 +250,26 @@ void cine_fc_set_mode(struct cine_app *app, int mode) {
 
 void cine_fc_tick(struct cine_app *app) {
     if (app->fc_mode <= 0 || !app->fc_panel_va || !app->fc_bak_valid) return;
+
+    /* Instant auto-pause when Sony Menu, ABayCine Menu, or Playback is active (zero menu color bleed!) */
+    int should_pause = (app->playback_active != 0u ||
+                        app->hud_suppressed != 0u ||
+                        app->active_view != CINE_VIEW_NONE);
+    if (should_pause) {
+        if (!app->fc_paused) {
+            fc_restore_stock(app);
+            app->fc_paused = 1;
+        }
+        return;
+    }
+    if (app->fc_paused) {
+        app->fc_paused = 0;
+        if (app->fc_mode <= 4) fc_write_palette(app, app->fc_mode - 1);
+        else fc_write_monitor_lut(app, app->fc_mode - 5);
+        app->fc_last_ms = cine_now_ms();
+        return;
+    }
+
     uint32_t now = cine_now_ms();
     if (now - app->fc_last_ms < 200u) return;
     app->fc_last_ms = now;

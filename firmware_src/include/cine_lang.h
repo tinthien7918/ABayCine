@@ -48,6 +48,7 @@
 #define L_SYS_SW_LOOK     "Vuốt Trái Mở Màu"
 #define L_SYS_SW_MENU     "Vuốt Trên Mở Menu"
 #define L_SYS_RESET       "Đặt Lại Về Zin"
+#define L_SYS_UNINST      "Gỡ Auto-Boot"
 
 #define L_HINT_RAIL       "Lên/Xuống Tab   OK Vào   MENU Đóng"
 #define L_HINT_ITEM       "Lên/Xuống Mục   OK Chọn   Trái Tab   MENU Đóng"
@@ -92,6 +93,7 @@
 #define L_SYS_SW_LOOK     "左边缘右滑开 LUT"
 #define L_SYS_SW_MENU     "上边缘下滑开菜单"
 #define L_SYS_RESET       "重置全部模块"
+#define L_SYS_UNINST      "卸载开机自启"
 
 #define L_HINT_RAIL       "上下选页   OK 进入   MENU 关闭"
 #define L_HINT_ITEM       "上下选项   OK 切换   左键返页   MENU 关闭"
@@ -136,6 +138,7 @@
 #define L_SYS_SW_LOOK     "Swipe Left Look"
 #define L_SYS_SW_MENU     "Swipe Top Menu"
 #define L_SYS_RESET       "Reset All Mods"
+#define L_SYS_UNINST      "Uninstall AutoBoot"
 
 #define L_HINT_RAIL       "UP/DN Tab   OK Enter   MENU Close"
 #define L_HINT_ITEM       "UP/DN Item   OK Toggle   LEFT Tabs   MENU Close"

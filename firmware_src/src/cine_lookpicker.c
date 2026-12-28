@@ -517,6 +517,69 @@ static int32_t lp_get_param(const struct lp_slot_adj *a, int idx) {
     return (int32_t)a->split_hi;
 }
 
+/* On-SD 10-Axis LUT Recipe Persistence (A:/ABAYCINE/recipes.bin) */
+#define LP_RECIPE_MAGIC     0x41425231u /* "ABR1" */
+#define LP_FSYS_OFF_WRITE   0x000192a4u
+#define LP_FSYS_OFF_MKDIR   0x0001a8e0u
+typedef int (*lp_fsys_write_fn)(int handle, const void *buf, int32_t len);
+typedef int (*lp_fsys_mkdir_fn)(const char *path);
+
+struct lp_recipe_file {
+    uint32_t magic;
+    uint32_t count;
+    uint32_t checksum;
+    struct lp_slot_adj adj[LP_TOTAL_ITEMS];
+    uint8_t fav[LP_TOTAL_ITEMS];
+};
+
+static uint32_t lp_fnv1a(const void *data, uint32_t len) {
+    const uint8_t *p = (const uint8_t *)data;
+    uint32_t h = 2166136261u;
+    for (uint32_t i = 0; i < len; i++) h = (h ^ p[i]) * 16777619u;
+    return h;
+}
+
+void cine_lp_save_recipes(struct cine_app *app) {
+    struct zvc_fsys_api api;
+    if (zsd_fsys_resolve(&api) != 0) return;
+    uint32_t lib_base = (((uint32_t)(uintptr_t)api.open) & ~1u) - ZSD_FSYS_OFF_OPEN;
+    lp_fsys_write_fn fn_write = (lp_fsys_write_fn)(uintptr_t)((lib_base + LP_FSYS_OFF_WRITE) | 1u);
+    lp_fsys_mkdir_fn fn_mkdir = (lp_fsys_mkdir_fn)(uintptr_t)((lib_base + LP_FSYS_OFF_MKDIR) | 1u);
+
+    (void)fn_mkdir("A:/ABAYCINE");
+    uint32_t h = 0u;
+    int rc = api.open("A:/ABAYCINE/recipes.bin", &h, 14);
+    if (rc != 0) rc = api.open("A:/ABAYCINE/recipes.bin", &h, 6);
+    if (rc != 0 || !h) return;
+
+    struct lp_recipe_file rf;
+    cine_memset(&rf, 0, sizeof(rf));
+    rf.magic = LP_RECIPE_MAGIC;
+    rf.count = LP_TOTAL_ITEMS;
+    cine_memcpy(rf.adj, app->slot_adj, sizeof(rf.adj));
+    cine_memcpy(rf.fav, app->lp_fav, sizeof(rf.fav));
+    rf.checksum = lp_fnv1a(rf.adj, sizeof(rf.adj) + sizeof(rf.fav));
+    (void)fn_write((int)h, &rf, (int32_t)sizeof(rf));
+    (void)api.close(h);
+}
+
+void cine_lp_load_recipes(struct cine_app *app) {
+    struct zvc_fsys_api api;
+    if (zsd_fsys_resolve(&api) != 0) return;
+    uint32_t h = 0u;
+    if (api.open("A:/ABAYCINE/recipes.bin", &h, 0) != 0 || !h) return;
+
+    struct lp_recipe_file rf;
+    cine_memset(&rf, 0, sizeof(rf));
+    int rd = api.read(h, &rf, (int32_t)sizeof(rf));
+    (void)api.close(h);
+    if (rd != (int)sizeof(rf) || rf.magic != LP_RECIPE_MAGIC || rf.count != LP_TOTAL_ITEMS) return;
+    if (rf.checksum != lp_fnv1a(rf.adj, sizeof(rf.adj) + sizeof(rf.fav))) return;
+
+    cine_memcpy(app->slot_adj, rf.adj, sizeof(rf.adj));
+    cine_memcpy(app->lp_fav, rf.fav, sizeof(rf.fav));
+}
+
 static void lp_set_param(struct cine_app *app, int idx, int32_t val) {
     if (idx < 0 || idx >= LP_NUM_PARAMS) return;
     int32_t slot = (app->lp_sel > 0) ? app->lp_sel : app->lp_last_sel;
@@ -537,6 +600,7 @@ static void lp_set_param(struct cine_app *app, int idx, int32_t val) {
     else if (idx == PAR_SPLIT_SH)   a->split_sh   = (int8_t)v;
     else                            a->split_hi   = (int8_t)v;
     (void)cine_lp_apply_slot(app, slot);
+    cine_lp_save_recipes(app);
     cine_lp_update_status(app);
     app->dirty = 1u;
 }
@@ -549,6 +613,7 @@ void cine_lp_reset_active_adj(struct cine_app *app) {
     app->lp_cursor = slot;
     lp_reset_adj(&app->slot_adj[slot]);
     (void)cine_lp_apply_slot(app, slot);
+    cine_lp_save_recipes(app);
     cine_lp_update_status(app);
     app->dirty = 1u;
 }
@@ -826,6 +891,9 @@ void cine_lp_open(struct cine_app *app) {
     }
     lp_sync_tune_page(app);
     lp_reveal_cursor(app);
+    if (!app->lp_catalog_ready) {
+        cine_lp_load_recipes(app);
+    }
     (void)lp_ensure_catalog(app);
     app->dirty = 1u;
 }

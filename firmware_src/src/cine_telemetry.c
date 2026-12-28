@@ -233,6 +233,58 @@ static int tel_audio_to_segs(int raw) {
     return s;
 }
 
+/* ARM EABI statfs64 (syscall 266) layout: f_type(0), f_bsize(4), f_blocks(8), f_bfree(16), f_bavail(24) */
+struct tel_statfs64 {
+    uint32_t f_type;
+    uint32_t f_bsize;
+    uint64_t f_blocks;
+    uint64_t f_bfree;
+    uint64_t f_bavail;
+    uint64_t f_files;
+    uint64_t f_ffree;
+    uint32_t f_fsid[2];
+    uint32_t f_namelen;
+    uint32_t f_frsize;
+    uint32_t f_flags;
+    uint32_t f_spare[4];
+};
+
+static int32_t tel_read_sd_free_mb(void) {
+    static const char kPaths[3][20] = { "/media/mmcblk0p1", "/mnt/sdcard", "/mnt/sd" };
+    struct tel_statfs64 st;
+    for (int i = 0; i < 3; i++) {
+        cine_memset(&st, 0, sizeof(st));
+        if (cine_sc3(266 /* __NR_statfs64 */, (long)kPaths[i], (long)sizeof(st), (long)&st) == 0 &&
+            st.f_bsize > 0u && st.f_blocks > 1024u) {
+            uint64_t bytes = (uint64_t)st.f_bsize * st.f_bavail;
+            uint64_t mb = bytes >> 20;
+            if (mb > 2000000ull) mb = 2000000ull;
+            return (int32_t)mb;
+        }
+    }
+    return -1;
+}
+
+static int tel_active_br_mbps(const struct cine_app *app) {
+    int br = 100;
+    if (app->tel_mov_br == 14)      br = 100;
+    else if (app->tel_mov_br == 11) br = 60;
+    else if (app->tel_mov_br == 10) br = 50;
+    else if (app->tel_mov_br == 6)  br = 25;
+    else if (app->tel_mov_br == 4)  br = 16;
+    if (app->tel_mov_fmt == 11 && br == 100) {
+        if (app->venc_bitrate == 2)      br = 200;
+        else if (app->venc_bitrate == 1) br = 150;
+    } else if (app->tel_mov_fmt == 10 && br == 50) {
+        if (app->venc_bitrate == 2)      br = 194;
+        else if (app->venc_bitrate == 1) br = 100;
+    } else if (app->tel_mov_fmt == 10 && br == 100 && app->tel_mov_fps == 4) {
+        if (app->venc_bitrate == 2)      br = 200;
+        else if (app->venc_bitrate == 1) br = 150;
+    }
+    return br > 0 ? br : 100;
+}
+
 void cine_tel_init(struct cine_app *app) {
     app->vu2_base = tel_find_vu2_base();
     app->tel_last_ms = 0u;
@@ -248,6 +300,8 @@ void cine_tel_init(struct cine_app *app) {
     app->tel_wb_mode = 0;
     app->tel_wb_kelvin = 0;
     app->tel_batt = -1;
+    app->tel_rem_min = -1;
+    app->tel_sd_last_ms = 0u;
     app->tel_ael_active = 0;
     app->tel_awbl_active = 0;
     app->rec_ae_locked = 0;
@@ -411,6 +465,22 @@ void cine_tel_tick(struct cine_app *app) {
         if (batt >= 0 && batt <= 100 && batt != app->tel_batt) {
             app->tel_batt = batt;
             changed = 1;
+        }
+
+        /* Remaining SD Recording Time (throttled every 3s, accounts for upgraded 150M/200M VENC bitrate) */
+        if (app->tel_sd_last_ms == 0u || (now - app->tel_sd_last_ms) >= 3000u) {
+            app->tel_sd_last_ms = now;
+            int32_t free_mb = tel_read_sd_free_mb();
+            int32_t rem_min = -1;
+            if (free_mb >= 0) {
+                int br = tel_active_br_mbps(app);
+                /* rem_min = (free_mb * 8) / (br * 60) = (free_mb * 2) / (br * 15) */
+                rem_min = (int32_t)(((uint32_t)free_mb * 2u) / ((uint32_t)br * 15u));
+            }
+            if (rem_min != app->tel_rem_min) {
+                app->tel_rem_min = rem_min;
+                changed = 1;
+            }
         }
 
         /* Live Movie File Format (4K/HD/AVCHD), FPS, Bitrate & NTSC/PAL
