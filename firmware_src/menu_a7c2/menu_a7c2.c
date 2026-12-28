@@ -1436,7 +1436,7 @@ static void a7c2_tick(void *self) {
                 if (s->pressed_hit != hit) { s->pressed_hit = hit; need_redraw = 1; }
             } else if (mode == 1u && s->touch_hit >= HIT_PAGE_BASE && s->touch_hit < HIT_PAGE_BASE + A7C2_PAGE_ROWS) {
                 int32_t total_dy = (int32_t)y - s->drag_y0;
-                if (!s->drag_mode && (total_dy >= 12 || total_dy <= -12)) {
+                if (!s->drag_mode && (total_dy >= 8 || total_dy <= -8)) {
                     s->drag_mode = 1u; s->touch_cancelled = 1u; s->pressed_hit = HIT_NONE; need_redraw = 1;
                 }
                 if (s->drag_mode == 1u) {
@@ -1444,18 +1444,18 @@ static void a7c2_tick(void *self) {
                     s->drag_last_y = (int32_t)y;
                     s->drag_accum += step_dy;
                     int32_t max_top = ((int32_t)pages > A7C2_PAGE_ROWS) ? ((int32_t)pages - A7C2_PAGE_ROWS) : 0;
-                    while (s->drag_accum <= -26) {
-                        s->drag_accum += 26;
+                    while (s->drag_accum <= -20) {
+                        s->drag_accum += 20;
                         if (s->page_scroll < max_top) { s->page_scroll++; need_redraw = 1; }
                     }
-                    while (s->drag_accum >= 26) {
-                        s->drag_accum -= 26;
+                    while (s->drag_accum >= 20) {
+                        s->drag_accum -= 20;
                         if (s->page_scroll > 0) { s->page_scroll--; need_redraw = 1; }
                     }
                 }
             } else if (mode == 2u && s->touch_hit >= HIT_ROW_BASE && s->touch_hit < HIT_ROW_BASE + A7C2_SET_ROWS) {
                 int32_t total_dy = (int32_t)y - s->drag_y0;
-                if (!s->drag_mode && (total_dy >= 12 || total_dy <= -12)) {
+                if (!s->drag_mode && (total_dy >= 8 || total_dy <= -8)) {
                     s->drag_mode = 2u; s->touch_cancelled = 1u; s->pressed_hit = HIT_NONE; need_redraw = 1;
                 }
                 if (s->drag_mode == 2u) {
@@ -1464,8 +1464,8 @@ static void a7c2_tick(void *self) {
                     int32_t step_dy = (int32_t)y - s->drag_last_y;
                     s->drag_last_y = (int32_t)y;
                     s->drag_accum += step_dy;
-                    while (s->drag_accum <= -26) { s->drag_accum += 26; popup_down(menu); need_redraw = 1; }
-                    while (s->drag_accum >= 26)  { s->drag_accum -= 26; popup_up(menu); need_redraw = 1; }
+                    while (s->drag_accum <= -20) { s->drag_accum += 20; popup_down(menu); need_redraw = 1; }
+                    while (s->drag_accum >= 20)  { s->drag_accum -= 20; popup_up(menu); need_redraw = 1; }
                     uint32_t view = find_setting_menu_view(menu);
                     if (view) *(volatile uint32_t *)(view + 0x16cu) = rd32(menu, 0x1fcu);
                 }

@@ -309,7 +309,9 @@ struct cine_app {
     int32_t   tel_rem_min;      /* BIG 6 remaining recording time in minutes (-1 = unknown) */
     uint32_t  tel_sd_last_ms;   /* statfs64 throttle (~3000ms) */
     uint8_t   lp_fav[LP_TOTAL_ITEMS]; /* 1 = Starred favorite LUT slot (persisted to SD) */
-    int32_t   sys_uninst_confirm; /* 0=idle, 1=press again to confirm Uninstall Auto-Boot */
+    int32_t   lp_recipes_dirty;       /* 1 = pending debounced write to A:/ABAYCINE/recipes.bin */
+    uint32_t  lp_recipes_dirty_ms;    /* last tune edit timestamp (flushes after 1500ms or on close) */
+    int32_t   sys_uninst_confirm;     /* 0=idle, 1=press again to confirm Uninstall Auto-Boot */
 
     /* ---------------- Focus Bracketing (Pure-RAM State Machine) ---------------- */
     int32_t   fb_shots_idx;     /* 0..6 -> 3, 5, 7, 10, 15, 25, 40 */

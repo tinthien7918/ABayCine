@@ -124,7 +124,7 @@ static void cine_tick(void *self) {
         app->dirty = 1u;
     }
 
-    int on_liveview = (!app->playback_active);
+    int on_liveview = (!app->playback_active && !app->hud_suppressed);
 
     /* 3. Direct Touchscreen & Edge-Swipe Gestures (independent of Menu Touch Full) */
     if (app->ws_sys) {
@@ -238,6 +238,13 @@ static void cine_tick(void *self) {
     /* 3e. Non-blocking Open Gate IMX410 sensor auto-reload (Playback -> Half-Shutter) */
     if (app->og_reload_stage != 0) {
         cine_og_reload_tick(app, now);
+    }
+
+    /* 3f. Debounced SD LUT recipe flush (writes once on close or 1.5s after last dial tick) */
+    if (app->lp_recipes_dirty &&
+        (app->active_view != CINE_VIEW_PICKER || (now - app->lp_recipes_dirty_ms) >= 1500u)) {
+        app->lp_recipes_dirty = 0;
+        cine_lp_save_recipes(app);
     }
 
     /* 4. Redraw only when dirty */

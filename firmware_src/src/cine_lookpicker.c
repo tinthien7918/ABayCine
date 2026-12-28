@@ -600,7 +600,8 @@ static void lp_set_param(struct cine_app *app, int idx, int32_t val) {
     else if (idx == PAR_SPLIT_SH)   a->split_sh   = (int8_t)v;
     else                            a->split_hi   = (int8_t)v;
     (void)cine_lp_apply_slot(app, slot);
-    cine_lp_save_recipes(app);
+    app->lp_recipes_dirty = 1;
+    app->lp_recipes_dirty_ms = cine_now_ms();
     cine_lp_update_status(app);
     app->dirty = 1u;
 }
@@ -613,7 +614,8 @@ void cine_lp_reset_active_adj(struct cine_app *app) {
     app->lp_cursor = slot;
     lp_reset_adj(&app->slot_adj[slot]);
     (void)cine_lp_apply_slot(app, slot);
-    cine_lp_save_recipes(app);
+    app->lp_recipes_dirty = 1;
+    app->lp_recipes_dirty_ms = cine_now_ms();
     cine_lp_update_status(app);
     app->dirty = 1u;
 }

@@ -68,6 +68,56 @@ void cine_menu_init(struct cine_app *app) {
     app->opt_swipe_menu = 1;
 }
 
+static void sys_remove_abaycine_preload(void) {
+    /* Surgical removal of ONLY '/setting/a7c_boot/a7c_preload.so' from /etc/ld.so.preload
+     * (preserves any other preload entries; unlinks file cleanly if empty). */
+    static const char kNeedle[] = "/setting/a7c_boot/a7c_preload.so";
+    char in_buf[512], out_buf[512];
+    int fd = (int)cine_sc3(5 /* __NR_open */, (long)"/etc/ld.so.preload", 0 /* O_RDONLY */, 0);
+    if (fd < 0) return;
+    long n = cine_sc3(3 /* __NR_read */, fd, (long)in_buf, (long)(sizeof(in_buf) - 1));
+    (void)cine_sc3(6 /* __NR_close */, fd, 0, 0);
+    if (n <= 0) {
+        (void)cine_sc3(10 /* __NR_unlink */, (long)"/etc/ld.so.preload", 0, 0);
+        (void)cine_sc0(36 /* __NR_sync */);
+        return;
+    }
+    in_buf[n] = '\0';
+    int out_pos = 0;
+    int i = 0;
+    while (i < (int)n) {
+        int ls = i;
+        while (i < (int)n && in_buf[i] != '\n') i++;
+        int le = i;
+        if (i < (int)n && in_buf[i] == '\n') i++;
+        int len = le - ls;
+        while (len > 0 && (in_buf[ls + len - 1] == '\r' || in_buf[ls + len - 1] == ' ')) len--;
+        int match = (len == (int)(sizeof(kNeedle) - 1));
+        if (match) {
+            for (int k = 0; k < len; k++) {
+                if (in_buf[ls + k] != kNeedle[k]) { match = 0; break; }
+            }
+        }
+        if (!match && len > 0 && out_pos + len + 1 < (int)sizeof(out_buf)) {
+            for (int k = 0; k < len; k++) out_buf[out_pos++] = in_buf[ls + k];
+            out_buf[out_pos++] = '\n';
+        }
+    }
+    if (out_pos == 0) {
+        (void)cine_sc3(10 /* __NR_unlink */, (long)"/etc/ld.so.preload", 0, 0);
+    } else {
+        int wfd = (int)cine_sc3(5 /* __NR_open */, (long)"/etc/ld.so.preload.tmp",
+                                0x241 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
+        if (wfd >= 0) {
+            (void)cine_sc3(4 /* __NR_write */, wfd, (long)out_buf, out_pos);
+            (void)cine_sc3(6 /* __NR_close */, wfd, 0, 0);
+            (void)cine_sc0(36 /* __NR_sync */);
+            (void)cine_sc2(38 /* __NR_rename */, (long)"/etc/ld.so.preload.tmp", (long)"/etc/ld.so.preload");
+        }
+    }
+    (void)cine_sc0(36 /* __NR_sync */);
+}
+
 static int venc_send_cmd(char c0, char c1) {
     int fd = (int)cine_sc3(5 /* __NR_open */, (long)"/proc/cine_venc", 1 /* O_WRONLY */, 0);
     if (fd >= 0) {
@@ -189,12 +239,11 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->center_mark = 0;
             app->rec_tally = 0;
         } else {
-            /* Row 5: In-Camera 2-Tap Uninstall Auto-Boot (unlinks /etc/ld.so.preload + sync) */
+            /* Row 5: In-Camera 2-Tap Uninstall Auto-Boot (surgical preload removal + sync) */
             if (app->sys_uninst_confirm == 0) {
                 app->sys_uninst_confirm = 1;
             } else if (app->sys_uninst_confirm == 1) {
-                (void)cine_sc3(10 /* __NR_unlink */, (long)"/etc/ld.so.preload", 0, 0);
-                (void)cine_sc0(36 /* __NR_sync */);
+                sys_remove_abaycine_preload();
                 app->sys_uninst_confirm = 2;
             }
         }

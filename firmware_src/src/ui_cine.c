@@ -89,6 +89,10 @@ void ui_set_visible(struct ui_ctx *ui, int visible) {
     if (!ui->attached || !ui->layer) return;
     int v = visible ? 1 : 0;
     if (ui->layer_visible == v) return; /* Zero WindowServer re-sort spam on steady frames! */
+    if (!v) {
+        cine_memset(ui->pcache, 0, sizeof(ui->pcache));
+        cine_memset(ui->lcache, 0, sizeof(ui->lcache));
+    }
     if (v) ((unary_fn)FN_LAYER_MOVE_LAST)(ui->layer);
     ((bool_fn)FN_LAYER_SET_ACTIVE)(ui->layer, v);
     ui->layer_visible = v;
