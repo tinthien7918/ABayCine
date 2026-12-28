@@ -23,10 +23,13 @@ ABayCine builds upon and incorporates open-source components and research from:
 2. sony-a7c-open-plugin (waisiwei17) & sony-a7c-fw203-adapter (yyffqq261020-yu)
    - Upstream: https://github.com/waisiwei17/sony-a7c-open-plugin (v0.5.1)
    - FW 2.03 Port: https://github.com/yyffqq261020-yu/sony-a7c-fw203-adapter
-   - Bundled FW 2.03 runtime modules: ScreenCal.mod, ShutterSound.mod, AspectCrop.mod,
+   - Bundled FW 2.03 runtime modules & loader: core.bin, mlv2.req, mlv2_guard_compact.elf,
+     a7c_preload.so, a7c_bootd.elf, ScreenCal.mod, ShutterSound.mod, AspectCrop.mod,
      MenuTouchFull.mod, and SoftSkinMenu.mod (original FW 2.00 source by @reproducepark PR #5).
-   - License: PolyForm Noncommercial License 1.0.0 (strictly non-commercial use;
-     original attribution preserved).
+   - License: PolyForm Noncommercial License 1.0.0
+     (https://polyformproject.org/licenses/noncommercial/1.0.0 — strictly non-commercial use).
+   - Required Notice: Copyright (c) 2026 Sony a7C (ILCE-7C) Open Plugin Project Contributors (https://github.com/waisiwei17/sony-a7c-open-plugin).
+   - Required Notice: Source repository https://github.com/waisiwei17/sony-a7c-open-plugin MUST be explicitly credited whenever any part of this project (scripts, tools, UI designs, documentation, reverse-engineering findings, or precompiled binaries) is referenced, adapted, or redistributed.
 
 3. sony-a7c-menu-touch-2.03 (chanhf)
    - Repository: https://github.com/chanhf/sony-a7c-menu-touch-2.03
