@@ -1,11 +1,19 @@
 ABayCine — Third-Party Licenses & Acknowledgments
 =================================================
 
-ABayCine's own source code (firmware_src/, app.py, fw203_deployer.py,
-lut_studio.py, build_exe.py, ui/) is released under the GNU General Public
-License v3.0 (GPL-3.0, see LICENSE).
+Component License Matrix:
+  - ABayCine original source (firmware_src/, menu_a7c2/, app.py, fw203_deployer.py,
+    lut_studio.py, build_exe.py, ui/)                   -> GPL-3.0 (see LICENSE)
+  - Sony-PMCA-RE (vendor/pmca)                          -> MIT License
+  - Bundled community FW 2.03 modules (ScreenCal.mod,
+    ShutterSound.mod, AspectCrop.mod, MenuTouchFull.mod,
+    SoftSkinMenu.mod)                                   -> PolyForm Noncommercial 1.0.0
+  - 4:2:2 / Open Gate / False Color / 56-LUT research   -> GPL-3.0 / MIT (see below)
 
-It builds upon and incorporates open-source components and research from:
+Note: Because bundled community optional modules are licensed under PolyForm
+Noncommercial 1.0.0, distributing the combined payload is strictly non-commercial.
+
+ABayCine builds upon and incorporates open-source components and research from:
 
 1. Sony-PMCA-RE (vendor/pmca)
    - Author: ma1co and contributors

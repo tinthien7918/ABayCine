@@ -388,17 +388,30 @@ class FW203Deployer:
             self._write_checked(remote_path, data)
             self.tr.run_sh(f"chmod {mode} {remote_path}")
 
-        self.log("Atomically activating /etc/ld.so.preload and syncing...")
+        self.log("Backing up /etc/ld.so.preload and atomically activating ABayCine entry...")
         self.tr.run_sh(
-            "printf '/setting/a7c_boot/a7c_preload.so\\n' > /etc/ld.so.preload.tmp && "
+            "if [ -f /etc/ld.so.preload ] && [ ! -f /setting/a7c_boot/ld.so.preload.orig ]; then "
+            "cp -f /etc/ld.so.preload /setting/a7c_boot/ld.so.preload.orig; fi; "
+            "( [ -f /etc/ld.so.preload ] && grep -v '/setting/a7c_boot/a7c_preload.so' /etc/ld.so.preload || true; "
+            "printf '/setting/a7c_boot/a7c_preload.so\\n' ) > /etc/ld.so.preload.tmp && "
             "chmod 644 /etc/ld.so.preload.tmp && sync && "
             "mv -f /etc/ld.so.preload.tmp /etc/ld.so.preload && sync"
         )
-        return "Auto-Boot install complete (atomic + 2-strike boot.guard)! Power off and pull battery for 5s."
+        return "Auto-Boot install complete (atomic + preload-safe + 2-strike boot.guard)! Power off and pull battery for 5s."
 
     def restore_stock(self) -> str:
         self.log("Verifying Sony a7C FW 2.03...")
         self.verify_fw203()
-        self.log("Removing /etc/ld.so.preload and /setting/a7c_boot...")
-        self.tr.run_sh("rm -f /etc/ld.so.preload && rm -rf /setting/a7c_boot && sync")
-        return "Restored 100% factory stock! Power off and pull battery for 5s."
+        self.log("Surgically removing ABayCine entry from /etc/ld.so.preload and cleaning /setting/a7c_boot...")
+        self.tr.run_sh(
+            "if [ -f /etc/ld.so.preload ]; then "
+            "grep -v '/setting/a7c_boot/a7c_preload.so' /etc/ld.so.preload > /etc/ld.so.preload.tmp || true; "
+            "if [ -s /etc/ld.so.preload.tmp ]; then "
+            "chmod 644 /etc/ld.so.preload.tmp && mv -f /etc/ld.so.preload.tmp /etc/ld.so.preload; "
+            "else rm -f /etc/ld.so.preload /etc/ld.so.preload.tmp; fi; "
+            "fi; rm -rf /setting/a7c_boot && sync"
+        )
+        _, chk = self.tr.run_sh("grep -c '/setting/a7c_boot/a7c_preload.so' /etc/ld.so.preload 2>/dev/null || echo 0")
+        if chk.strip() != "0":
+            raise RuntimeError(f"Failed to verify preload removal: {chk}")
+        return "Restored 100% factory stock (verified)! Power off and pull battery for 5s."

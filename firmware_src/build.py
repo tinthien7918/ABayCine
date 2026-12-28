@@ -13,10 +13,16 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REF_REPO = HERE.parent / "legacy_src"
-if not (REF_REPO / "fw202_src" / "mlv2").is_dir():
-    REF_REPO = Path(r"C:\Users\lethi\.gemini\antigravity\scratch\a7c-fw202-open-plugin")
-MLV2_DIR = REF_REPO / "fw202_src" / "mlv2"
+_mlv2_env = os.environ.get("MLV2_DIR", "").strip()
+if _mlv2_env:
+    MLV2_DIR = Path(_mlv2_env)
+else:
+    MLV2_DIR = HERE.parent / "legacy_src" / "fw202_src" / "mlv2"
+if not (MLV2_DIR / "pack_smod.py").is_file():
+    raise SystemExit(
+        f"ERROR: mlv2 SDK not found at {MLV2_DIR}. "
+        "Set MLV2_DIR env var to your mlv2 directory (containing mod_v2.ld and pack_smod.py)."
+    )
 RELOC_LAYOUT = HERE / "include" / "reference_layout_ilce7c.txt"
 
 OUT_DIR = HERE / "build"
@@ -30,8 +36,7 @@ def find_toolchain() -> tuple[str, str, str]:
         candidates.append(Path(tc_env))
     candidates.extend([
         HERE.parent / "legacy_src" / "toolchain",
-        REF_REPO / "toolchain" / "xpack-arm-none-eabi-gcc-15.2.1-1.1" / "bin",
-        Path(r"C:\Projects\a7c-legacy-src\toolchain"),
+        MLV2_DIR.parent.parent / "toolchain",
     ])
     for c in candidates:
         if (c / "arm-none-eabi-gcc.exe").is_file():

@@ -134,7 +134,8 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
                 cine_tel_release_locks(app);
             }
         } else if (item == 3) {
-            if (!app->tel_is_rec) {
+            /* Guard: never toggle while recording or while a previous sensor reload is still in progress */
+            if (!app->tel_is_rec && app->og_reload_stage == 0) {
                 app->venc_opengate = !app->venc_opengate;
                 if (app->venc_opengate) (void)cine_ogtag_install(app);
                 (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');

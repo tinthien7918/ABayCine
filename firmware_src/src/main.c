@@ -38,7 +38,8 @@ void cine_push_native_key(struct cine_app *app, uint32_t event_id) {
 
 static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
     if (app->og_reload_stage == 0) return;
-    if (app->tel_is_rec || (now - app->og_reload_t0) > 2200u) {
+    /* Abort immediately if recording starts, user opens another overlay, or 2.5s safety timeout expires */
+    if (app->tel_is_rec || app->active_view != CINE_VIEW_NONE || (now - app->og_reload_t0) > 2500u) {
         app->og_reload_stage = 0;
         return;
     }
@@ -58,6 +59,17 @@ static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
         }
     } else if (app->og_reload_stage == 3) {
         if ((int32_t)(now - app->og_reload_next_ms) >= 0) {
+            cine_push_native_key(app, KEY_SHUTTER_HALF);
+            app->og_reload_stage = 4;
+            app->og_reload_next_ms = now + 320u;
+        }
+    } else if (app->og_reload_stage == 4) {
+        /* Verify Sony exited Playback back to Live View; retry Half-Shutter once if still in Playback */
+        if (!app->playback_active) {
+            app->og_reload_stage = 0;
+            app->hud_suppressed = 0u;
+            app->dirty = 1u;
+        } else if ((int32_t)(now - app->og_reload_next_ms) >= 0) {
             cine_push_native_key(app, KEY_SHUTTER_HALF);
             app->og_reload_stage = 0;
             app->hud_suppressed = 0u;
