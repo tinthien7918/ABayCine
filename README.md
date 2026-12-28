@@ -50,6 +50,11 @@
 
 </div>
 
+> [!CAUTION]
+> **🧪 NEW EXPERIMENTAL BETA — [`v4.8.0-pre3`](https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre3) (LOOKING FOR TESTERS · NOT YET TESTED ON CAMERA BY AUTHOR)**  
+> Includes **4K 200M 4:2:2 CPB 416 Mbit glitch fix**, **Open Gate automatic sensor reload**, **False Color menu auto-pause**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **Movie NR Off**, and **GPU Shadow Cache**.  
+> **Please test in Pure-RAM mode ONLY** (`5s battery pull` restores 100% stock). Author will run full real-camera verification on **Wednesday night** before promoting to `Latest` — for daily use, stay on [`v4.7.1 (Latest)`](https://github.com/tinthien7918/ABayCine/releases/latest). Feedback welcome on [GitHub Issues](https://github.com/tinthien7918/ABayCine/issues) or [r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)!
+
 | ✨ What You Get on Sony α7C FW 2.03 (Hardware-Verified) | Highlights |
 | :--- | :--- |
 | 🎞️ **Open Gate `3:2 + LV` Live View Desqueeze *(NEW v4.7)*** | Full IMX410 3:2 readout at 4K 24p NTSC + **live 3:2 framing on Rear LCD & EVF** + auto `3:2` MP4 tag + 4K 200M 4:2:2! |

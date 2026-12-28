@@ -50,6 +50,11 @@
 
 </div>
 
+> [!CAUTION]
+> **🧪 BẢN THỬ NGHIỆM MỚI — [`v4.8.0-pre3`](https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre3) (TUYỂN TESTER · TÁC GIẢ CHƯA TEST TRÊN MÁY THẬT)**  
+> Bao gồm **sửa lỗi vỡ tím `4K 200M 4:2:2` (CPB 416 Mbit)**, **Open Gate tự nạp lại cảm biến**, **False Color tự tắt khi mở menu**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **Movie NR Off** và **tối ưu GPU Shadow Cache**.  
+> **Chỉ khuyên thử bằng chế độ Pure-RAM** (tháo pin 5s về zin 100%). Tác giả sẽ test máy thật tối thứ 4 rồi mới chốt lên `Latest` — dùng hàng ngày ổn định hãy chọn [`v4.7.1 (Latest)`](https://github.com/tinthien7918/ABayCine/releases/latest). Rất mong nhận góp ý tại [GitHub Issues](https://github.com/tinthien7918/ABayCine/issues) hoặc [r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)!
+
 | ✨ Những gì bạn có trên Sony α7C FW 2.03 (Đã kiểm chứng trên máy thật) | Điểm nổi bật |
 | :--- | :--- |
 | 🎞️ **Open Gate `3:2 + LV` Giãn khung Live View *(MỚI v4.7)*** | Đọc full cảm biến IMX410 3:2 ở 4K 24p NTSC + **giãn khung 3:2 sống trên cả LCD & EVF** + tự gắn tag MP4 `3:2` + 4K 200M 4:2:2! |
