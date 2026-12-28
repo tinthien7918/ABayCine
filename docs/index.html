@@ -1167,14 +1167,16 @@
 
     // Live GitHub stats via Shields.io JSON (avoids GitHub 60/hr IP rate limit) + localStorage cache
     (async () => {
+      const isValidVer = (v) => typeof v === 'string' && /^v\d+\.\d+/i.test(v.trim());
+      const isValidNum = (v) => typeof v === 'string' && /^\d/.test(v.trim());
       const applyStats = (s) => {
         if (!s) return;
-        if (s.ver) {
-          document.getElementById('statVer').textContent = s.ver;
-          document.getElementById('navDl').textContent = 'Download ' + s.ver;
+        if (isValidVer(s.ver)) {
+          document.getElementById('statVer').textContent = s.ver.trim();
+          document.getElementById('navDl').textContent = 'Download ' + s.ver.trim();
         }
-        if (s.dl) document.getElementById('statDl').textContent = s.dl;
-        if (s.stars) document.getElementById('statStars').textContent = s.stars;
+        if (isValidNum(s.dl)) document.getElementById('statDl').textContent = s.dl.trim();
+        if (isValidNum(s.stars)) document.getElementById('statStars').textContent = s.stars.trim();
       };
       try {
         const cached = JSON.parse(localStorage.getItem('abay_gh_stats') || 'null');
@@ -1187,9 +1189,9 @@
           fetch('https://img.shields.io/github/v/release/tinthien7918/ABayCine.json')
         ]);
         const next = {};
-        if (dlRes.ok) { const j = await dlRes.json(); if (j && j.value) next.dl = j.value; }
-        if (stRes.ok) { const j = await stRes.json(); if (j && j.value) next.stars = j.value; }
-        if (vrRes.ok) { const j = await vrRes.json(); if (j && j.value) next.ver = j.value; }
+        if (dlRes.ok) { const j = await dlRes.json(); if (j && isValidNum(j.value)) next.dl = j.value.trim(); }
+        if (stRes.ok) { const j = await stRes.json(); if (j && isValidNum(j.value)) next.stars = j.value.trim(); }
+        if (vrRes.ok) { const j = await vrRes.json(); if (j && isValidVer(j.value)) next.ver = j.value.trim(); }
         if (next.dl || next.stars || next.ver) {
           applyStats(next);
           try { localStorage.setItem('abay_gh_stats', JSON.stringify(next)); } catch (_) {}
