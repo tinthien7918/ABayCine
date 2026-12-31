@@ -33,6 +33,8 @@
 #define VU2_OFF_SIRCS_CAP     0x0047fcd3u /* CmnViewModelWrpStlRecCapture::sircsCapture() */
 #define VU2_OFF_STOP_CAP      0x0047fe0du /* CmnViewModelWrpStlRecCapture::stopCapture(int) */
 #define VU2_OFF_EE_FPS_NOADP  0x00437665u /* CmnViewModelWrpCameraEeStatus::setCameraDispResolutionEEFrameRateNoAdapter(int) */
+#define VU2_OFF_MOVIE_MODE_ST 0x004a49e9u /* CmnForUseMultipleViewStatus::getMovieModeStatus() */
+#define VU2_OFF_REOPEN_RECVIEW 0x006ad1c9u /* CmnViewProcessDataElementCustomMovieRecordingSetting::reopenRecView() */
 
 typedef int   (*fn_vu2_get_i_t)(void);
 typedef int   (*fn_vu2_set_i_t)(int);
@@ -543,4 +545,19 @@ void cine_tel_apply_ee_fps(struct cine_app *app) {
     if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
     if (!app->vu2_base) return;
     ((fn_vu2_set_i_t)(app->vu2_base + VU2_OFF_EE_FPS_NOADP))(1);
+}
+
+/* 1 if camera is currently in Movie / S&Q recording mode, 0 otherwise */
+int cine_tel_in_movie_mode(struct cine_app *app) {
+    if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
+    if (!app->vu2_base) return 0;
+    return (((fn_vu2_get_i_t)(app->vu2_base + VU2_OFF_MOVIE_MODE_ST))() != 0) ? 1 : 0;
+}
+
+/* Re-open current recording view matching physical Mode Dial (re-inits ISP Table A in RAM) */
+void cine_tel_reopen_rec_view(struct cine_app *app) {
+    if (!app->vu2_base) app->vu2_base = tel_find_vu2_base();
+    if (!app->vu2_base) return;
+    typedef void (*fn_vu2_reopen_t)(void *);
+    ((fn_vu2_reopen_t)(app->vu2_base + VU2_OFF_REOPEN_RECVIEW))((void *)0);
 }

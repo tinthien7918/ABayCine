@@ -38,10 +38,51 @@ void cine_push_native_key(struct cine_app *app, uint32_t event_id) {
     (void)cine_orig_event_push(mgr, ev, 1);
 }
 
+static int sony_menu_is_open(void) {
+    uint32_t err = ~0u;
+    typedef uint32_t (*fn_wgt_lookup_t)(uint32_t, uint32_t, uint32_t, uint32_t *);
+    uint32_t menu = ((fn_wgt_lookup_t)FN_WGT_LOOKUP)(0xaadca2c7u, 0xdfdc8dddu, 0xa056f604u, &err);
+    if (err || !menu || menu < 0x10000u) return 0;
+    return (*(const volatile uint8_t *)(menu + 0x21u) == 2u) ? 1 : 0;
+}
+
+static void cine_mov_reload_tick(struct cine_app *app, uint32_t now) {
+    if (app->mov_reload_stage == 0) return;
+    if (app->tel_is_rec || app->playback_active) {
+        app->mov_reload_stage = 0;
+        return;
+    }
+    if (app->mov_reload_stage == 1) {
+        if ((app->active_view != CINE_VIEW_NONE && app->active_view != CINE_VIEW_BIG6) ||
+            (now - app->mov_reload_t0) > 2500u) {
+            app->mov_reload_stage = 0;
+            return;
+        }
+        if ((int32_t)(now - app->mov_reload_next_ms) >= 0) {
+            /* Temporarily open Manual Still view (0xbf, 0x80000003) in RAM to tear down Movie ISP Table A */
+            typedef void (*fn_vm_open_view_i_t)(int view_id, int tree_id);
+            ((fn_vm_open_view_i_t)FN_VM_OPEN_VIEW)(0xbf, (int)0x80000003u);
+            app->mov_reload_stage = 2;
+            app->mov_reload_next_ms = now + 420u;
+        }
+    } else if (app->mov_reload_stage == 2) {
+        if ((int32_t)(now - app->mov_reload_next_ms) >= 0 || (now - app->mov_reload_t0) > 2200u) {
+            /* Re-open real physical Mode Dial recording view -> reallocates Table A with 4:2:2/Bitrate */
+            cine_tel_reopen_rec_view(app);
+            app->mov_reload_stage = 0;
+            app->hud_suppressed = 0u;
+            app->tel_last_ms = 0u;
+            app->tel_slow_last_ms = 0u;
+            app->dirty = 1u;
+        }
+    }
+}
+
 static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
     if (app->og_reload_stage == 0) return;
     /* Abort immediately if recording starts, user opens another overlay, or 2.5s safety timeout expires */
-    if (app->tel_is_rec || app->active_view != CINE_VIEW_NONE || (now - app->og_reload_t0) > 2500u) {
+    if (app->tel_is_rec || (app->active_view != CINE_VIEW_NONE && app->active_view != CINE_VIEW_BIG6) ||
+        (now - app->og_reload_t0) > 2500u) {
         app->og_reload_stage = 0;
         return;
     }
@@ -203,7 +244,24 @@ static void cine_tick(void *self) {
         }
     }
 
-    /* 3b. Auto-return to BIG 6 HOME after user confirms/cancels Sony ISO/WB/Shutter view */
+    /* 3b. Auto-return to BIG 6 HOME after user confirms/cancels Sony ISO/WB/Shutter or closes Sony Menu */
+    if (app->big6_menu_watch != 0u) {
+        if (app->rec_tally != 1 || app->active_view != CINE_VIEW_NONE || app->playback_active) {
+            app->big6_menu_watch = 0u;
+        } else {
+            int mopen = sony_menu_is_open();
+            if (app->big6_menu_watch == 1u) {
+                if (mopen) {
+                    app->big6_menu_watch = 2u;
+                } else if ((now - app->big6_menu_t0) > 1200u) {
+                    app->big6_menu_watch = 0u;
+                }
+            } else if (app->big6_menu_watch == 2u && !mopen) {
+                app->big6_menu_watch = 0u;
+                app->big6_reopen_at_ms = now + 120u;
+            }
+        }
+    }
     if (app->big6_reopen_at_ms && now >= app->big6_reopen_at_ms) {
         app->big6_reopen_at_ms = 0u;
         if (!app->playback_active && app->active_view == CINE_VIEW_NONE) {
@@ -230,13 +288,48 @@ static void cine_tick(void *self) {
         cine_tel_tick(app);
     }
 
-    /* 3d. Hardware LCD False Color watcher (auto-pauses in menus, re-applies on Live View) */
-    if (app->fc_mode > 0) {
+    /* 3d. Hardware LCD False Color & Tint watcher (auto-pauses in menus, re-applies on Live View) */
+    if (app->fc_mode > 0 || app->lcd_tint_mode > 0) {
         cine_fc_tick(app);
     }
 
-    /* 3e. Non-blocking Cinema/Open Gate sensor auto-reload (one-shot when Cine Menu closes) */
-    if (app->cine_reload_pending && app->active_view == CINE_VIEW_NONE) {
+    /* 3d2. Hardware LCD Anamorphic Desqueeze watcher (auto-pauses in Playback) */
+    if (app->ana_mode > 0) {
+        cine_ana_tick(app);
+    }
+
+    /* 3d3. One-shot boot-time load of A:/ABAYCINE/settings.bin (~600ms after attach so SD is ready) */
+    if (!app->settings_loaded && (now - app->attach_ms) >= 600u) {
+        app->settings_loaded = 1u;
+        cine_settings_load(app);
+    }
+
+    /* 3d4. Debounced SD settings.bin flush (writes once on menu close or 1.5s after last toggle) */
+    if (app->settings_dirty &&
+        (app->active_view != CINE_VIEW_MENU || (now - app->settings_dirty_ms) >= 1500u)) {
+        app->settings_dirty = 0u;
+        cine_settings_save(app);
+    }
+
+    /* 3e. Non-blocking In-Movie 4:2:2 / Bitrate Table A auto-reload (one-shot when Cine Menu closes) */
+    int idle_or_big6 = (app->active_view == CINE_VIEW_NONE || app->active_view == CINE_VIEW_BIG6);
+    if (app->cine_422_reload_pending && idle_or_big6) {
+        app->cine_422_reload_pending = 0u;
+        if (!app->playback_active && !app->tel_is_rec && app->mov_reload_stage == 0 &&
+            cine_tel_in_movie_mode(app)) {
+            app->mov_reload_stage = 1;
+            app->mov_reload_t0 = now;
+            app->mov_reload_next_ms = now + 80u;
+            /* Still->Movie reload also re-inits Open Gate sensor readout; no need to blink twice */
+            app->cine_reload_pending = 0u;
+        }
+    }
+    if (app->mov_reload_stage != 0) {
+        cine_mov_reload_tick(app, now);
+    }
+
+    /* 3f. Non-blocking Open Gate sensor auto-reload (one-shot when Cine Menu closes) */
+    if (app->cine_reload_pending && idle_or_big6 && app->mov_reload_stage == 0) {
         app->cine_reload_pending = 0u;
         if (!app->playback_active && !app->tel_is_rec && app->og_reload_stage == 0) {
             app->og_reload_stage = 1;
@@ -297,9 +390,24 @@ uint32_t cine_event_push_hook(void *mgr, void *ev, int notify) {
     /* When Cine Menu or LookPicker is open, swallow navigation & Trash toggle cleanly */
     if (app->active_view != CINE_VIEW_NONE) {
         if (id == KEY_TRASH_PRESS && app->opt_hold_trash) {
-            app->active_view = CINE_VIEW_NONE;
+            if (app->active_view == CINE_VIEW_BIG6) {
+                /* From BIG 6 Home: Trash opens Cine Menu; closing Cine Menu returns to BIG 6! */
+                app->active_view = CINE_VIEW_MENU;
+                app->cm_focus_col = 0;
+            } else {
+                app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
+            }
             app->dirty = 1u;
             return 0u;
+        }
+        /* From BIG 6 Home: MENU opens Sony Menu / MenuA7C2 (returns to BIG 6 on MENU close OR Half-Shutter!) */
+        if (app->active_view == CINE_VIEW_BIG6 && id == KEY_MENU_PRESS) {
+            app->active_view = CINE_VIEW_NONE;
+            app->hud_suppressed = 1u;
+            app->big6_menu_watch = 1u;
+            app->big6_menu_t0 = cine_now_ms();
+            app->dirty = 1u;
+            return cine_orig_event_push(mgr, ev, notify);
         }
         /* In BIG 6 when Iris tile (cm_item == 3) is selected, pass Control Wheel straight to Sony for live F-stop! */
         if (app->active_view == CINE_VIEW_BIG6 && app->cm_item == 3 &&
@@ -320,9 +428,11 @@ uint32_t cine_event_push_hook(void *mgr, void *ev, int notify) {
             id == KEY_TRASH_REL) {
             return 0u;
         }
-        /* Half-press shutter or Playback immediately exits floating overlay! */
+        /* Half-press shutter keeps BIG 6 Home sticky (autofocus on BIG 6), exits other overlays */
         if (id == KEY_SHUTTER_HALF) {
-            app->active_view = CINE_VIEW_NONE;
+            if (app->active_view != CINE_VIEW_BIG6) {
+                app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
+            }
             app->playback_active = 0u;
             app->dirty = 1u;
         } else if (id == KEY_PLAY_PRESS) {
@@ -375,6 +485,12 @@ uint32_t cine_event_push_hook(void *mgr, void *ev, int notify) {
     } else if (id == KEY_SHUTTER_HALF) {
         app->playback_active = 0u;
         app->hud_suppressed = 0u;
+        if (app->rec_tally == 1) {
+            /* Return cleanly to sticky BIG 6 Home after exiting Sony Menu / Playback */
+            app->active_view = CINE_VIEW_BIG6;
+            app->tel_last_ms = 0u;
+            app->tel_slow_last_ms = 0u;
+        }
         app->dirty = 1u;
     } else if (!pb_live && !app->playback_active && app->opt_hold_trash) {
         if (id == KEY_TRASH_PRESS) {
@@ -428,6 +544,7 @@ static int setup_runtime(struct cine_app *app) {
     ((bool_fn)FN_LAYER_SET_ACTIVE)(app->ticker_layer, 1);
 
     app->attached = 1;
+    app->attach_ms = cine_now_ms();
     ((bool_fn)FN_WGT_SET_ANIMATE)(app->ticker_buf, 1);
     return 0;
 }
@@ -453,7 +570,9 @@ int cine_life(int on) {
             app->active_view = CINE_VIEW_NONE;
             app->og_reload_stage = 0;
             cine_fb_stop(app);
+            app->lcd_tint_mode = 0;
             cine_fc_set_mode(app, 0); /* Restore stock VPH LCD & unmap /dev/mem */
+            cine_ana_set_mode(app, 0); /* Restore stock LCD YUV layout */
             cine_tel_release_locks(app);
             cine_dbl_teardown(app);
             teardown_runtime(app);

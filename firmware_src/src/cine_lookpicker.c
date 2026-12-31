@@ -540,7 +540,7 @@ static uint32_t lp_fnv1a(const void *data, uint32_t len) {
 }
 
 void cine_lp_save_recipes(struct cine_app *app) {
-    if (app->rec_tally) return; /* Never write to SD during active video recording */
+    if (app->tel_is_rec) return; /* Never write to SD during active video recording */
     struct zvc_fsys_api *api = &APP_SD(app)->fsys;
     if (zsd_fsys_resolve(api) != 0) return;
     if ((api->get_mounts() & 0x01u) == 0u) return;
@@ -591,6 +591,149 @@ void cine_lp_load_recipes(struct cine_app *app) {
         cine_memcpy(app->lp_fav, rf->fav, sizeof(rf->fav));
     }
     zsd_munmap_anon(rf, 4096u);
+}
+
+/* =========================================================================
+ * SD Settings Persistence (A:/ABAYCINE/settings.bin)
+ * Uses same crash-proof libInfraFsys.so + mmap2 pattern as recipes.bin
+ * ========================================================================= */
+#define CINE_SETTINGS_MAGIC 0x31534341u /* "ACS1" */
+
+struct cine_settings_file {
+    uint32_t magic;
+    uint32_t version;
+    uint32_t checksum;
+    int32_t  frame_guide;
+    int32_t  matte_dim;
+    int32_t  center_mark;
+    int32_t  rec_tally;
+    int32_t  ana_mode;
+    int32_t  fc_mode;
+    int32_t  lcd_tint_mode;
+    int32_t  venc_bitrate;
+    int32_t  venc_422;
+    int32_t  venc_opengate;
+    int32_t  venc_nr_off;
+    int32_t  rec_lock_mode;
+    int32_t  opt_hold_trash;
+    int32_t  opt_swipe_picker;
+    int32_t  opt_swipe_menu;
+};
+
+static void settings_send_venc(char c0, char c1) {
+    int fd = (int)cine_sc3(5 /* __NR_open */, (long)"/proc/cine_venc", 1 /* O_WRONLY */, 0);
+    if (fd >= 0) {
+        char buf[2] = { c0, c1 };
+        (void)cine_sc3(4 /* __NR_write */, fd, (long)buf, 2);
+        (void)cine_sc3(6 /* __NR_close */, fd, 0, 0);
+    }
+}
+
+void cine_settings_save(struct cine_app *app) {
+    if (app->tel_is_rec) return;
+    struct zvc_fsys_api *api = &APP_SD(app)->fsys;
+    if (zsd_fsys_resolve(api) != 0) return;
+    if ((api->get_mounts() & 0x01u) == 0u) return;
+
+    uint32_t lib_base = api->base;
+    lp_fsys_write_fn fn_write = (lp_fsys_write_fn)(uintptr_t)((lib_base + LP_FSYS_OFF_WRITE) | 1u);
+    lp_fsys_mkdir_fn fn_mkdir = (lp_fsys_mkdir_fn)(uintptr_t)((lib_base + LP_FSYS_OFF_MKDIR) | 1u);
+
+    struct cine_settings_file *sf = (struct cine_settings_file *)zsd_mmap_anon(4096u);
+    if (!sf) return;
+
+    (void)fn_mkdir("A:/ABAYCINE");
+    uint32_t h = 0u;
+    int rc = api->open("A:/ABAYCINE/settings.bin", &h, 14);
+    if (rc != 0) rc = api->open("A:/ABAYCINE/settings.bin", &h, 6);
+    if (rc == 0 && h) {
+        cine_memset(sf, 0, sizeof(*sf));
+        sf->magic            = CINE_SETTINGS_MAGIC;
+        sf->version          = 1u;
+        sf->frame_guide      = app->frame_guide;
+        sf->matte_dim        = app->matte_dim;
+        sf->center_mark      = app->center_mark;
+        sf->rec_tally        = app->rec_tally;
+        sf->ana_mode         = app->ana_mode;
+        sf->fc_mode          = app->fc_mode;
+        sf->lcd_tint_mode    = app->lcd_tint_mode;
+        sf->venc_bitrate     = app->venc_bitrate;
+        sf->venc_422         = app->venc_422;
+        sf->venc_opengate    = app->venc_opengate;
+        sf->venc_nr_off      = app->venc_nr_off;
+        sf->rec_lock_mode    = app->rec_lock_mode;
+        sf->opt_hold_trash   = app->opt_hold_trash;
+        sf->opt_swipe_picker = app->opt_swipe_picker;
+        sf->opt_swipe_menu   = app->opt_swipe_menu;
+        sf->checksum         = lp_fnv1a(&sf->frame_guide, sizeof(*sf) - 12u);
+        (void)fn_write((int)h, sf, (int32_t)sizeof(*sf));
+        (void)api->close((int)h);
+    }
+    zsd_munmap_anon(sf, 4096u);
+}
+
+void cine_settings_load(struct cine_app *app) {
+    struct zvc_fsys_api *api = &APP_SD(app)->fsys;
+    if (zsd_fsys_resolve(api) != 0) return;
+    if ((api->get_mounts() & 0x01u) == 0u) return;
+
+    uint32_t h = 0u;
+    if (api->open("A:/ABAYCINE/settings.bin", &h, 1 /* read-only */) != 0 || !h) return;
+
+    struct cine_settings_file *sf = (struct cine_settings_file *)zsd_mmap_anon(4096u);
+    if (!sf) {
+        (void)api->close((int)h);
+        return;
+    }
+    cine_memset(sf, 0, sizeof(*sf));
+    int rd = api->read((int)h, sf, (int32_t)sizeof(*sf));
+    (void)api->close((int)h);
+
+    if (rd == (int)sizeof(*sf) && sf->magic == CINE_SETTINGS_MAGIC && sf->version == 1u) {
+        uint32_t csum = lp_fnv1a(&sf->frame_guide, sizeof(*sf) - 12u);
+        if (csum == sf->checksum) {
+            if (sf->frame_guide >= 0 && sf->frame_guide < GUIDE_COUNT) app->frame_guide = sf->frame_guide;
+            app->matte_dim        = sf->matte_dim ? 1 : 0;
+            if (sf->center_mark >= 0 && sf->center_mark <= 3) app->center_mark = sf->center_mark;
+            if (sf->rec_tally >= 0 && sf->rec_tally <= 3) app->rec_tally = sf->rec_tally;
+            if (sf->rec_lock_mode >= 0 && sf->rec_lock_mode <= 3) app->rec_lock_mode = sf->rec_lock_mode;
+            app->opt_hold_trash   = sf->opt_hold_trash ? 1 : 0;
+            app->opt_swipe_picker = sf->opt_swipe_picker ? 1 : 0;
+            app->opt_swipe_menu   = sf->opt_swipe_menu ? 1 : 0;
+
+            if (sf->venc_bitrate >= 0 && sf->venc_bitrate <= 2) {
+                app->venc_bitrate = sf->venc_bitrate;
+                if (app->venc_bitrate > 0) settings_send_venc('B', (char)('0' + app->venc_bitrate));
+            }
+            if (sf->venc_422 >= 0 && sf->venc_422 <= 2) {
+                app->venc_422 = sf->venc_422;
+                if (app->venc_422 > 0) settings_send_venc('C', (char)('0' + app->venc_422));
+            }
+            if (sf->venc_opengate) {
+                app->venc_opengate = 1;
+                (void)cine_ogtag_install(app);
+                settings_send_venc('G', '1');
+            }
+            if (sf->venc_nr_off) {
+                app->venc_nr_off = 1;
+                settings_send_venc('N', '1');
+            }
+            if (sf->lcd_tint_mode >= 0 && sf->lcd_tint_mode <= 7) {
+                app->lcd_tint_mode = sf->lcd_tint_mode;
+            }
+            if (sf->fc_mode >= 0 && sf->fc_mode <= 7) {
+                app->fc_mode = sf->fc_mode;
+            }
+            if (app->fc_mode > 0 || app->lcd_tint_mode > 0) {
+                cine_fc_set_mode(app, app->fc_mode);
+            }
+            if (sf->ana_mode >= 1 && sf->ana_mode <= 3) {
+                cine_ana_set_mode(app, sf->ana_mode);
+            }
+            app->dirty = 1u;
+        }
+    }
+    zsd_munmap_anon(sf, 4096u);
 }
 
 static void lp_set_param(struct cine_app *app, int idx, int32_t val) {
@@ -928,7 +1071,7 @@ void cine_lp_handle_key(struct cine_app *app, uint32_t key) {
             lp_reveal_cursor(app);
             app->dirty = 1u;
         } else {
-            app->active_view = CINE_VIEW_NONE; /* Zone 1 or DONE focused: close LookPicker */
+            app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE; /* Zone 1 or DONE focused: close LookPicker */
             app->dirty = 1u;
         }
         return;
@@ -937,7 +1080,7 @@ void cine_lp_handle_key(struct cine_app *app, uint32_t key) {
     /* Zone 3: Top DONE button focused (lp_focus_col == 2) */
     if (app->lp_focus_col == 2) {
         if (key == KEY_ENTER_PRESS) {
-            app->active_view = CINE_VIEW_NONE; /* DONE: close LookPicker immediately */
+            app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE; /* DONE: close LookPicker immediately */
             app->dirty = 1u;
         } else if (key == KEY_LEFT_PRESS) {
             app->lp_focus_col = 0;
@@ -1047,7 +1190,7 @@ void cine_lp_handle_touch(struct cine_app *app, int x, int y, int pressed) {
                     lp_enter_import(app);
                 }
             } else {
-                app->active_view = CINE_VIEW_NONE; /* DONE: close LookPicker */
+                app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE; /* DONE: close LookPicker */
                 app->dirty = 1u;
             }
             return;

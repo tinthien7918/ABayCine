@@ -27,11 +27,13 @@
 #define L_HUD_MATTE       "Nền Khung Tỉ Lệ"
 #define L_HUD_MARKS       "Tâm & Góc Khung"
 #define L_HUD_CINEMA      "Màn Hình Cinema"
+#define L_HUD_DESQ        "Kéo Dãn Anamorphic"
 
 #define L_LOOK_PICKER     "Mở Bảng 56 LUT"
 #define L_LOOK_STR        "Độ Đậm LUT"
 #define L_LOOK_AB         "So Sánh Gốc A/B"
 #define L_LOOK_LCD        "Giám Sát LCD"
+#define L_LOOK_TINT       "Khử Ám Màu LCD"
 
 #define L_CINE_BR         "Bitrate Video"
 #define L_CINE_422        "Màu 10b 4:2:2"
@@ -72,11 +74,13 @@
 #define L_HUD_MATTE       "画幅遮罩样式"
 #define L_HUD_MARKS       "中心与边角标记"
 #define L_HUD_CINEMA      "电影监看界面"
+#define L_HUD_DESQ        "变形镜头反挤压"
 
 #define L_LOOK_PICKER     "打开 56 款 LUT"
 #define L_LOOK_STR        "LUT 强度"
 #define L_LOOK_AB         "A/B 原图对比"
 #define L_LOOK_LCD        "LCD 伪色 / Log"
+#define L_LOOK_TINT       "LCD 偏色校准"
 
 #define L_CINE_BR         "视频码率"
 #define L_CINE_422        "10b 4:2:2 色度"
@@ -117,11 +121,13 @@
 #define L_HUD_MATTE       "Guide Matte"
 #define L_HUD_MARKS       "Markers"
 #define L_HUD_CINEMA      "Cinema HUD"
+#define L_HUD_DESQ        "Desqueeze LCD"
 
 #define L_LOOK_PICKER     "Open LookPicker"
 #define L_LOOK_STR        "LUT Strength"
 #define L_LOOK_AB         "A/B Bypass LUT"
 #define L_LOOK_LCD        "LCD Monitor"
+#define L_LOOK_TINT       "LCD Tint / WB"
 
 #define L_CINE_BR         "Bitrate"
 #define L_CINE_422        "Chroma 10b 4:2:2"

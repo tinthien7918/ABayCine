@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v4.8.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.8.0" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v4.9.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.9.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,8 +51,8 @@
 </div>
 
 > [!TIP]
-> **🚀 BẢN CHÍNH THỨC MỚI — [`v4.8.0 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **Open Gate 3:2 tự reload cảm biến**, **False Color tự tắt khi vào Menu**, **Movie NR Off**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **BIG 6 báo thời lượng thẻ nhớ thực tế (tự tính tỉ lệ 100M/150M/200M)**, **lưu công thức LUT 10 trục trên thẻ SD**, **GPU Shadow Cache** và **gỡ Auto-Boot ngay trên máy** — hỗ trợ cả Windows & macOS!
+> **🚀 BẢN CHÍNH THỨC MỚI — [`v4.9.0 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **Anamorphic Desqueeze phần cứng VPH (`1.33× / 1.5× / 1.6×`)** trên LCD, **tự động reload `4:2:2` / `Bitrate` / `Desqueeze` ngay trong Movie Mode** (hết glitch tím, không cần vặn vòng `M → Movie`), **Sticky BIG 6 Home** (`STBY` + icon thẻ SD gọn gàng, bấm Thùng rác / `MENU` đóng tự trả về BIG 6), **Tab 7 Native trong `MenuA7C2`**, **8 preset LCD Tint / WB khử ám xanh**, và **tự lưu cấu hình `A:/ABAYCINE/settings.bin`** ra thẻ SD!
 
 | ✨ Những gì bạn có trên Sony α7C FW 2.03 (Đã kiểm chứng trên máy thật) | Điểm nổi bật |
 | :--- | :--- |

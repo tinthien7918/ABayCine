@@ -42,6 +42,7 @@
 #define FN_WS_CREATE_LAYER  (LIBOBJ_REF_BASE + 0x0061723du)
 #define FN_WS_GET_LAYER     (LIBOBJ_REF_BASE + 0x00618d49u)
 #define FN_WS_DESTROY_LAYER (LIBOBJ_REF_BASE + 0x00618d67u)
+#define FN_WGT_LOOKUP       (LIBOBJ_REF_BASE + 0x005f05efu) /* Widget lookup (detects live Sony Menu) */
 #define FN_LABEL_DTOR       (LIBOBJ_REF_BASE + 0x00116411u)
 #define FN_PANEL_DTOR       (LIBOBJ_REF_BASE + 0x001641e1u)
 #define FN_WIDGET_DTOR      (LIBOBJ_REF_BASE + 0x0061385du)
@@ -76,6 +77,8 @@
 #define FN_VDFCH_CTOR       (LIBOBJ_REF_BASE + 0x00109ef0u) /* ARM PLT */
 #define FN_VDFCH_DTOR       (LIBOBJ_REF_BASE + 0x0010b75cu) /* ARM PLT */
 #define FN_VDFCH_SET_PCOLOR (LIBOBJ_REF_BASE + 0x0010f854u) /* ARM PLT */
+#define FN_VDFCH_SET_YUV    (LIBOBJ_REF_BASE + 0x0010b594u) /* ARM PLT: VdfCh::setYUVLayout */
+#define FN_VDFCH_GET_YUV    (LIBOBJ_REF_BASE + 0x0010f660u) /* ARM PLT: VdfCh::getYuvLayout */
 #define FN_VDF_PCOLOR_CTOR  (LIBOBJ_REF_BASE + 0x003a7af1u) /* Thumb */
 
 /* Verified FW 2.03 GPU Bitmap / GEN_CacheInsImg API (for Ghost Overlay & Preview) */

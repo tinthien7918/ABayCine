@@ -226,6 +226,8 @@ struct cine_app {
     volatile uint32_t big6_return_pending; /* 1 while inside Sony native ISO/WB/Shutter view */
     volatile uint32_t big6_open_ms;        /* timestamp when Sony native view was opened */
     volatile uint32_t big6_reopen_at_ms;   /* non-zero: reopen BIG 6 at this timestamp */
+    volatile uint8_t  big6_menu_watch;     /* 0=idle, 1=wait Sony Menu open, 2=watch Sony Menu close -> return BIG 6 */
+    uint32_t          big6_menu_t0;        /* timeout base for big6_menu_watch==1 */
     volatile uint32_t last_key_id; /* Live hex key detector */
     int32_t  opt_hold_trash;   /* 1 = Short-press Trash opens Cine Menu */
     int32_t  opt_swipe_picker; /* 1 = Swipe Left opens LookPicker */
@@ -290,14 +292,28 @@ struct cine_app {
     int32_t  dbl_bmp_visible;
     uint8_t  dbl_bmp_wgt[640] __attribute__((aligned(8)));
 
-    /* ---------------- Hardware LCD False Color (VPH 0xF3445000) ---------------- */
-    int32_t   fc_mode;          /* 0=OFF, 1=Rec.709, 2=S-Log3, 3=Atomos, 4=Skin */
+    /* ---------------- Hardware LCD False Color & Tint (VPH 0xF3445000) ---------------- */
+    int32_t   fc_mode;          /* 0=OFF, 1=Rec.709, 2=S-Log3, 3=Atomos, 4=Skin, 5..7=Mon LUT */
+    int32_t   lcd_tint_mode;    /* 0=STOCK, 1..7=LCD WB/Tint compensation (shared VPH owner!) */
     int32_t   fc_bak_valid;     /* 1 if stock LCD chroma + LUT backed up */
     int32_t   fc_paused;        /* 1 while auto-paused in Sony Menu / ABayCine Menu / Playback */
     uintptr_t fc_panel_va;      /* mmap2 VA of 0xF3445000 */
     uint32_t  fc_last_ms;       /* watcher tick throttle */
     uint32_t  fc_bak_yc[4];     /* backup of 0xF344512C..0xF3445138 */
     uint32_t  fc_bak_lut[3][17];/* backup of 0xF3445400/450/4A0 */
+
+    /* ---------------- Hardware LCD Anamorphic Desqueeze (VdfCh target=1) ---------------- */
+    int32_t   ana_mode;         /* 0=OFF, 1=1.33x, 2=1.5x, 3=1.6x */
+    int32_t   ana_paused;       /* 1 while paused in Playback */
+    int32_t   ana_bak_valid;    /* 1 if stock 40-byte VdfCh LCD layout backed up */
+    uint32_t  ana_last_ms;      /* watcher tick throttle */
+    uint8_t   ana_bak[40];      /* backup of VDF_PRM_INPUT_GET_YUV_LAYOUT_COMP */
+
+    /* ---------------- SD Settings Persistence (A:/ABAYCINE/settings.bin) ---------------- */
+    uint8_t   settings_loaded;  /* 1 after boot-time auto-load attempted */
+    uint8_t   settings_dirty;   /* 1 = pending debounced write to settings.bin */
+    uint32_t  settings_dirty_ms;
+    uint32_t  attach_ms;        /* attach timestamp (wait ~600ms before first SD load) */
 
     /* ---------------- Open Gate 3:2 libmpr.so tkhd File Tag Hook + Auto-Reload ---------------- */
     int32_t   og_tkhd_hooked;   /* 1 if libmpr.so tkhd serializer hooked */
@@ -306,7 +322,11 @@ struct cine_app {
     int32_t   og_reload_stage;  /* 0=IDLE, 1=SEND_PLAY, 2=WAIT_PLAY, 3=SEND_HALF, 4=VERIFY */
     uint32_t  og_reload_t0;     /* start timestamp for 2.5s safety timeout */
     uint32_t  og_reload_next_ms;/* next step timestamp */
-    uint8_t   cine_reload_pending; /* 1 = run one-shot Playback->Half-Shutter reload when Cine Menu closes */
+    uint8_t   cine_reload_pending;     /* 1 = run one-shot Playback->Half-Shutter reload when Cine Menu closes */
+    uint8_t   cine_422_reload_pending; /* 1 = run in-Movie Still->Movie Table A reload when Cine Menu closes */
+    int32_t   mov_reload_stage;        /* 0=IDLE, 1=OPEN_STILL, 2=REOPEN_MOVIE */
+    uint32_t  mov_reload_t0;
+    uint32_t  mov_reload_next_ms;
     int32_t   tel_rem_min;      /* BIG 6 remaining recording time in minutes (-1 = unknown) */
     uint32_t  tel_sd_last_ms;   /* statfs64 throttle (~3000ms) */
     uint8_t   lp_fav[LP_TOTAL_ITEMS]; /* 1 = Starred favorite LUT slot (persisted to SD) */
@@ -381,14 +401,22 @@ int  cine_tel_still_busy(struct cine_app *app);
 void cine_tel_trigger_shutter(struct cine_app *app);
 void cine_tel_stop_shutter(struct cine_app *app);
 void cine_tel_apply_ee_fps(struct cine_app *app);
+int  cine_tel_in_movie_mode(struct cine_app *app);
+void cine_tel_reopen_rec_view(struct cine_app *app);
 
 void cine_fc_set_mode(struct cine_app *app, int mode);
+void cine_fc_set_tint(struct cine_app *app, int tint);
 void cine_fc_tick(struct cine_app *app);
 void cine_fc_render_legend(const struct cine_app *app, struct ui_ctx *ui);
+
+void cine_ana_set_mode(struct cine_app *app, int mode);
+void cine_ana_tick(struct cine_app *app);
 
 void cine_push_native_key(struct cine_app *app, uint32_t event_id);
 void cine_lp_save_recipes(struct cine_app *app);
 void cine_lp_load_recipes(struct cine_app *app);
+void cine_settings_save(struct cine_app *app);
+void cine_settings_load(struct cine_app *app);
 
 int  cine_ogtag_install(struct cine_app *app);
 

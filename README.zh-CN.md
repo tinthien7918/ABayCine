@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_下载_v4.8.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.8.0" height="34" />
+    <img src="https://img.shields.io/badge/⬇_下载_v4.9.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.9.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,8 +51,8 @@
 </div>
 
 > [!TIP]
-> **🚀 全新正式版 — [`v4.8.0 (Latest · 实机验证通过)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> 已在 Sony α7C FW 2.03 实机验证：**Open Gate 3:2 自动重载传感器**、**伪色打开菜单自动暂停**、**Movie NR Off**、**`MenuA7C2 v5.0`（中/英/越三语）**、**BIG 6 实时剩余录制时间（按 100M/150M/200M 自动折算）**、**SD 卡保存 10 轴 LUT 配方**、**GPU 阴影缓存**与**机内卸载 Auto-Boot**，全面支持 Windows 与 macOS！
+> **🚀 全新正式版 — [`v4.9.0 (Latest · 实机验证通过)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> 已在 Sony α7C FW 2.03 实机验证：**VPH 硬件级 LCD 变形镜头反挤压（`1.33× / 1.5× / 1.6×`）**、**视频模式下 `4:2:2` / 码率 / 反挤压自动重载**（无需切换模式盘，彻底告别紫色花屏）、**Sticky BIG 6 主界面**（`STBY` + 索尼风格 SD 卡图标，关闭菜单自动返回 BIG 6）、**`MenuA7C2` 原生第 7 标签页**、**8 档 LCD 偏色校准（Tint/WB）**与 **SD 卡配置持久化（`A:/ABAYCINE/settings.bin`）**！
 
 > *注：作者本人不懂中文，本中文文档通过 AI 翻译工具整理，如有措辞不够自然之处敬请谅解，非常欢迎提交 PR 协助润色！*
 

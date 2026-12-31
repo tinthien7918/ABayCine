@@ -100,7 +100,7 @@ def build_one(lang: str) -> Path:
     elif lang == "zh":
         cflags.append("-DCINE_LANG_ZH=1")
 
-    c_files = ["ui_cine.c", "cine_telemetry.c", "cine_falsecolor.c", "cine_ogtag.c", "cine_rlcd60.c", "cine_focus.c", "cine_menu.c", "cine_lookpicker.c", "cine_double.c", "main.c"]
+    c_files = ["ui_cine.c", "cine_telemetry.c", "cine_falsecolor.c", "cine_anamorphic.c", "cine_ogtag.c", "cine_rlcd60.c", "cine_focus.c", "cine_menu.c", "cine_lookpicker.c", "cine_double.c", "main.c"]
     objs: list[str] = []
     for cf in c_files:
         obj_rel = f"build/_work_{lang}/{Path(cf).stem}.o"

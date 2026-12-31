@@ -242,6 +242,7 @@ struct a7c2_state {
     int32_t  in_sub;          /* 0 = normal, 1 = waiting 70ms to see popup vs sub-screen, 2 = hidden for sub-screen */
     uint32_t sub_enter_ms;
     uint32_t sub_orig_val;
+    uint32_t sub_orig_name;
     int32_t  page_scroll;
     int32_t  pressed_hit;
     uint32_t touching;
@@ -407,6 +408,11 @@ static const char *get_real_group_name(uint32_t tab1, uint32_t page0, char *fb) 
     if (tab1 == 6u) {
         fb[0] = 'M'; fb[1] = 'y'; fb[2] = ' '; fb[3] = 'M'; fb[4] = 'e'; fb[5] = 'n'; fb[6] = 'u'; fb[7] = ' ';
         fb[8] = (char)('1' + (page0 < 9u ? page0 : 8u)); fb[9] = '\0';
+        return fb;
+    }
+    if (tab1 == 7u) {
+        fb[0] = 'A'; fb[1] = 'B'; fb[2] = 'a'; fb[3] = 'y'; fb[4] = 'C'; fb[5] = 'i'; fb[6] = 'n'; fb[7] = 'e';
+        fb[8] = ' '; fb[9] = (char)('1' + (page0 < 9u ? page0 : 8u)); fb[10] = '\0';
         return fb;
     }
     fb[0] = 'P'; fb[1] = 'a'; fb[2] = 'g'; fb[3] = 'e'; fb[4] = ' ';
@@ -1150,7 +1156,8 @@ static void a7c2_tick(void *self) {
     if (s->in_sub == SUB_WAIT) {
         uint32_t btn = menu + 0x9350u + (s->last_row > 0u ? (s->last_row - 1u) : 0u) * 0x1118u;
         uint32_t val = ((get_u32_fn)FN_LABEL_GET_RESID)((void *)(btn + 0xb60u));
-        if (mode == 2u || val != s->sub_orig_val) {
+        uint32_t nam = ((get_u32_fn)FN_LABEL_GET_RESID)((void *)(btn + 0x7c8u));
+        if (mode == 2u || val != s->sub_orig_val || nam != s->sub_orig_name) {
             s->in_sub = SUB_NONE;
             s->last_row = 0u;
             q_flush(s);                 /* bo phim bam trong luc cho */
@@ -1204,11 +1211,6 @@ static void a7c2_tick(void *self) {
     unsigned tabs = rd32(root, 8u), tab_sel = 0u;
     if (tabs < 1u || tabs > A7C2_MAX_TABS ||
         selected_index(root, &tab_sel) != 1 || tab_sel < 1u || tab_sel > tabs) {
-        a7c2_set_visible(s, 0u, 0);
-        return;
-    }
-
-    if (tab_sel == 7u) {
         a7c2_set_visible(s, 0u, 0);
         return;
     }
@@ -1332,7 +1334,6 @@ static void a7c2_tick(void *self) {
                     *(volatile uint8_t *)(menu + 0x1d8u) = 0u;
                     if (set_selected_index(root, tgt) == 1) {
                         sync_refresh_full(menu);
-                        if (tgt == 7u) { a7c2_set_visible(s, 0u, 0); return; }
                         s->last_tab = 0u;
                     }
                 }
@@ -1361,6 +1362,7 @@ static void a7c2_tick(void *self) {
             } else {
                 uint32_t btn = menu + 0x9350u + (row_sel > 0u ? (row_sel - 1u) : 0u) * 0x1118u;
                 s->sub_orig_val = ((get_u32_fn)FN_LABEL_GET_RESID)((void *)(btn + 0xb60u));
+                s->sub_orig_name = ((get_u32_fn)FN_LABEL_GET_RESID)((void *)(btn + 0x7c8u));
                 s->sub_enter_ms = now;
                 s->last_row = row_sel;
                 s->in_sub = SUB_WAIT;
@@ -1427,7 +1429,6 @@ static void a7c2_tick(void *self) {
                             *(volatile uint8_t *)(menu + 0x1d8u) = 0u;
                             if (tgt == tab_sel || set_selected_index(root, tgt) == 1) sync_refresh_full(menu);
                         }
-                        if (tgt == 7u) { a7c2_set_visible(s, 0u, 0); return; }
                         s->page_scroll = 0;
                         s->last_tab = 0u;
                         return;
@@ -1524,7 +1525,6 @@ static void a7c2_tick(void *self) {
                             *(volatile uint8_t *)(menu + 0x1d8u) = 0u;
                             if (tgt == tab_sel || set_selected_index(root, tgt) == 1) sync_refresh_full(menu);
                         }
-                        if (tgt == 7u) { a7c2_set_visible(s, 0u, 0); return; }
                         s->page_scroll = 0;
                         s->last_tab = 0u;
                         return;
@@ -1551,6 +1551,7 @@ static void a7c2_tick(void *self) {
                     }
                     uint32_t btn = menu + 0x9350u + r * 0x1118u;
                     s->sub_orig_val = ((get_u32_fn)FN_LABEL_GET_RESID)((void *)(btn + 0xb60u));
+                    s->sub_orig_name = ((get_u32_fn)FN_LABEL_GET_RESID)((void *)(btn + 0x7c8u));
                     s->sub_enter_ms = now;
                     s->last_row = r + 1u;
                     s->in_sub = SUB_WAIT;

@@ -37,9 +37,9 @@
 #define CM_ITEM_H       62
 #define CM_ITEM_GAP     8
 #define CM_ITEMS_PER_TAB 4
-static inline int tab_item_count(int tab) { return (tab == CM_TAB_CINE || tab == CM_TAB_SYSTEM) ? 5 : CM_ITEMS_PER_TAB; }
-static inline int tab_item_h(int tab)     { return (tab == CM_TAB_CINE || tab == CM_TAB_SYSTEM) ? 50 : CM_ITEM_H; }
-static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_CINE || tab == CM_TAB_SYSTEM) ? 6 : CM_ITEM_GAP; }
+static inline int tab_item_count(int tab) { return (tab == CM_TAB_PHOTO) ? CM_ITEMS_PER_TAB : 5; }
+static inline int tab_item_h(int tab)     { return (tab == CM_TAB_PHOTO) ? CM_ITEM_H : 50; }
+static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_PHOTO) ? CM_ITEM_GAP : 6; }
 
 #define CM_FOOTER_LINE_Y 424
 
@@ -145,6 +145,8 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
                 app->active_view = CINE_VIEW_BIG6;
                 app->cm_item = -1; /* Clean VENICE look with no focus box until D-pad pressed */
             }
+        } else {
+            cine_ana_set_mode(app, (app->ana_mode + 1) % 4);
         }
     } else if (tab == CM_TAB_LOOK) {
         if (item == 0) {
@@ -170,17 +172,21 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             }
         } else if (item == 3) {
             cine_fc_set_mode(app, (app->fc_mode + 1) % 8);
+        } else {
+            cine_fc_set_tint(app, (app->lcd_tint_mode + 1) % 8);
         }
     } else if (tab == CM_TAB_CINE) {
         if (item == 0) {
             if (!app->tel_is_rec) {
                 app->venc_bitrate = (app->venc_bitrate + 1) % 3;
                 (void)venc_send_cmd('B', (char)('0' + app->venc_bitrate));
+                app->cine_422_reload_pending = 1u;
             }
         } else if (item == 1) {
             if (!app->tel_is_rec) {
                 app->venc_422 = (app->venc_422 + 1) % 3;
                 (void)venc_send_cmd('C', (char)('0' + app->venc_422));
+                app->cine_422_reload_pending = 1u;
             }
         } else if (item == 2) {
             app->rec_lock_mode = (app->rec_lock_mode + 1) % 4;
@@ -224,6 +230,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->opt_swipe_menu = !app->opt_swipe_menu;
         } else if (item == 3) {
             int had_og = (app->venc_opengate != 0);
+            int had_mov = (app->venc_422 != 0 || app->venc_bitrate != 0);
             app->venc_bitrate = 0;
             app->venc_422 = 0;
             app->venc_opengate = 0;
@@ -231,12 +238,15 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->rec_lock_mode = 0;
             app->sys_uninst_confirm = 0;
             cine_tel_release_locks(app);
+            app->lcd_tint_mode = 0;
             cine_fc_set_mode(app, 0);
+            cine_ana_set_mode(app, 0);
             cine_fb_stop(app);
             (void)venc_send_cmd('G', '0');
             (void)venc_send_cmd('B', '0');
             (void)venc_send_cmd('C', '0');
             (void)venc_send_cmd('N', '0');
+            if (had_mov && !app->tel_is_rec) app->cine_422_reload_pending = 1u;
             if (had_og && !app->tel_is_rec) app->cine_reload_pending = 1u;
             app->frame_guide = GUIDE_OFF;
             app->center_mark = 0;
@@ -251,12 +261,14 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             }
         }
     }
+    app->settings_dirty = 1u;
+    app->settings_dirty_ms = cine_now_ms();
     app->dirty = 1u;
 }
 
 void cine_menu_handle_key(struct cine_app *app, uint32_t key) {
     if (key == KEY_MENU_PRESS) {
-        app->active_view = CINE_VIEW_NONE;
+        app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
         app->dirty = 1u;
         return;
     }
@@ -274,7 +286,7 @@ void cine_menu_handle_key(struct cine_app *app, uint32_t key) {
             app->cm_focus_col = 1;
             app->dirty = 1u;
         } else if (key == KEY_LEFT_PRESS) {
-            app->active_view = CINE_VIEW_NONE;
+            app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
             app->dirty = 1u;
         }
     } else {
@@ -300,7 +312,7 @@ void cine_menu_handle_touch(struct cine_app *app, int x, int y, int pressed) {
 
     if (!ui_in_rect(x, y, CM_X, CM_Y, CM_W, CM_H) ||
         ui_in_rect(x, y, CM_CLOSE_X, CM_CLOSE_Y, CM_CLOSE_W, CM_CLOSE_H)) {
-        app->active_view = CINE_VIEW_NONE;
+        app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
         app->dirty = 1u;
         return;
     }
@@ -394,13 +406,20 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             else if (app->center_mark == 2) mk = "CORNERS";
             else if (app->center_mark == 3) mk = "BOTH";
             (void)cine_str_append(val_buf, 0, val_cap, mk);
-        } else {
+        } else if (item == 3) {
             *out_name = L_HUD_CINEMA;
             const char *hm = "OFF";
             if (app->rec_tally == 1) hm = "BIG 6 HOME";
             else if (app->rec_tally == 2) hm = "MINI HUD";
             else if (app->rec_tally == 3) hm = "TALLY";
             (void)cine_str_append(val_buf, 0, val_cap, hm);
+        } else {
+            *out_name = L_HUD_DESQ;
+            const char *dm = "OFF";
+            if (app->ana_mode == 1) dm = "1.33x";
+            else if (app->ana_mode == 2) dm = "1.5x";
+            else if (app->ana_mode == 3) dm = "1.6x";
+            (void)cine_str_append(val_buf, 0, val_cap, dm);
         }
     } else if (tab == CM_TAB_LOOK) {
         if (item == 0) {
@@ -417,7 +436,7 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             *out_name = L_LOOK_AB;
             (void)cine_str_append(val_buf, 0, val_cap,
                 (app->lp_sel == 0) ? "STOCK" : (app->lp_ab_orig ? "ORIG" : "LUT ON"));
-        } else {
+        } else if (item == 3) {
             *out_name = L_LOOK_LCD;
             const char *fm = "OFF";
             if (app->fc_mode == 1) fm = "FC REC.709";
@@ -428,6 +447,17 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             else if (app->fc_mode == 6) fm = "SLOG3 CINE";
             else if (app->fc_mode == 7) fm = "HLG 709";
             (void)cine_str_append(val_buf, 0, val_cap, fm);
+        } else {
+            *out_name = L_LOOK_TINT;
+            const char *tl = "STOCK";
+            if (app->lcd_tint_mode == 1) tl = "MAG +1";
+            else if (app->lcd_tint_mode == 2) tl = "MAG +2";
+            else if (app->lcd_tint_mode == 3) tl = "WARM +1";
+            else if (app->lcd_tint_mode == 4) tl = "WARM +2";
+            else if (app->lcd_tint_mode == 5) tl = "COOL -1";
+            else if (app->lcd_tint_mode == 6) tl = "COOL -2";
+            else if (app->lcd_tint_mode == 7) tl = "GOLD FIX";
+            (void)cine_str_append(val_buf, 0, val_cap, tl);
         }
     } else if (tab == CM_TAB_CINE) {
         if (item == 0) {
@@ -498,7 +528,8 @@ static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
         if (item == 0) return app->frame_guide != GUIDE_OFF;
         if (item == 1) return app->matte_dim != 0;
         if (item == 2) return app->center_mark != 0;
-        return app->rec_tally != 0;
+        if (item == 3) return app->rec_tally != 0;
+        return app->ana_mode != 0;
     }
     if (tab == CM_TAB_LOOK) {
         int lut_on = (app->lp_sel > 0 && !app->lp_ab_orig);
@@ -509,7 +540,8 @@ static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
                    app->slot_adj[slot].strength10 > 0u;
         }
         if (item == 2) return lut_on;
-        return app->fc_mode != 0;
+        if (item == 3) return app->fc_mode != 0;
+        return app->lcd_tint_mode != 0;
     }
     if (tab == CM_TAB_CINE) {
         if (item == 0) return app->venc_bitrate != 0;
@@ -555,7 +587,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_X + 16, CM_Y + 14, 3, 20, kMenuGold, 0, 0);
     ui_text(ui, CM_X + 28, CM_Y + 10, 150, 28, "ABAYCINE",
             kMenuWhite, HALIGN_LEFT, 0.86f);
-    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.8.0",
+    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.9.0",
             kMenuSlate, HALIGN_LEFT, 0.62f);
 
     char badge[36];
@@ -642,12 +674,12 @@ void cine_menu_render(struct cine_app *app) {
                 HALIGN_CENTER, 0.70f);
     }
 
-    /* 6. Clean footer key hints (or 4:2:2 buffer-reload reminder in CINE tab) */
+    /* 6. Clean footer key hints (or 4:2:2 auto-reload status in CINE tab) */
     ui_rect(ui, CM_PANEL_X + 6, CM_FOOTER_LINE_Y, CM_PANEL_W - 12, 1,
             kMenuHairline, 0, 0);
-    int show_422_tip = (app->cm_tab == CM_TAB_CINE && app->venc_422 > 0);
+    int show_422_tip = (app->cm_tab == CM_TAB_CINE && app->cine_422_reload_pending != 0u);
     const char *hint = show_422_tip
-        ? "4:2:2: Turn dial M->Movie or 24p<->30p once"
+        ? "4:2:2 / Bitrate: Auto-reloads ISP on close"
         : ((app->cm_focus_col == 0) ? L_HINT_RAIL : L_HINT_ITEM);
     ui_text(ui, CM_PANEL_X + 6, CM_FOOTER_LINE_Y + 4, CM_PANEL_W - 12, 30,
             hint, show_422_tip ? kMenuGold : kMenuSlate, HALIGN_CENTER, 0.62f);
@@ -944,13 +976,13 @@ void cine_big6_render(struct cine_app *app) {
         ? CINE_COL_RED : CINE_COL_TEXT_WHITE;
     ui_text(ui, 440, 150, 180, 30, bat_buf, bat_col, HALIGN_RIGHT, 0.86f);
 
-    /* Middle Rows: Stby (neon green) / REC (red) + Remaining SD Rec Time cleanly under Stby */
-    ui_text(ui, 32, 212, 110, 38, app->tel_is_rec ? "REC" : "Stby",
+    /* Middle Rows: STBY (neon green) / REC (red) + Sony-style SD icon + Remaining Time under STBY */
+    ui_text(ui, 32, 212, 118, 38, app->tel_is_rec ? "REC" : "STBY",
             app->tel_is_rec ? CINE_COL_RED : COL_NEON_GRN, HALIGN_LEFT, 0.96f);
 
     if (app->tel_rem_min >= 0) {
-        char rem_buf[20];
-        int rp = cine_str_append(rem_buf, 0, sizeof(rem_buf), "Rem ");
+        char rem_buf[16];
+        int rp = 0;
         int rh = app->tel_rem_min / 60;
         int rm = app->tel_rem_min % 60;
         if (rh > 0) {
@@ -965,7 +997,13 @@ void cine_big6_render(struct cine_app *app) {
         }
         const unsigned char *rem_col = (app->tel_rem_min < 3) ? CINE_COL_RED
                                      : (app->tel_rem_min < 10) ? CINE_COL_AMBER : COL_FX6_DIM;
-        ui_text(ui, 32, 254, 130, 26, rem_buf, rem_col, HALIGN_LEFT, 0.72f);
+        /* Crisp Sony-style SD card icon (14x18 with chamfered top-right corner + 2 pin notches) */
+        ui_rect(ui, 34, 258, 10,  4, rem_col,     0, 0);
+        ui_rect(ui, 34, 262, 14, 14, rem_col,     0, 0);
+        ui_rect(ui, 36, 264, 10, 10, COL_VEN_MID, 0, 0);
+        ui_rect(ui, 37, 259,  2,  3, COL_VEN_MID, 0, 0);
+        ui_rect(ui, 41, 259,  2,  3, COL_VEN_MID, 0, 0);
+        ui_text(ui, 54, 254, 110, 26, rem_buf, rem_col, HALIGN_LEFT, 0.72f);
     }
 
     const char *fps_s = "";

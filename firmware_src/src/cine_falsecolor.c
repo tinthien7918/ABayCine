@@ -160,28 +160,54 @@ static const uint16_t kMonMap[3][17] = {
       224u, 236u, 245u, 252u, 255u, 256u },
 };
 
+/* 8 LCD Tint / White Balance compensation presets (fixed-point /256 RGB gains).
+ * Shared VPH 0xF3445000 owner with False Color & Monitor LUT (0% file/HDMI impact). */
+static const uint16_t kTintGain[8][3] = {
+    { 256u, 256u, 256u }, /* 0: STOCK (Neutral) */
+    { 256u, 240u, 256u }, /* 1: MAG +1 (Anti-green LCD cast) */
+    { 256u, 224u, 256u }, /* 2: MAG +2 (Strong anti-green) */
+    { 256u, 248u, 234u }, /* 3: WARM +1 */
+    { 256u, 240u, 214u }, /* 4: WARM +2 */
+    { 238u, 248u, 256u }, /* 5: COOL -1 */
+    { 218u, 240u, 256u }, /* 6: COOL -2 */
+    { 256u, 236u, 240u }, /* 7: GOLD FIX (Anti-green + warm skin) */
+};
+
 static uint32_t fc_eval_mon_knot(const struct cine_app *app, int c, int lut_idx, int k) {
-    if (k >= 16) return fc_get_bak_knot(app, c, k); /* Preserve stock 100%..200% headroom */
-    uint32_t pos = (uint32_t)kMonMap[lut_idx][k];   /* 0..256 = knot 0.0 .. 16.0 */
-    int k0 = (int)(pos >> 4);
-    uint32_t frac = pos & 15u;
-    uint32_t v0 = fc_get_bak_knot(app, c, k0);
-    if (frac == 0u || k0 >= 16) return v0;
-    uint32_t v1 = fc_get_bak_knot(app, c, k0 + 1);
-    int32_t diff = (int32_t)v1 - (int32_t)v0;
-    int32_t val = (int32_t)v0 + ((diff * (int32_t)frac + 8) >> 4);
-    if (val < 0) val = 0;
-    if (val > 2047) val = 2047;
-    return (uint32_t)val;
+    uint32_t val;
+    if (lut_idx < 0 || k >= 16) {
+        val = fc_get_bak_knot(app, c, k);
+    } else {
+        uint32_t pos = (uint32_t)kMonMap[lut_idx][k];   /* 0..256 = knot 0.0 .. 16.0 */
+        int k0 = (int)(pos >> 4);
+        uint32_t frac = pos & 15u;
+        uint32_t v0 = fc_get_bak_knot(app, c, k0);
+        if (frac == 0u || k0 >= 16) {
+            val = v0;
+        } else {
+            uint32_t v1 = fc_get_bak_knot(app, c, k0 + 1);
+            int32_t diff = (int32_t)v1 - (int32_t)v0;
+            int32_t iv = (int32_t)v0 + ((diff * (int32_t)frac + 8) >> 4);
+            if (iv < 0) iv = 0;
+            if (iv > 2047) iv = 2047;
+            val = (uint32_t)iv;
+        }
+    }
+    int tm = app->lcd_tint_mode;
+    if (tm > 0 && tm < 8) {
+        val = (val * (uint32_t)kTintGain[tm][c] + 128u) >> 8;
+        if (val > 2047u) val = 2047u;
+    }
+    return val;
 }
 
 static void fc_write_monitor_lut(struct cine_app *app, int lut_idx) {
-    if (!app->fc_panel_va || lut_idx < 0 || lut_idx >= 3) return;
+    if (!app->fc_panel_va || lut_idx < -1 || lut_idx >= 3) return;
     /* Keep FULL COLOR: restore stock VPH chroma corrector */
     volatile uint32_t *yc = (volatile uint32_t *)(app->fc_panel_va + FC_YC_OFF);
     for (int i = 0; i < 4; i++) yc[i] = app->fc_bak_yc[i];
 
-    /* Write composed 33-knot 1D display tone curve into R, G, B panel LUTs */
+    /* Write composed 33-knot 1D display tone curve (+ optional LCD Tint gain) into R, G, B panel LUTs */
     for (int c = 0; c < 3; c++) {
         volatile uint32_t *lut = (volatile uint32_t *)(app->fc_panel_va + kLutChOff[c]);
         for (int w = 0; w < 17; w++) {
@@ -200,6 +226,16 @@ static void fc_write_monitor_lut(struct cine_app *app, int lut_idx) {
     __sync_synchronize();
 }
 
+static void fc_apply_active(struct cine_app *app) {
+    if (app->fc_mode >= 1 && app->fc_mode <= 4) {
+        fc_write_palette(app, app->fc_mode - 1);
+    } else if (app->fc_mode >= 5 && app->fc_mode <= 7) {
+        fc_write_monitor_lut(app, app->fc_mode - 5);
+    } else if (app->lcd_tint_mode > 0) {
+        fc_write_monitor_lut(app, -1);
+    }
+}
+
 static void fc_restore_stock(struct cine_app *app) {
     if (!app->fc_bak_valid) return;
     if (!fc_map_panel(app)) return;
@@ -213,11 +249,9 @@ static void fc_restore_stock(struct cine_app *app) {
     __sync_synchronize();
 }
 
-void cine_fc_set_mode(struct cine_app *app, int mode) {
-    if (mode < 0 || mode > 7) mode = 0;
-    app->fc_mode = mode;
+static void fc_sync_vph(struct cine_app *app) {
     app->fc_paused = 0;
-    if (mode == 0) {
+    if (app->fc_mode == 0 && app->lcd_tint_mode == 0) {
         fc_restore_stock(app);
         fc_unmap_panel(app);
         app->fc_bak_valid = 0;
@@ -225,6 +259,7 @@ void cine_fc_set_mode(struct cine_app *app, int mode) {
     }
     if (!fc_map_panel(app)) {
         app->fc_mode = 0;
+        app->lcd_tint_mode = 0;
         return;
     }
     if (!app->fc_bak_valid) {
@@ -240,16 +275,26 @@ void cine_fc_set_mode(struct cine_app *app, int mode) {
     if (app->playback_active || app->hud_suppressed || app->active_view != CINE_VIEW_NONE) {
         fc_restore_stock(app);
         app->fc_paused = 1;
-    } else if (mode <= 4) {
-        fc_write_palette(app, mode - 1);
     } else {
-        fc_write_monitor_lut(app, mode - 5);
+        fc_apply_active(app);
     }
     app->fc_last_ms = cine_now_ms();
 }
 
+void cine_fc_set_mode(struct cine_app *app, int mode) {
+    if (mode < 0 || mode > 7) mode = 0;
+    app->fc_mode = mode;
+    fc_sync_vph(app);
+}
+
+void cine_fc_set_tint(struct cine_app *app, int tint) {
+    if (tint < 0 || tint > 7) tint = 0;
+    app->lcd_tint_mode = tint;
+    fc_sync_vph(app);
+}
+
 void cine_fc_tick(struct cine_app *app) {
-    if (app->fc_mode <= 0 || !app->fc_panel_va || !app->fc_bak_valid) return;
+    if ((app->fc_mode <= 0 && app->lcd_tint_mode <= 0) || !app->fc_panel_va || !app->fc_bak_valid) return;
 
     /* Instant auto-pause when Sony Menu, ABayCine Menu, or Playback is active (zero menu color bleed!) */
     int should_pause = (app->playback_active != 0u ||
@@ -264,8 +309,7 @@ void cine_fc_tick(struct cine_app *app) {
     }
     if (app->fc_paused) {
         app->fc_paused = 0;
-        if (app->fc_mode <= 4) fc_write_palette(app, app->fc_mode - 1);
-        else fc_write_monitor_lut(app, app->fc_mode - 5);
+        fc_apply_active(app);
         app->fc_last_ms = cine_now_ms();
         return;
     }
@@ -275,16 +319,17 @@ void cine_fc_tick(struct cine_app *app) {
     app->fc_last_ms = now;
 
     /* If Sony reprogrammed the LCD (e.g. after EVF switch or menu/playback), re-apply instantly */
-    if (app->fc_mode <= 4) {
+    if (app->fc_mode >= 1 && app->fc_mode <= 4) {
         volatile uint32_t *yc = (volatile uint32_t *)(app->fc_panel_va + FC_YC_OFF);
         if (yc[0] != 0u || yc[1] != 0u) {
             fc_write_palette(app, app->fc_mode - 1);
         }
     } else {
-        volatile uint32_t *lut0 = (volatile uint32_t *)(app->fc_panel_va + FC_LUT_CH0_OFF);
-        uint32_t want = fc_eval_mon_knot(app, 0, app->fc_mode - 5, 8);
-        if ((lut0[4] & 0x7ffu) != want) {
-            fc_write_monitor_lut(app, app->fc_mode - 5);
+        int lidx = (app->fc_mode >= 5 && app->fc_mode <= 7) ? (app->fc_mode - 5) : -1;
+        volatile uint32_t *lut1 = (volatile uint32_t *)(app->fc_panel_va + FC_LUT_CH1_OFF);
+        uint32_t want = fc_eval_mon_knot(app, 1, lidx, 8);
+        if ((lut1[4] & 0x7ffu) != want) {
+            fc_write_monitor_lut(app, lidx);
         }
     }
 }

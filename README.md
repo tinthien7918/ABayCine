@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Download_v4.8.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.8.0" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Download_v4.9.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.9.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,8 +51,8 @@
 </div>
 
 > [!TIP]
-> **🚀 NEW STABLE RELEASE — [`v4.8.0 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> Real-camera verified on Sony α7C FW 2.03: **Open Gate 3:2 auto-reload**, **False Color menu auto-pause**, **Movie NR Off**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **BIG 6 live Remaining Rec Time (auto-scaled 100M/150M/200M)**, **SD 10-Axis LUT Recipes**, **GPU Shadow Cache**, and **In-Camera Uninstall Auto-Boot** — now with Windows & macOS builds!
+> **🚀 NEW STABLE RELEASE — [`v4.9.0 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Real-camera verified on Sony α7C FW 2.03: **Hardware Rear LCD Anamorphic Desqueeze (`1.33× / 1.5× / 1.6×`)** via RTOS VPH, **Auto-Reload `4:2:2` / `Bitrate` / `Desqueeze` inside Movie mode** (no dial turn, 0% purple glitch), **Sticky BIG 6 Home** (`STBY` + Sony-style SD card icon, returns cleanly from Trash/MENU), **Native Tab 7 in `MenuA7C2`**, **8-preset LCD Tint / WB Compensation**, and **SD Settings Persistence (`A:/ABAYCINE/settings.bin`)**!
 
 | ✨ What You Get on Sony α7C FW 2.03 (Hardware-Verified) | Highlights |
 | :--- | :--- |
