@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Download_v4.7.1_(.EXE)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.7.1" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Download_v4.8.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.8.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -50,10 +50,9 @@
 
 </div>
 
-> [!CAUTION]
-> **🧪 NEW EXPERIMENTAL BETA — [`v4.8.0-pre4`](https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre4) (LOOKING FOR TESTERS · NOT YET TESTED ON CAMERA BY AUTHOR)**  
-> Includes **4K 200M 4:2:2 CPB 416 Mbit glitch fix**, **Open Gate automatic sensor reload**, **False Color menu auto-pause**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **Movie NR Off**, and **GPU Shadow Cache**.  
-> **Please test in Pure-RAM mode ONLY** (`5s battery pull` restores 100% stock). Author will run full real-camera verification on **Wednesday night** before promoting to `Latest` — for daily use, stay on [`v4.7.1 (Latest)`](https://github.com/tinthien7918/ABayCine/releases/latest). Feedback welcome on [GitHub Issues](https://github.com/tinthien7918/ABayCine/issues) or [r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)!
+> [!TIP]
+> **🚀 NEW STABLE RELEASE — [`v4.8.0 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Real-camera verified on Sony α7C FW 2.03: **Open Gate 3:2 auto-reload**, **False Color menu auto-pause**, **Movie NR Off**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **BIG 6 live Remaining Rec Time (auto-scaled 100M/150M/200M)**, **SD 10-Axis LUT Recipes**, **GPU Shadow Cache**, and **In-Camera Uninstall Auto-Boot** — now with Windows & macOS builds!
 
 | ✨ What You Get on Sony α7C FW 2.03 (Hardware-Verified) | Highlights |
 | :--- | :--- |

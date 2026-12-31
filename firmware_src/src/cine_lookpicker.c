@@ -540,44 +540,57 @@ static uint32_t lp_fnv1a(const void *data, uint32_t len) {
 }
 
 void cine_lp_save_recipes(struct cine_app *app) {
-    struct zvc_fsys_api api;
-    if (zsd_fsys_resolve(&api) != 0) return;
-    uint32_t lib_base = (((uint32_t)(uintptr_t)api.open) & ~1u) - ZSD_FSYS_OFF_OPEN;
+    if (app->rec_tally) return; /* Never write to SD during active video recording */
+    struct zvc_fsys_api *api = &APP_SD(app)->fsys;
+    if (zsd_fsys_resolve(api) != 0) return;
+    if ((api->get_mounts() & 0x01u) == 0u) return;
+
+    uint32_t lib_base = api->base;
     lp_fsys_write_fn fn_write = (lp_fsys_write_fn)(uintptr_t)((lib_base + LP_FSYS_OFF_WRITE) | 1u);
     lp_fsys_mkdir_fn fn_mkdir = (lp_fsys_mkdir_fn)(uintptr_t)((lib_base + LP_FSYS_OFF_MKDIR) | 1u);
 
+    struct lp_recipe_file *rf = (struct lp_recipe_file *)zsd_mmap_anon(4096u);
+    if (!rf) return;
+
     (void)fn_mkdir("A:/ABAYCINE");
     uint32_t h = 0u;
-    int rc = api.open("A:/ABAYCINE/recipes.bin", &h, 14);
-    if (rc != 0) rc = api.open("A:/ABAYCINE/recipes.bin", &h, 6);
-    if (rc != 0 || !h) return;
-
-    struct lp_recipe_file rf;
-    cine_memset(&rf, 0, sizeof(rf));
-    rf.magic = LP_RECIPE_MAGIC;
-    rf.count = LP_TOTAL_ITEMS;
-    cine_memcpy(rf.adj, app->slot_adj, sizeof(rf.adj));
-    cine_memcpy(rf.fav, app->lp_fav, sizeof(rf.fav));
-    rf.checksum = lp_fnv1a(rf.adj, sizeof(rf.adj) + sizeof(rf.fav));
-    (void)fn_write((int)h, &rf, (int32_t)sizeof(rf));
-    (void)api.close(h);
+    int rc = api->open("A:/ABAYCINE/recipes.bin", &h, 14);
+    if (rc != 0) rc = api->open("A:/ABAYCINE/recipes.bin", &h, 6);
+    if (rc == 0 && h) {
+        cine_memset(rf, 0, sizeof(*rf));
+        rf->magic = LP_RECIPE_MAGIC;
+        rf->count = LP_TOTAL_ITEMS;
+        cine_memcpy(rf->adj, app->slot_adj, sizeof(rf->adj));
+        cine_memcpy(rf->fav, app->lp_fav, sizeof(rf->fav));
+        rf->checksum = lp_fnv1a(rf->adj, sizeof(rf->adj) + sizeof(rf->fav));
+        (void)fn_write((int)h, rf, (int32_t)sizeof(*rf));
+        (void)api->close((int)h);
+    }
+    zsd_munmap_anon(rf, 4096u);
 }
 
 void cine_lp_load_recipes(struct cine_app *app) {
-    struct zvc_fsys_api api;
-    if (zsd_fsys_resolve(&api) != 0) return;
+    struct zvc_fsys_api *api = &APP_SD(app)->fsys;
+    if (zsd_fsys_resolve(api) != 0) return;
+    if ((api->get_mounts() & 0x01u) == 0u) return;
+
     uint32_t h = 0u;
-    if (api.open("A:/ABAYCINE/recipes.bin", &h, 0) != 0 || !h) return;
+    if (api->open("A:/ABAYCINE/recipes.bin", &h, 1 /* read-only */) != 0 || !h) return;
 
-    struct lp_recipe_file rf;
-    cine_memset(&rf, 0, sizeof(rf));
-    int rd = api.read(h, &rf, (int32_t)sizeof(rf));
-    (void)api.close(h);
-    if (rd != (int)sizeof(rf) || rf.magic != LP_RECIPE_MAGIC || rf.count != LP_TOTAL_ITEMS) return;
-    if (rf.checksum != lp_fnv1a(rf.adj, sizeof(rf.adj) + sizeof(rf.fav))) return;
-
-    cine_memcpy(app->slot_adj, rf.adj, sizeof(rf.adj));
-    cine_memcpy(app->lp_fav, rf.fav, sizeof(rf.fav));
+    struct lp_recipe_file *rf = (struct lp_recipe_file *)zsd_mmap_anon(4096u);
+    if (!rf) {
+        (void)api->close((int)h);
+        return;
+    }
+    cine_memset(rf, 0, sizeof(*rf));
+    int rd = api->read((int)h, rf, (int32_t)sizeof(*rf));
+    (void)api->close((int)h);
+    if (rd == (int)sizeof(*rf) && rf->magic == LP_RECIPE_MAGIC && rf->count == LP_TOTAL_ITEMS &&
+        rf->checksum == lp_fnv1a(rf->adj, sizeof(rf->adj) + sizeof(rf->fav))) {
+        cine_memcpy(app->slot_adj, rf->adj, sizeof(rf->adj));
+        cine_memcpy(app->lp_fav, rf->fav, sizeof(rf->fav));
+    }
+    zsd_munmap_anon(rf, 4096u);
 }
 
 static void lp_set_param(struct cine_app *app, int idx, int32_t val) {

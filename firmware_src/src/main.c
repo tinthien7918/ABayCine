@@ -235,7 +235,15 @@ static void cine_tick(void *self) {
         cine_fc_tick(app);
     }
 
-    /* 3e. Non-blocking Open Gate IMX410 sensor auto-reload (Playback -> Half-Shutter) */
+    /* 3e. Non-blocking Cinema/Open Gate sensor auto-reload (one-shot when Cine Menu closes) */
+    if (app->cine_reload_pending && app->active_view == CINE_VIEW_NONE) {
+        app->cine_reload_pending = 0u;
+        if (!app->playback_active && !app->tel_is_rec && app->og_reload_stage == 0) {
+            app->og_reload_stage = 1;
+            app->og_reload_t0 = now;
+            app->og_reload_next_ms = now + 120u;
+        }
+    }
     if (app->og_reload_stage != 0) {
         cine_og_reload_tick(app, now);
     }

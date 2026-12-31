@@ -303,9 +303,10 @@ struct cine_app {
     int32_t   og_tkhd_hooked;   /* 1 if libmpr.so tkhd serializer hooked */
     uintptr_t og_tkhd_site;     /* live VA in libmpr.so */
     uintptr_t og_tkhd_tramp;    /* mmap2 RWX replay trampoline */
-    int32_t   og_reload_stage;  /* 0=IDLE, 1=SEND_PLAY, 2=WAIT_PLAY, 3=SEND_HALF */
-    uint32_t  og_reload_t0;     /* start timestamp for 2s safety timeout */
+    int32_t   og_reload_stage;  /* 0=IDLE, 1=SEND_PLAY, 2=WAIT_PLAY, 3=SEND_HALF, 4=VERIFY */
+    uint32_t  og_reload_t0;     /* start timestamp for 2.5s safety timeout */
     uint32_t  og_reload_next_ms;/* next step timestamp */
+    uint8_t   cine_reload_pending; /* 1 = run one-shot Playback->Half-Shutter reload when Cine Menu closes */
     int32_t   tel_rem_min;      /* BIG 6 remaining recording time in minutes (-1 = unknown) */
     uint32_t  tel_sd_last_ms;   /* statfs64 throttle (~3000ms) */
     uint8_t   lp_fav[LP_TOTAL_ITEMS]; /* 1 = Starred favorite LUT slot (persisted to SD) */

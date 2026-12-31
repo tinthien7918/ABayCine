@@ -143,9 +143,9 @@ static void apply_bitrate(int mode) {
         for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_100M, 0x07u, 0x05u);
         for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_150M, 0x08u, 0x06u);
     } else if (mode == 2) {
-        /* Max: 4K 200M (c1=09/c2=07 -> 400M HRD cap, 416 Mbit CPB headroom against high-detail spikes)
+        /* Max: 4K 200M (c1=08/c2=06 -> 208 Mbit CPB; verified on real A7C 4K 24p/30p without right-tile FIFO overflow)
          *      HD 24-60p 194M | HD 120p 200M */
-        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_200M, 0x09u, 0x07u);
+        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_200M, 0x08u, 0x06u);
         for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_194M, 0x08u, 0x06u);
         for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_200M, 0x08u, 0x06u);
     } else {

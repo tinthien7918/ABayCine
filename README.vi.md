@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v4.7.1_(.EXE)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.7.1" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v4.8.0_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.8.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -50,10 +50,9 @@
 
 </div>
 
-> [!CAUTION]
-> **🧪 BẢN THỬ NGHIỆM MỚI — [`v4.8.0-pre4`](https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre4) (TUYỂN TESTER · TÁC GIẢ CHƯA TEST TRÊN MÁY THẬT)**  
-> Bao gồm **sửa lỗi vỡ tím `4K 200M 4:2:2` (CPB 416 Mbit)**, **Open Gate tự nạp lại cảm biến**, **False Color tự tắt khi mở menu**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **Movie NR Off** và **tối ưu GPU Shadow Cache**.  
-> **Chỉ khuyên thử bằng chế độ Pure-RAM** (tháo pin 5s về zin 100%). Tác giả sẽ test máy thật tối thứ 4 rồi mới chốt lên `Latest` — dùng hàng ngày ổn định hãy chọn [`v4.7.1 (Latest)`](https://github.com/tinthien7918/ABayCine/releases/latest). Rất mong nhận góp ý tại [GitHub Issues](https://github.com/tinthien7918/ABayCine/issues) hoặc [r/SonyA7C_Open](https://www.reddit.com/r/SonyA7C_Open/)!
+> [!TIP]
+> **🚀 BẢN CHÍNH THỨC MỚI — [`v4.8.0 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **Open Gate 3:2 tự reload cảm biến**, **False Color tự tắt khi vào Menu**, **Movie NR Off**, **`MenuA7C2 v5.0` (EN/VI/ZH)**, **BIG 6 báo thời lượng thẻ nhớ thực tế (tự tính tỉ lệ 100M/150M/200M)**, **lưu công thức LUT 10 trục trên thẻ SD**, **GPU Shadow Cache** và **gỡ Auto-Boot ngay trên máy** — hỗ trợ cả Windows & macOS!
 
 | ✨ Những gì bạn có trên Sony α7C FW 2.03 (Đã kiểm chứng trên máy thật) | Điểm nổi bật |
 | :--- | :--- |

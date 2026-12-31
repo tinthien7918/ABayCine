@@ -173,31 +173,32 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
         }
     } else if (tab == CM_TAB_CINE) {
         if (item == 0) {
-            app->venc_bitrate = (app->venc_bitrate + 1) % 3;
-            (void)venc_send_cmd('B', (char)('0' + app->venc_bitrate));
+            if (!app->tel_is_rec) {
+                app->venc_bitrate = (app->venc_bitrate + 1) % 3;
+                (void)venc_send_cmd('B', (char)('0' + app->venc_bitrate));
+            }
         } else if (item == 1) {
-            app->venc_422 = (app->venc_422 + 1) % 3;
-            (void)venc_send_cmd('C', (char)('0' + app->venc_422));
+            if (!app->tel_is_rec) {
+                app->venc_422 = (app->venc_422 + 1) % 3;
+                (void)venc_send_cmd('C', (char)('0' + app->venc_422));
+            }
         } else if (item == 2) {
             app->rec_lock_mode = (app->rec_lock_mode + 1) % 4;
             if (app->rec_lock_mode == 0) {
                 cine_tel_release_locks(app);
             }
         } else if (item == 3) {
-            /* Guard: never toggle while recording or while a previous sensor reload is still in progress */
             if (!app->tel_is_rec && app->og_reload_stage == 0) {
                 app->venc_opengate = !app->venc_opengate;
                 if (app->venc_opengate) (void)cine_ogtag_install(app);
                 (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');
-                /* Auto-reload IMX410 sensor via non-blocking Playback -> Half-Shutter cycle */
-                app->active_view = CINE_VIEW_NONE;
-                app->og_reload_stage = 1;
-                app->og_reload_t0 = cine_now_ms();
-                app->og_reload_next_ms = app->og_reload_t0 + 120u;
+                app->cine_reload_pending = 1u;
             }
         } else {
-            app->venc_nr_off = !app->venc_nr_off;
-            (void)venc_send_cmd('N', app->venc_nr_off ? '1' : '0');
+            if (!app->tel_is_rec) {
+                app->venc_nr_off = !app->venc_nr_off;
+                (void)venc_send_cmd('N', app->venc_nr_off ? '1' : '0');
+            }
         }
     } else if (tab == CM_TAB_PHOTO) {
         if (item == 0) {
@@ -222,6 +223,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
         } else if (item == 2) {
             app->opt_swipe_menu = !app->opt_swipe_menu;
         } else if (item == 3) {
+            int had_og = (app->venc_opengate != 0);
             app->venc_bitrate = 0;
             app->venc_422 = 0;
             app->venc_opengate = 0;
@@ -235,6 +237,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             (void)venc_send_cmd('B', '0');
             (void)venc_send_cmd('C', '0');
             (void)venc_send_cmd('N', '0');
+            if (had_og && !app->tel_is_rec) app->cine_reload_pending = 1u;
             app->frame_guide = GUIDE_OFF;
             app->center_mark = 0;
             app->rec_tally = 0;
@@ -639,14 +642,15 @@ void cine_menu_render(struct cine_app *app) {
                 HALIGN_CENTER, 0.70f);
     }
 
-    /* 6. Clean footer key hints */
+    /* 6. Clean footer key hints (or 4:2:2 buffer-reload reminder in CINE tab) */
     ui_rect(ui, CM_PANEL_X + 6, CM_FOOTER_LINE_Y, CM_PANEL_W - 12, 1,
             kMenuHairline, 0, 0);
-    const char *hint = (app->cm_focus_col == 0)
-        ? L_HINT_RAIL
-        : L_HINT_ITEM;
+    int show_422_tip = (app->cm_tab == CM_TAB_CINE && app->venc_422 > 0);
+    const char *hint = show_422_tip
+        ? "4:2:2: Turn dial M->Movie or 24p<->30p once"
+        : ((app->cm_focus_col == 0) ? L_HINT_RAIL : L_HINT_ITEM);
     ui_text(ui, CM_PANEL_X + 6, CM_FOOTER_LINE_Y + 4, CM_PANEL_W - 12, 30,
-            hint, kMenuSlate, HALIGN_CENTER, 0.62f);
+            hint, show_422_tip ? kMenuGold : kMenuSlate, HALIGN_CENTER, 0.62f);
 
     /* 5. Canon/Fuji Auto Double Exposure Live View Pill */
     if (app->dbl_busy || app->dbl_auto_stage > 0 || app->dbl_saved_until_ms) {
@@ -940,10 +944,13 @@ void cine_big6_render(struct cine_app *app) {
         ? CINE_COL_RED : CINE_COL_TEXT_WHITE;
     ui_text(ui, 440, 150, 180, 30, bat_buf, bat_col, HALIGN_RIGHT, 0.86f);
 
-    /* Remaining SD Recording Time (shown cleanly under Batt when SD statfs is available) */
+    /* Middle Rows: Stby (neon green) / REC (red) + Remaining SD Rec Time cleanly under Stby */
+    ui_text(ui, 32, 212, 110, 38, app->tel_is_rec ? "REC" : "Stby",
+            app->tel_is_rec ? CINE_COL_RED : COL_NEON_GRN, HALIGN_LEFT, 0.96f);
+
     if (app->tel_rem_min >= 0) {
         char rem_buf[20];
-        int rp = cine_str_append(rem_buf, 0, sizeof(rem_buf), "Rem  ");
+        int rp = cine_str_append(rem_buf, 0, sizeof(rem_buf), "Rem ");
         int rh = app->tel_rem_min / 60;
         int rm = app->tel_rem_min % 60;
         if (rh > 0) {
@@ -958,12 +965,8 @@ void cine_big6_render(struct cine_app *app) {
         }
         const unsigned char *rem_col = (app->tel_rem_min < 3) ? CINE_COL_RED
                                      : (app->tel_rem_min < 10) ? CINE_COL_AMBER : COL_FX6_DIM;
-        ui_text(ui, 430, 178, 190, 24, rem_buf, rem_col, HALIGN_RIGHT, 0.68f);
+        ui_text(ui, 32, 254, 130, 26, rem_buf, rem_col, HALIGN_LEFT, 0.72f);
     }
-
-    /* Middle Rows: Stby (neon green) / REC (red) + Live XAVC S 4K/HD + FPS + Active Bitrate + 4:2:2 */
-    ui_text(ui, 32, 212, 110, 38, app->tel_is_rec ? "REC" : "Stby",
-            app->tel_is_rec ? CINE_COL_RED : COL_NEON_GRN, HALIGN_LEFT, 0.96f);
 
     const char *fps_s = "";
     /* 100% Hardware-verified FW 2.03:

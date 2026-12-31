@@ -680,23 +680,12 @@
           <button id="btnVi" onclick="setLang('vi')">VI</button>
           <button id="btnZh" onclick="setLang('zh')">中文</button>
         </div>
-        <a class="btn btn-gold btn-sm" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" id="navDl">Download v4.7.1</a>
+        <a class="btn btn-gold btn-sm" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" id="navDl">Download v4.8.0</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Experimental Beta v4.8.0-pre4 Top Banner -->
-    <div style="background:rgba(249,115,22,0.10); border-bottom:1px solid rgba(249,115,22,0.38);">
-      <div class="container" style="padding:11px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:13px;">
-        <div style="display:flex; align-items:center; gap:9px; flex:1; min-width:240px;">
-          <span style="font-family:var(--mono); font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:2px; background:rgba(239,68,68,0.22); border:1px solid rgba(239,68,68,0.5); color:#fca5a5; white-space:nowrap;">BETA · UNTESTED</span>
-          <span style="color:#e4e4e7;" data-i18n="betaBanner">v4.8.0-pre4 (Experimental): 4K 200M glitch fix, Open Gate auto-reload, False Color menu auto-pause &amp; MenuA7C2 v5.0 — NOT YET TESTED ON CAMERA BY AUTHOR (Pure-RAM only · Wednesday night check before Latest).</span>
-        </div>
-        <a class="btn btn-sm" style="background:rgba(249,115,22,0.18); border-color:rgba(249,115,22,0.55); color:#fdba74;" href="https://github.com/tinthien7918/ABayCine/releases/tag/v4.8.0-pre4" target="_blank" rel="noopener" data-i18n="betaCta">Try v4.8.0-pre4 →</a>
-      </div>
-    </div>
-
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-grid">
@@ -712,7 +701,7 @@
             <a class="btn btn-sample" href="https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing" target="_blank" rel="noopener" data-i18n="ctaSamples">📂 Sample Files</a>
           </div>
           <div class="stats-row">
-            <div class="stat"><strong id="statVer">v4.7.1</strong><span data-i18n="statVerLbl">Latest Release</span></div>
+            <div class="stat"><strong id="statVer">v4.8.0</strong><span data-i18n="statVerLbl">Latest Release</span></div>
             <div class="stat"><strong id="statDl">—</strong><span data-i18n="statDlLbl">Total Downloads</span></div>
             <div class="stat"><strong id="statStars">—</strong><span data-i18n="statStarLbl">GitHub Stars</span></div>
             <div class="stat"><strong>0 Bytes</strong><span data-i18n="statSafeLbl">Flash Written (Pure-RAM)</span></div>
@@ -755,7 +744,7 @@
             <div class="card-ico">03<span>LUT · 3D</span></div>
             <h3 data-i18n="f3Title">56 3D LUTs + 10-Axis Live Tune</h3>
             <p data-i18n="f3Desc">Sony Creative Look (readable names), Fuji/GR, Kodak/Leica &amp; ARRI/HNCS embedded in RAM — swap/format SD freely! Includes Desktop 3D <code>.CUBE</code> Studio with custom <code>.BIN</code> pack naming.</p>
-            <span class="badge-ver">v4.7.1 · No SD Required</span>
+            <span class="badge-ver">v4.8.0 · No SD Required</span>
           </article>
           <article class="card">
             <div class="card-ico">04<span>AF · BRK</span></div>
@@ -921,42 +910,33 @@
         </div>
         <div class="roadmap">
           <div class="rm-card current">
-            <span class="rm-ver">v4.7.1 · LIVE</span>
-            <h4 data-i18n="rm1Title">Open Gate LV &amp; Focus Bracket</h4>
+            <span class="rm-ver">v4.8.0 · LIVE</span>
+            <h4 data-i18n="rm2Title">Reliability, Safety &amp; macOS</h4>
             <ul>
-              <li>Open Gate <code>3:2 + LV</code> Desqueeze</li>
-              <li>Focus Bracketing (real <code>/DCIM</code> check)</li>
-              <li>~4× faster USB deploy (~25s)</li>
-              <li>Custom <code>.BIN</code> pack naming &amp; readable Sony looks</li>
+              <li>Open Gate <code>3:2</code> auto-reload + <code>Movie NR Off</code></li>
+              <li>False Color menu auto-pause + <code>MenuA7C2 v5.0</code> (EN/VI/ZH)</li>
+              <li><code>BIG 6</code> live Remaining Rec Time (auto-scaled 100M/150M/200M)</li>
+              <li>SD 10-Axis LUT Recipes + In-Camera Uninstall Auto-Boot</li>
+              <li>GPU Shadow Cache + Windows &amp; macOS <code>.dmg</code> CI</li>
             </ul>
           </div>
           <div class="rm-card">
-            <span class="rm-ver">v4.8 · NEXT</span>
-            <h4 data-i18n="rm2Title">Safety, QoL &amp; macOS</h4>
+            <span class="rm-ver">v4.9 · NEXT</span>
+            <h4 data-i18n="rm3Title">Pro Cinema &amp; Unified Menu</h4>
             <ul>
-              <li>3-layer safety: <code>SD:/ABAYCINE_OFF</code> + <code>boot_guard</code> + Crash Logger</li>
-              <li>Atomic Auto-Boot (Battery ≥ 30%) &amp; In-Camera Uninstall</li>
-              <li><code>BIG 6</code> Remaining Recording Time &amp; SD LUT Recipes</li>
-              <li>Selectable On-Camera Language Pack (<code>EN / 中文</code> pre-deploy)</li>
-              <li><code>中文</code> Desktop UI &amp; macOS <code>.dmg</code> CI <em>(pre-release ready)</em></li>
+              <li>Unified Sony A7C II / FX3 1-Style Menu (Tab 7 blended)</li>
+              <li>Anamorphic Desqueeze (1.33× / 1.6×) &amp; LCD Tint Comp</li>
+              <li><code>1080p 6K Oversampling</code> &amp; <code>APS-C 60p</code> R&amp;D</li>
+              <li>Auto 4:2:2 buffer reload inside Movie mode</li>
             </ul>
           </div>
           <div class="rm-card">
-            <span class="rm-ver">v4.9</span>
-            <h4 data-i18n="rm3Title">Pro Cinema &amp; Photo</h4>
+            <span class="rm-ver">v5.0 · FINALE</span>
+            <h4 data-i18n="rm4Title">Mobile Ecosystem &amp; Monitor</h4>
             <ul>
-              <li>Anamorphic Desqueeze (1.33× / 1.5× / 1.6× / 1.8× / 2.0×)</li>
-              <li>In-Camera Bulb Timer (&gt;30s) &amp; Timelapse</li>
-              <li>Live Luma Waveform &amp; Histogram</li>
-              <li>In-Camera JPEG Film Grain &amp; Black Mist</li>
-            </ul>
-          </div>
-          <div class="rm-card">
-            <span class="rm-ver">v5.0</span>
-            <h4 data-i18n="rm4Title">Mobile &amp; Signed Builds</h4>
-            <ul>
-              <li>Android OTG Companion App (<code>.APK</code>, no PC/root)</li>
-              <li>GitHub Actions + SignPath Signed Windows Releases</li>
+              <li>Android USB-C OTG Deployer App (<code>.APK</code>, no PC/root)</li>
+              <li>Smartphone External Monitor Companion &amp; Playback Touch</li>
+              <li>Long-term stability &amp; community PR maintenance mode</li>
             </ul>
           </div>
         </div>
@@ -1026,7 +1006,7 @@
         insTag: "Safe Setup", insTitle: "3-Step Pure-RAM Quick Start (~25s)", insDesc: "Always test in Pure-RAM mode first — 0 bytes written to camera flash.",
         s1Title: "Bind Zadig USB Drivers", s1Desc: "Set α7C to USB → Mass Storage. On Windows, bind Zadig (WinUSB / libusb-win32) to both 054C:0D29 (ILCE-7C) and 054C:0336 (Sony USB Device).",
         s2Title: "Live View First, Then Plug USB", s2Desc: "Unplug USB → power ON camera and wait 3 seconds until Live View appears → plug USB cable into your PC.",
-        s3Title: "Click Install to Camera", s3Desc: "Open ABayCine_v471.exe, pick your optional mods, select Pure RAM, click Install (~25s). Press Trash/C on camera for Menu or swipe left edge for 56 LUTs!",
+        s3Title: "Click Install to Camera", s3Desc: "Open ABayCine_v480.exe (or .dmg on macOS), pick your optional mods & UI language (EN/VI/ZH), select Pure RAM, click Install (~25s). Press Trash/C on camera for Menu or swipe left edge for 56 LUTs!",
         safetyNote: "Important Safety Rules: Toggle Open Gate 3:2 + LV ON/OFF only in Photo mode (P/A/S/M), then switch to Movie 4K 24p NTSC. If the camera ever freezes, run a Full Cold Reset (pull battery → switch ON 5s → switch OFF → wait 10s → reinsert battery). Never unplug USB mid-install when using Auto-Boot.",
         rmTag: "What's Coming Next", rmTitle: "Development Roadmap",
         rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "Safety, QoL & macOS", rm3Title: "Pro Cinema & Photo", rm4Title: "Mobile & Signed Builds",
@@ -1060,7 +1040,7 @@
         insTag: "Cài Đặt An Toàn", insTitle: "3 Bước Nạp Pure-RAM Nhanh (~25 giây)", insDesc: "Luôn thử chế độ Pure-RAM trước — ghi 0 byte vào bộ nhớ máy.",
         s1Title: "Cài Driver USB Zadig", s1Desc: "Chỉnh α7C sang USB → Mass Storage. Trên Windows dùng Zadig (WinUSB / libusb-win32) cho CẢ HAI mã 054C:0D29 (ILCE-7C) và 054C:0336 (Sony USB Device).",
         s2Title: "Bật Live View Trước, Cắm Cáp Sau", s2Desc: "Rút cáp USB → bật nguồn máy ảnh đợi 3 giây lên hẳn Live View → rồi mới cắm cáp USB vào máy tính.",
-        s3Title: "Bấm Nạp Vào Máy Ảnh", s3Desc: "Mở ABayCine_v471.exe, chọn các mod muốn dùng, chọn Pure RAM rồi bấm Nạp (~25s). Bấm nút Thùng rác/C để mở Menu hoặc vuốt mép trái mở 56 màu!",
+        s3Title: "Bấm Nạp Vào Máy Ảnh", s3Desc: "Mở ABayCine_v480.exe (hoặc .dmg trên macOS), chọn mod & ngôn ngữ (EN/VI/ZH), chọn Pure RAM rồi bấm Nạp (~25s). Bấm nút Thùng rác/C để mở Menu hoặc vuốt mép trái mở 56 màu!",
         safetyNote: "Quy tắc an toàn quan trọng: Chỉ bật/tắt Open Gate 3:2 + LV ở chế độ Chụp ảnh (P/A/S/M), sau đó mới xoay sang Movie 4K 24p NTSC. Nếu lỡ treo máy chỉ cần Full Cold Reset (tháo pin → gạt ON 5s → gạt OFF → đợi 10s → lắp pin). Tuyệt đối không rút cáp giữa chừng khi cài Auto-Boot.",
         rmTag: "Kế Hoạch Sắp Tới", rmTitle: "Lộ Trình Phát Triển",
         rm1Title: "Open Gate LV & Focus Bracket", rm2Title: "An Toàn, Tiện Ích & macOS", rm3Title: "Quay & Chụp Chuyên Sâu", rm4Title: "App Điện Thoại & Ký Số",
@@ -1092,7 +1072,7 @@
         insTag: "安全安装", insTitle: "3 步快速部署 Pure-RAM（约 25 秒）", insDesc: "建议始终先在纯内存模式测试 —— 向相机闪存写入 0 字节。",
         s1Title: "安装 Zadig USB 驱动", s1Desc: "相机设为 USB → 大容量存储。在 Windows 上用 Zadig（WinUSB / libusb-win32）为 054C:0D29（ILCE-7C）和 054C:0336（Sony USB Device）两个设备绑定驱动。",
         s2Title: "先进入取景画面，再插 USB", s2Desc: "先拔掉 USB → 开启相机等待 3 秒进入实时取景画面 → 再将 USB 数据线插入电脑。",
-        s3Title: "点击安装到相机", s3Desc: "打开 ABayCine_v471.exe，勾选可选模块，选择 Pure RAM 后点击 Install（约 25 秒）。在相机上按垃圾桶/C 键呼出菜单，或从左边缘右滑打开 56 款 LUT！",
+        s3Title: "点击安装到相机", s3Desc: "打开 ABayCine_v480.exe（或 macOS .dmg），勾选可选模块与语言（EN/VI/ZH），选择 Pure RAM 后点击 Install（约 25 秒）。在相机上按垃圾桶/C 键呼出菜单，或从左边缘右滑打开 56 款 LUT！",
         safetyNote: "重要安全提示：仅在拍照模式（P/A/S/M）下开关 Open Gate 3:2 + LV，然后再切至视频 4K 24p NTSC。若不慎死机请执行彻底冷重置（拔电池 → 开关拨至 ON 5 秒放电 → 拨回 OFF → 等 10 秒 → 装回电池）。安装 Auto-Boot 过程中切勿拔线。",
         rmTag: "后续计划", rmTitle: "开发路线图",
         rm1Title: "Open Gate 反挤压 & 景深包围", rm2Title: "安全机制、体验与 macOS", rm3Title: "专业电影与摄影扩展", rm4Title: "移动端与签名构建",

@@ -68,8 +68,8 @@ static int tel_str_has(const char *line, int len, const char *sub) {
     return 0;
 }
 
-/* Parse /proc/self/maps once to locate viewUnified2.so r-xp base address */
-static uintptr_t tel_find_vu2_base(void) {
+/* Parse /proc/self/maps once to locate a loaded shared library's r-xp base address */
+static uintptr_t tel_find_lib_base(const char *lib_name) {
     long fd = cine_sc3(5 /* open */, (long)"/proc/self/maps", 0 /* O_RDONLY */, 0);
     if (fd < 0) return 0u;
 
@@ -85,7 +85,7 @@ static uintptr_t tel_find_vu2_base(void) {
             char c = buf[i];
             if (c == '\n') {
                 line[lpos] = '\0';
-                if (tel_str_has(line, lpos, "viewUnified2.so") &&
+                if (tel_str_has(line, lpos, lib_name) &&
                     tel_str_has(line, lpos, " r-xp ")) {
                     uintptr_t addr = 0u;
                     for (int k = 0; k < lpos; k++) {
@@ -107,6 +107,10 @@ static uintptr_t tel_find_vu2_base(void) {
     }
     (void)cine_sc3(6 /* close */, fd, 0, 0);
     return found;
+}
+
+static uintptr_t tel_find_vu2_base(void) {
+    return tel_find_lib_base("viewUnified2.so");
 }
 
 static int tel_model_get_int2(int model_id, int info_id,
@@ -233,45 +237,17 @@ static int tel_audio_to_segs(int raw) {
     return s;
 }
 
-/* ARM EABI statfs64 (syscall 266) layout: f_type(0), f_bsize(4), f_blocks(8), f_bfree(16), f_bavail(24) */
-struct tel_statfs64 {
-    uint32_t f_type;
-    uint32_t f_bsize;
-    uint64_t f_blocks;
-    uint64_t f_bfree;
-    uint64_t f_bavail;
-    uint64_t f_files;
-    uint64_t f_ffree;
-    uint32_t f_fsid[2];
-    uint32_t f_namelen;
-    uint32_t f_frsize;
-    uint32_t f_flags;
-    uint32_t f_spare[4];
-};
-
-static int32_t tel_read_sd_free_mb(void) {
-    static const char kPaths[3][20] = { "/media/mmcblk0p1", "/mnt/sdcard", "/mnt/sd" };
-    struct tel_statfs64 st;
-    for (int i = 0; i < 3; i++) {
-        cine_memset(&st, 0, sizeof(st));
-        if (cine_sc3(266 /* __NR_statfs64 */, (long)kPaths[i], (long)sizeof(st), (long)&st) == 0 &&
-            st.f_bsize > 0u && st.f_blocks > 1024u) {
-            uint64_t bytes = (uint64_t)st.f_bsize * st.f_bavail;
-            uint64_t mb = bytes >> 20;
-            if (mb > 2000000ull) mb = 2000000ull;
-            return (int32_t)mb;
-        }
-    }
-    return -1;
+static int tel_stock_br_mbps(const struct cine_app *app) {
+    if (app->tel_mov_br == 14) return 100;
+    if (app->tel_mov_br == 11) return 60;
+    if (app->tel_mov_br == 10) return 50;
+    if (app->tel_mov_br == 6)  return 25;
+    if (app->tel_mov_br == 4)  return 16;
+    return 100;
 }
 
 static int tel_active_br_mbps(const struct cine_app *app) {
-    int br = 100;
-    if (app->tel_mov_br == 14)      br = 100;
-    else if (app->tel_mov_br == 11) br = 60;
-    else if (app->tel_mov_br == 10) br = 50;
-    else if (app->tel_mov_br == 6)  br = 25;
-    else if (app->tel_mov_br == 4)  br = 16;
+    int br = tel_stock_br_mbps(app);
     if (app->tel_mov_fmt == 11 && br == 100) {
         if (app->venc_bitrate == 2)      br = 200;
         else if (app->venc_bitrate == 1) br = 150;
@@ -283,6 +259,22 @@ static int tel_active_br_mbps(const struct cine_app *app) {
         else if (app->venc_bitrate == 1) br = 150;
     }
     return br > 0 ? br : 100;
+}
+
+/* Read Sony's native live Movie Remaining Seconds (Model 212, Info 0x23 -> Key 0x303)
+ * verified in FW 2.03 viewUnified2.so ACT_LabelMovieRemain (0x75caa2..0x75cc14),
+ * then scale proportionally by (stock_bitrate / active_cine_bitrate). */
+static int32_t tel_read_sony_remain_min(const struct cine_app *app) {
+    int sec = -1;
+    if ((tel_model_get_int2(212, 0x23, 0x303u, &sec, 0u, (int *)0) & 1) == 0 || sec < 0) {
+        return -1;
+    }
+    uint32_t s = (uint32_t)sec;
+    if (s > 3599999u) s = 3599999u; /* Cap at ~999h to prevent u32 mul overflow */
+    uint32_t stock_br  = (uint32_t)tel_stock_br_mbps(app);
+    uint32_t active_br = (uint32_t)tel_active_br_mbps(app);
+    if (active_br == 0u) active_br = stock_br;
+    return (int32_t)((s * stock_br) / (active_br * 60u));
 }
 
 void cine_tel_init(struct cine_app *app) {
@@ -467,22 +459,6 @@ void cine_tel_tick(struct cine_app *app) {
             changed = 1;
         }
 
-        /* Remaining SD Recording Time (throttled every 3s, accounts for upgraded 150M/200M VENC bitrate) */
-        if (app->tel_sd_last_ms == 0u || (now - app->tel_sd_last_ms) >= 3000u) {
-            app->tel_sd_last_ms = now;
-            int32_t free_mb = tel_read_sd_free_mb();
-            int32_t rem_min = -1;
-            if (free_mb >= 0) {
-                int br = tel_active_br_mbps(app);
-                /* rem_min = (free_mb * 8) / (br * 60) = (free_mb * 2) / (br * 15) */
-                rem_min = (int32_t)(((uint32_t)free_mb * 2u) / ((uint32_t)br * 15u));
-            }
-            if (rem_min != app->tel_rem_min) {
-                app->tel_rem_min = rem_min;
-                changed = 1;
-            }
-        }
-
         /* Live Movie File Format (4K/HD/AVCHD), FPS, Bitrate & NTSC/PAL
          * Uses CmnViewModelIfWrapper::backupRead (vu2 + 0x0055771b -> CmnMRUtil::Bkup_Read)
          * so it reads live RAM/MR values in all modes (M, Movie, MR1/2/3). */
@@ -512,6 +488,13 @@ void cine_tel_tick(struct cine_app *app) {
                 app->tel_mov_pal = (mpal != 0u) ? 1 : 0;
                 changed = 1;
             }
+        }
+
+        /* Remaining SD Recording Time via Sony Model 15 Info 0xC9 scaled by active bitrate */
+        int32_t rem_min = tel_read_sony_remain_min(app);
+        if (rem_min != app->tel_rem_min) {
+            app->tel_rem_min = rem_min;
+            changed = 1;
         }
 
         /* Live AEL / AWBL active badges */
