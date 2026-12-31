@@ -179,17 +179,61 @@ class Jiritsu:
             pass
 
 
+def _macos_unmount_sony_disks(verbose=False):
+    """On macOS, unmount Sony Mass Storage BSD disks so IOUSBMassStorageDriver releases 054C:0D29."""
+    if sys.platform != 'darwin':
+        return
+    import subprocess
+    try:
+        out = subprocess.check_output(['diskutil', 'list', 'external', 'physical'],
+                                      stderr=subprocess.DEVNULL, text=True, timeout=5)
+    except Exception:
+        return
+    disks = []
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith('/dev/disk'):
+            disks.append(line.split()[0])
+    unmounted = False
+    for d in disks:
+        try:
+            info = subprocess.check_output(['diskutil', 'info', d],
+                                           stderr=subprocess.DEVNULL, text=True, timeout=5)
+            low = info.lower()
+            if any(k in low for k in ('sony', 'ilce', 'dsc', 'mass storage', 'a7c')):
+                subprocess.run(['diskutil', 'unmountDisk', 'force', d],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+                unmounted = True
+                if verbose:
+                    print(f'  macOS unmounted {d}')
+        except Exception:
+            pass
+    if unmounted:
+        time.sleep(0.5)
+
+
 def connect(timeout=90, verbose=True):
     """ Jiritsu  None"""
     usb_to = int(os.environ.get('CAM_USB_TIMEOUT', '15000'))
     dev = find(SVC_PID)
     if dev is None:
+        _macos_unmount_sony_disks(verbose=verbose)
         msc = find(MSC_PID)
         if msc is None:
             if verbose:
                 print('X  0x0D29 / 0x0336')
             return None
         msc.default_timeout = usb_to
+        if sys.platform == 'darwin':
+            try:
+                if msc.is_kernel_driver_active(0):
+                    msc.detach_kernel_driver(0)
+            except Exception:
+                pass
+            try:
+                msc.set_configuration()
+            except Exception:
+                pass
         if verbose:
             print('MSC auth...')
         auth = SonySenserAuthDevice(GenericUsbDriver(UsbBackend(msc)))

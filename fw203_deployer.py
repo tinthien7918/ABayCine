@@ -97,9 +97,19 @@ class CamTransport:
         if str(vendor_dir) not in sys.path:
             sys.path.insert(0, str(vendor_dir))
         import cam  # type: ignore
+        import jiritsu_lib as jl  # type: ignore
         self._cam = cam
         self.reset_conn()
-        self._cam.C()
+        try:
+            self._cam.C()
+        except SystemExit as exc:
+            err = getattr(jl, "LAST_ERROR", "") or str(exc)
+            if sys.platform == "darwin":
+                raise RuntimeError(
+                    f"macOS USB connect failed ({err}). "
+                    "Try running from Terminal: sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine"
+                ) from None
+            raise RuntimeError(f"USB connect failed: {err}") from None
 
     def reset_conn(self) -> None:
         """Release any stale cached USB handle so replugging works without restarting the app."""

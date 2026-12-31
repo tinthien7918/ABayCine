@@ -68,7 +68,11 @@ class UsbBackend(BaseUsbBackend):
   try:
    if self.dev.is_kernel_driver_active(0):
     self.dev.detach_kernel_driver(0)
-  except NotImplementedError:
+  except Exception:
+   pass
+  try:
+   self.dev.set_configuration()
+  except Exception:
    pass
 
  def clearHalt(self, ep):
