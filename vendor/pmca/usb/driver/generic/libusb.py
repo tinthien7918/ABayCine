@@ -70,10 +70,6 @@ class UsbBackend(BaseUsbBackend):
     self.dev.detach_kernel_driver(0)
   except Exception:
    pass
-  try:
-   self.dev.set_configuration()
-  except Exception:
-   pass
 
  def clearHalt(self, ep):
   self.dev.clear_halt(ep)
@@ -81,20 +77,20 @@ class UsbBackend(BaseUsbBackend):
  def read(self, ep, length, timeout=None):
   try:
    return self.dev.read(ep, length, timeout).tobytes()
-  except usb.core.USBError:
-   raise GenericUsbException()
+  except usb.core.USBError as e:
+   raise GenericUsbException(f"read(ep={ep:#x}): {e}")
 
  def write(self, ep, data):
   try:
    self.dev.write(ep, data)
-  except usb.core.USBError:
-   raise GenericUsbException()
+  except usb.core.USBError as e:
+   raise GenericUsbException(f"write(ep={ep:#x}): {e}")
 
  def classInterfaceRequestOut(self, request, value, index, data=b''):
   try:
    self.dev.ctrl_transfer(usb.util.CTRL_OUT | usb.util.CTRL_TYPE_CLASS | usb.util.CTRL_RECIPIENT_INTERFACE, request, value, index, data)
   except usb.core.USBError as e:
-   raise GenericUsbException()
+   raise GenericUsbException(f"ctrl_out(req={request:#x}): {e}")
 
  def vendorRequestOut(self, request, value, index, data=b''):
   try:

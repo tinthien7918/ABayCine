@@ -39,11 +39,14 @@ jobs:
 
       - name: Build ABayCine.app with PyInstaller
         run: |
+          LIBUSB_DYLIB="$(brew --prefix libusb)/lib/libusb-1.0.dylib"
+          echo "Bundling Homebrew libusb: ${LIBUSB_DYLIB}"
           python3 -m PyInstaller \
             --noconfirm \
             --windowed \
             --name="ABayCine" \
             --osx-bundle-identifier="com.abaycine.app" \
+            --add-binary="${LIBUSB_DYLIB}:." \
             --add-data="ui:ui" \
             --add-data="payload:payload" \
             --add-data="lut_packs_56:lut_packs_56" \

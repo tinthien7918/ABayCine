@@ -50,6 +50,19 @@ SVC_PID = 0x0336
 
 
 def libusb_backend():
+    if sys.platform == 'darwin':
+        cands = []
+        if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+            cands.append(os.path.join(sys._MEIPASS, 'libusb-1.0.dylib'))
+        cands.extend([
+            '/opt/homebrew/lib/libusb-1.0.dylib',
+            '/usr/local/lib/libusb-1.0.dylib',
+        ])
+        for p in cands:
+            if os.path.exists(p):
+                b = usb.backend.libusb1.get_backend(find_library=lambda _n, _p=p: _p)
+                if b is not None:
+                    return b
     return usb.backend.libusb1.get_backend(find_library=libusb_package.find_library)
 
 
@@ -185,7 +198,7 @@ def _macos_unmount_sony_disks(verbose=False):
         return
     import subprocess
     try:
-        out = subprocess.check_output(['diskutil', 'list', 'external', 'physical'],
+        out = subprocess.check_output(['/usr/sbin/diskutil', 'list'],
                                       stderr=subprocess.DEVNULL, text=True, timeout=5)
     except Exception:
         return
@@ -197,11 +210,11 @@ def _macos_unmount_sony_disks(verbose=False):
     unmounted = False
     for d in disks:
         try:
-            info = subprocess.check_output(['diskutil', 'info', d],
+            info = subprocess.check_output(['/usr/sbin/diskutil', 'info', d],
                                            stderr=subprocess.DEVNULL, text=True, timeout=5)
             low = info.lower()
-            if any(k in low for k in ('sony', 'ilce', 'dsc', 'mass storage', 'a7c')):
-                subprocess.run(['diskutil', 'unmountDisk', 'force', d],
+            if any(k in low for k in ('sony', 'ilce', 'dsc', 'a7c', 'untitled')):
+                subprocess.run(['/usr/sbin/diskutil', 'unmountDisk', 'force', d],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
                 unmounted = True
                 if verbose:
