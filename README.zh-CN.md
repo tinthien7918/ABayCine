@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_下载_v4.9.1_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.9.1" height="34" />
+    <img src="https://img.shields.io/badge/⬇_下载_v5.0.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.0.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,8 +51,8 @@
 </div>
 
 > [!TIP]
-> **🚀 全新正式版 — [`v4.9.1 (Latest · 实机验证通过)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> 已在 Sony α7C FW 2.03 实机验证：**VPH 硬件级 LCD 变形镜头反挤压（`1.33× / 1.5× / 1.6×`）**、**视频模式下 `4:2:2` / 码率 / 反挤压自动重载**（无需切换模式盘，彻底告别紫色花屏）、**Sticky BIG 6 主界面**（`STBY` + 索尼风格 SD 卡图标，关闭菜单自动返回 BIG 6）、**`MenuA7C2` 原生第 7 标签页**、**8 档 LCD 偏色校准（Tint/WB）**与 **SD 卡配置持久化（`A:/ABAYCINE/settings.bin`）**！
+> **🚀 全新正式版 — [`v5.0.0 (Latest · 实机验证通过)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> 已在 Sony α7C FW 2.03 实机验证：**`XAVC S-I`（真 All-Intra 帧内编码 / Short-GOP + `300M V90`）**覆盖**全部 25 个** 4K/1080p 规格（实测可同时开启 **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`**！）、**ABayCine Android USB-C OTG 应用（`.APK`）**（免电脑、免 Root 手机直连部署）、**Open Gate 3:2 安全保护**，以及**原生 `回放 → 半按快门` 自动重载**！
 
 > *注：作者本人不懂中文，本中文文档通过 AI 翻译工具整理，如有措辞不够自然之处敬请谅解，非常欢迎提交 PR 协助润色！*
 
@@ -194,7 +194,7 @@
 
 ## 🚀 安全安装与操作指南
 
-1. **准备工作：** Sony α7C（`ILCE-7C`）**固件 2.03**、Windows 10/11 或 **macOS**（Apple Silicon 与 Intel，v4.9.1 已实机验证）、USB-C 数据线，相机设置 `USB 连接 → 大容量存储（Mass Storage）`：
+1. **准备工作：** Sony α7C（`ILCE-7C`）**固件 2.03**、Windows 10/11、**macOS**（Apple Silicon 与 Intel）或 **支持 USB-C OTG 的 Android 手机（`.APK`，免电脑！）**、USB-C 数据线，相机设置 `USB 连接 → 大容量存储（Mass Storage）`：
    - **Windows：** 使用 **Zadig**（`WinUSB` 或 `libusb-win32`）为以下**两个**相机 USB PID 安装驱动：
      - **`054C:0D29`**（`ILCE-7C` — 大容量存储模式）
      - **`054C:0336`**（`Sony USB Device` — 服务模式；首次使用 ABayCine 将相机切入服务模式时会在 Zadig / 设备管理器中出现！）
@@ -223,7 +223,7 @@
 1. 先只问我 3 个简单问题：
    - 我用的是什么电脑？（Windows / Apple Silicon Mac M1-M4 / Intel Mac）
    - 相机 Sony a7C 是否已确认为 2.03 固件？（菜单 -> 设置 -> 版本）
-   - 是否已从 GitHub Releases 下载最新 v4.9.1+ 版本？
+   - 是否已从 GitHub Releases 下载最新 v5.0.0+ 版本？
 2. 用通俗易懂的语言【每次只教一步】，等我回复完成后再继续下一步。
 3. 必须先带我用 **Pure RAM（纯内存）** 模式测试（向相机闪存写入 0 字节，拔电池 5 秒即 100% 恢复原厂）；在 Pure RAM 跑通前不要让我刷 Auto-Boot。
 4. 必须严格提醒的关键排错要点：
@@ -245,8 +245,9 @@
 - [x] **v4.4 – v4.6.1：** 4K 200M High 4:2:2（10-bit 编码）、Open Gate 3:2 + 自动 `3:2` MP4 标签、硬件 LCD 伪色 + Beta 1D Log 辅助、56 款内置 3D LUT + 10 轴调色 + 3D `.CUBE` 工坊、防连拍 ~2–3 秒双重曝光（`AVG FAST`）、按需勾选模块。
 - [x] **v4.7 / v4.7.1：** Open Gate `3:2 + LV` 实时取景反挤压（LCD + EVF）、机内景深包围对焦（`PHOTO`，真实 `/DCIM` 写入确认）、约 4 倍提速 USB 部署（~25 秒）、自定义 `.BIN` 命名与可读索尼创意外观名称。
 - [x] **v4.8.0：** 三层 Auto-Boot 安全防线（`SD:/ABAYCINE_OFF` 急停 + `boot.guard` + 原子安装 `mv` + 电量 ≥ 30%）、机内一键卸载 Auto-Boot、**`BIG 6` 实时剩余录制时长**、**关闭视频降噪 Movie NR (Sharp)**、SD 卡 10 轴 LUT 配方记忆（`recipes.bin`）、机内语言包（`EN / VI / 中文`）、中文界面与 macOS `.dmg` 自动 CI 构建。
-- [x] **v4.9.0 / v4.9.1（当前最新正式版）：** **VPH 硬件级 LCD 变形镜头反挤压（`1.33× / 1.5× / 1.6×`）**（同时支持 16:9 与 Open Gate 3:2！）、**视频模式下 `4:2:2 / 码率 / 反挤压` 自动重载**（无需切换模式盘，0% 紫色花屏）、**Sticky BIG 6 主界面**（`STBY` + SD 卡图标）、**`MenuA7C2` 原生第 7 标签页**、**8 档 LCD 偏色校准（Tint/WB）**、**SD 卡配置与当前 LUT 持久化（`settings.bin` v2）**，以及 **macOS USB 部署实机验证通过（`ioreg` + `unmountDisk`）**。
-- [ ] **v5.0 — Grand Finale：** **`XAVC S-I`（All-Intra / Short-GOP + `300M` V90）**、**HDMI 双屏同显**、**120p 人脸追踪**、**ARRI 色彩曲线**、**ABayCine Android OTG 应用（`.APK`）**（USB-C 手机直连 α7C 免电脑部署 Pure-RAM 与 LUT），以及**签名 Windows 构建**。
+- [x] **v4.9.0 / v4.9.1：** **VPH 硬件级 LCD 变形镜头反挤压（`1.33× / 1.5× / 1.6×`）**（同时支持 16:9 与 Open Gate 3:2！）、**Sticky BIG 6 主界面**（`STBY` + SD 卡图标）、**`MenuA7C2` 原生第 7 标签页**、**8 档 LCD 偏色校准（Tint/WB）**、**SD 卡配置与当前 LUT 持久化（`settings.bin` v2）**，以及 **macOS USB 部署实机验证通过（`ioreg` + `unmountDisk`）**。
+- [x] **v5.0.0（当前最新正式版）：** **`XAVC S-I`（真 All-Intra / Short-GOP + `300M V90`）**覆盖全部 25 个 XAVC S 4K/1080p 规格（`ffprobe` 实测通过 **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`**！）、**ABayCine Android USB-C OTG 应用（`.APK`）**（免电脑、免 Root）、**Open Gate 3:2 自动解除安全保护**，以及**原生 `回放 → 半按快门` 自动重载**。
+- [ ] **v5.1+ — 后续研发：** **HDMI 双屏同显**、**120p 人脸追踪**、**ARRI 色彩曲线**、**Android 手机推送 LUT**，以及**签名 Windows 构建**。
 
 ---
 

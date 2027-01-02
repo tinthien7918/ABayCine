@@ -4,10 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version suffix for APK artifact filename (e.g. v5.0-dev)'
+        description: 'Version suffix for APK artifact filename (e.g. v5.0.0)'
         required: false
-        default: 'v5.0-dev'
+        default: 'v5.0.0'
   push:
+    tags:
+      - 'v*'
     branches:
       - 'v5-dev'
     paths:
@@ -46,7 +48,7 @@ jobs:
 
       - name: Package & checksum APK
         run: |
-          VER="${{ github.event.inputs.version || 'v5.0-dev' }}"
+          VER="${{ github.event.inputs.version || github.ref_name }}"
           APK_NAME="ABayCine_${VER}_Android_OTG.apk"
           cp android_app/app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
           sha256sum "${APK_NAME}" | tee "${APK_NAME}.sha256"
