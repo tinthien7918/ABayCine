@@ -192,19 +192,46 @@ Chỉnh trực tiếp ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chro
 
 ## 🚀 Hướng dẫn cài đặt an toàn
 
-1. **Yêu cầu:** Sony α7C (`ILCE-7C`) **FW 2.03**, Windows 10/11 (hoặc macOS preview ở các bản pre-release), cáp dữ liệu USB-C, đặt máy ảnh `USB Connection → Mass Storage`, và trên Windows cài **Zadig** (`WinUSB` hoặc `libusb-win32`) cho **CẢ HAI** mã USB của máy ảnh:
-   - **`054C:0D29`** (`ILCE-7C` — chế độ Mass Storage)
-   - **`054C:0336`** (`Sony USB Device` — chế độ Service Mode; hiện ra trong Zadig ở lần đầu app chuyển máy sang Service Mode!)
+1. **Yêu cầu:** Sony α7C (`ILCE-7C`) **FW 2.03**, Windows 10/11 hoặc **macOS** (Apple Silicon & Intel, đã kiểm chứng ở v4.9.1), cáp dữ liệu USB-C, đặt máy ảnh `USB Connection → Mass Storage`:
+   - **Windows:** Cài **Zadig** (`WinUSB` hoặc `libusb-win32`) cho **CẢ HAI** mã USB của máy ảnh:
+     - **`054C:0D29`** (`ILCE-7C` — chế độ Mass Storage)
+     - **`054C:0336`** (`Sony USB Device` — chế độ Service Mode; hiện ra trong Zadig ở lần đầu app chuyển máy sang Service Mode!)
+   - **macOS:** Tải bản `.dmg` (`arm64` cho M1–M4, `x64` cho Intel), kéo `ABayCine.app` vào `Applications`, rồi mở từ Terminal bằng `sudo` (để macOS cấp quyền detach `IOUSBMassStorageDriver`):
+     ```bash
+     sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine
+     ```
 2. **Thứ tự cắm cáp USB (QUAN TRỌNG):**
-   - **Rút cáp USB ra trước** → bật máy chờ lên **Live View (2–3 giây)**.
+   - **Rút cáp USB ra trước** → bật máy chờ lên **Live View (3–5 giây)**.
    - **Sau đó mới cắm cáp USB.** *(Cắm cáp sẵn lúc bật nguồn khiến máy không cấp xung ISP, gây khởi động lại khi nạp `zvc_fl4.ko`.)*
-3. Mở **`ABayCine_v471.exe`** → chọn các mod tùy chọn (`All Mods` hoặc `Stills Minimal`) → chọn **`Thử trên RAM (Khuyên dùng)`** hoặc **`Auto-Boot`** → bấm **`Nạp vào Máy ảnh`** (~25 giây!) → rút cáp USB và dùng ngay.
+3. Mở **`ABayCine_v491.exe`** (hoặc chạy `sudo` trên macOS như trên) → chọn các mod tùy chọn (`All Mods` hoặc `Stills Minimal`) → chọn **`Thử trên RAM (Khuyên dùng)`** hoặc **`Auto-Boot`** → bấm **`Nạp vào Máy ảnh`** (~25 giây!) → rút cáp USB khi báo hoàn tất.
+   - **Mẹo Pure-RAM lần đầu:** Sau khi rút cáp USB, bấm nút **MENU** 1 lần trên máy ảnh (để `mlv2` kích Tab 7 Mods) rồi thoát ra — nút **Thùng rác/C** sẽ mở ABayCine Menu ngay lập tức!
    - **Lưu ý Auto-Boot & Cách xử lý khi treo máy:** Sau khi cài **Auto-Boot**, rút pin ~5s rồi lắp lại, bật máy đợi ~5–10 giây để mod tự nạp. Nếu chẳng may **bị treo máy khi đang dùng Auto-Boot** (ví dụ đổi nhầm mode lúc bật Open Gate), **đừng hoảng** — Open Gate, 4:2:2, Bitrate và False Color **luôn khởi động ở trạng thái `OFF` (zin)** trên RAM; chỉ cần **Full Cold Reset** (**rút pin → gạt nguồn ON 5s xả tụ → gạt OFF → đợi 10s → lắp pin lại**) là máy lên bình thường. Muốn gỡ hẳn Auto-Boot thì cắm USB bấm **`Restore Stock`** trong app. *(Khuyên test tính năng mới bằng **Pure RAM** trước, tuyệt đối không rút cáp hay tháo pin giữa chừng lúc đang nạp/gỡ Auto-Boot vì hiện chưa có công cụ cứu brick phần cứng.)*
 4. **Thao tác nhanh trên máy:**
    - **Nút Thùng rác/C** (ngoài Live View) hoặc **Vuốt từ mép trên xuống** = Mở/đóng **ABayCine Menu** (`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`). Trong **Playback**, nút Thùng rác hoạt động 100% như nút **Xóa ảnh zin**!
    - **Vuốt từ mép trái sang** = Mở nhanh **LookPicker (56 màu 3D LUT + 10 trục sống)**.
    - **MENU → Tab 7 (`Mods`)** = Truy cập `Screen Cal`, `Soft Skin Menu`, `Shutter Sound`, `Aspect Crop`, `Menu Touch Full`, `Menu A7C2` và `CineA7C v3`.
    - **Nhấn nửa cò chụp** = Thoát menu nổi ngay lập tức.
+
+### 🤖 Không rành công nghệ? Copy Prompt này dán vào ChatGPT / Gemini / Claude
+Nếu bạn chưa từng dùng Zadig, Terminal hay gặp lỗi lúc cắm USB, chỉ cần **copy nguyên khung dưới đây dán vào ChatGPT / Gemini / Claude** — AI sẽ cầm tay chỉ việc từng bước siêu dễ hiểu và giúp bạn sửa lỗi ngay:
+
+```text
+Mình không rành công nghệ và muốn cài ABayCine (https://github.com/tinthien7918/ABayCine) một cách an toàn cho máy ảnh Sony a7C (ILCE-7C).
+Hãy đóng vai trợ lý hướng dẫn từng bước thật dễ hiểu và tuân thủ đúng các nguyên tắc sau:
+1. Đầu tiên, chỉ hỏi mình đúng 3 câu ngắn gọn:
+   - Mình đang dùng máy tính gì? (Windows / Mac chip M1-M4 / Mac Intel)
+   - Máy ảnh Sony a7C của mình đã đúng Firmware 2.03 chưa? (Menu -> Setup -> Version)
+   - Mình đã tải bản mới nhất v4.9.1+ từ GitHub Releases chưa?
+2. Hướng dẫn TỪNG BƯỚC MỘT bằng ngôn ngữ đời thường (tránh thuật ngữ khó), chờ mình xác nhận xong mới qua bước tiếp theo.
+3. LUÔN hướng dẫn chạy chế độ **Pure RAM** trước (ghi 0 byte vào Flash, tháo pin 5 giây là về zin 100%). Không hướng dẫn cài Auto-Boot cho đến khi Pure RAM đã chạy ngon.
+4. Các quy tắc kỹ thuật bắt buộc phải nhắc đúng:
+   - Trên máy ảnh: đặt USB Connection = "Mass Storage".
+   - Thứ tự cắm cáp BẮT BUỘC: Rút cáp USB -> Bật máy ảnh chờ hiện Live View 3-5 giây -> RỒI MỚI cắm cáp USB-C (tránh máy bị tự khởi động lại lúc nạp zvc_fl4.ko).
+   - Trên Windows: dùng Zadig (Options -> List All Devices) gắn driver WinUSB cho CẢ HAI mã `054C:0D29` (ILCE-7C) và `054C:0336` (Sony USB Device, xuất hiện khi máy chuyển sang Service Mode).
+   - Trên macOS: kéo ABayCine.app vào Applications, rồi mở Terminal chạy `sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine` (KHÔNG bấm Eject ổ đĩa trong Finder; app tự unmount bằng ioreg + diskutil).
+   - Sau khi nạp Pure RAM xong: rút cáp USB -> bấm nút MENU 1 lần trên máy ảnh (để kích Tab 7 Mods) -> thoát Menu -> bấm nút Thùng rác/C để mở ABayCine Menu.
+5. Khi mình gửi ảnh chụp màn hình hoặc dòng log lỗi, hãy giải thích ngắn gọn lý do bị lỗi và chỉ đúng thao tác tiếp theo cần bấm. Không yêu cầu mình gõ lệnh flash rủi ro hay gửi mật khẩu máy tính vào khung chat.
+```
 
 ---
 

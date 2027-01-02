@@ -194,19 +194,46 @@
 
 ## 🚀 安全安装与操作指南
 
-1. **准备工作：** Sony α7C（`ILCE-7C`）**固件 2.03**、Windows 10/11（预发布版已提供 macOS 预览）、USB-C 数据线，相机设置 `USB 连接 → 大容量存储（Mass Storage）`，在 Windows 上使用 **Zadig**（`WinUSB` 或 `libusb-win32`）为以下**两个**相机 USB PID 安装驱动：
-   - **`054C:0D29`**（`ILCE-7C` — 大容量存储模式）
-   - **`054C:0336`**（`Sony USB Device` — 服务模式；首次使用 ABayCine 将相机切入服务模式时会在 Zadig / 设备管理器中出现！）
+1. **准备工作：** Sony α7C（`ILCE-7C`）**固件 2.03**、Windows 10/11 或 **macOS**（Apple Silicon 与 Intel，v4.9.1 已实机验证）、USB-C 数据线，相机设置 `USB 连接 → 大容量存储（Mass Storage）`：
+   - **Windows：** 使用 **Zadig**（`WinUSB` 或 `libusb-win32`）为以下**两个**相机 USB PID 安装驱动：
+     - **`054C:0D29`**（`ILCE-7C` — 大容量存储模式）
+     - **`054C:0336`**（`Sony USB Device` — 服务模式；首次使用 ABayCine 将相机切入服务模式时会在 Zadig / 设备管理器中出现！）
+   - **macOS：** 下载对应 `.dmg`（M1–M4 选 `arm64`，Intel 选 `x64`），将 `ABayCine.app` 拖入 `Applications`，再在终端使用 `sudo` 启动（用于授权释放 `IOUSBMassStorageDriver`）：
+     ```bash
+     sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine
+     ```
 2. **关键 USB 连接顺序（务必遵守）：**
-   - **先拔掉 USB 线**，开启相机电源并**等待进入实时取景画面（2–3 秒）**。
+   - **先拔掉 USB 线**，开启相机电源并**等待进入实时取景画面（3–5 秒）**。
    - **然后再插入 USB 数据线。** *（若插着 USB 线开机，索尼系统不会给 ISP 供时钟，会导致加载 `zvc_fl4.ko` 时相机重启。）*
-3. 运行 **`ABayCine_v471.exe`** → 勾选需要的可选模块（`All Mods` 或 `Stills Minimal`）→ 选择 **`Pure RAM（推荐）`** 或 **`Auto-Boot`** → 点击 **`Install to Camera`**（约 25 秒！）→ 完成后拔掉 USB 即可使用。
+3. 运行 **`ABayCine_v491.exe`**（或按上方 macOS `sudo` 命令启动）→ 勾选需要的可选模块（`All Mods` 或 `Stills Minimal`）→ 选择 **`Pure RAM（推荐）`** 或 **`Auto-Boot`** → 点击 **`Install to Camera`**（约 25 秒！）→ 完成后拔掉 USB。
+   - **Pure-RAM 首次激活提示：** 拔掉 USB 线后，在相机上按一次 **MENU** 键（初始化 `mlv2` 第 7 标签页）再退出，之后按 **垃圾桶/C 键** 即可立即呼出 ABayCine 菜单！
    - **Auto-Boot 说明与死机恢复：** 安装 **Auto-Boot** 后，请拔电池约 5 秒再装回，开机等待约 5–10 秒即可自动加载 `Tab 7 (Mods)` 与插件。若在 **Auto-Boot** 下不慎**死机**（例如开启 Open Gate 时切错模式），**请勿惊慌** —— Open Gate、4:2:2、码率与伪色**每次开机在内存中均默认 `OFF`（原厂）**；只需执行一次**彻底冷重置（Full Cold Reset）**（**拔出电池 → 开关拨至 ON 5 秒放电 → 拨回 OFF → 等待 10 秒 → 装回电池**）即可恢复正常。如需彻底卸载 Auto-Boot，连接 USB 在软件中点击 **`Restore Stock`** 即可。*（强烈建议先用 **Pure RAM** 测试新功能，安装/卸载 Auto-Boot 过程中切勿拔线或断电，目前尚无硬件救砖刷机工具。）*
 4. **相机端快捷操作：**
    - **垃圾桶/C 键**（实时取景下）或 **从屏幕上边缘向下滑动** = 打开/关闭 **ABayCine 菜单**（`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`）。在**回放模式**下，垃圾桶键 100% 保持原厂**删除**功能！
    - **从屏幕左边缘向右滑动** = 快速打开 **LookPicker（内置 56 款 3D LUT + 10 轴实时调色）**。
    - **MENU → 第 7 标签页（`Mods`）** = 访问 `Screen Cal`、`Soft Skin Menu`、`Shutter Sound`、`Aspect Crop`、`Menu Touch Full`、`Menu A7C2` 与 `CineA7C v3`。
    - **半按快门** = 立即退出悬浮界面。
+
+### 🤖 不懂技术？复制这段提示词发给 ChatGPT / Gemini / Claude 一步步带你装
+如果不熟悉 Zadig、终端或遇到 USB 报错，只需把下面这段提示词直接发给任意 AI 助手，它会用通俗语言**一步步带你安全完成安装与排错**：
+
+```text
+我是新手（不太懂电脑技术），想在自己的 Sony a7C (ILCE-7C) 上安全安装 ABayCine（https://github.com/tinthien7918/ABayCine）。
+请你作为耐心的分步指导助手，严格遵守以下规则：
+1. 先只问我 3 个简单问题：
+   - 我用的是什么电脑？（Windows / Apple Silicon Mac M1-M4 / Intel Mac）
+   - 相机 Sony a7C 是否已确认为 2.03 固件？（菜单 -> 设置 -> 版本）
+   - 是否已从 GitHub Releases 下载最新 v4.9.1+ 版本？
+2. 用通俗易懂的语言【每次只教一步】，等我回复完成后再继续下一步。
+3. 必须先带我用 **Pure RAM（纯内存）** 模式测试（向相机闪存写入 0 字节，拔电池 5 秒即 100% 恢复原厂）；在 Pure RAM 跑通前不要让我刷 Auto-Boot。
+4. 必须严格提醒的关键排错要点：
+   - 相机 USB 连接必须设为“大容量存储（Mass Storage）”。
+   - 关键连接顺序：先拔 USB -> 相机开机等实时取景画面出现 3-5 秒 -> 再插 USB-C 线（避免加载 zvc_fl4.ko 时相机重启）。
+   - Windows：用 Zadig（Options -> List All Devices）给 `054C:0D29`（ILCE-7C）和 `054C:0336`（Sony USB Device，切入服务模式时出现）两个设备都绑定 WinUSB。
+   - macOS：把 ABayCine.app 拖进 Applications，然后用终端运行 `sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine`（不要在访达里点推出磁盘，程序会自动通过 ioreg + diskutil 卸载）。
+   - Pure RAM 安装完成后：拔掉 USB -> 在相机上按一次 MENU 键（激活第 7 标签页）-> 退出菜单 -> 按垃圾桶/C 键即可打开 ABayCine 菜单。
+5. 如果我发给你报错日志或截图，请用简单话术解释原因并告诉我下一步具体怎么点。不要让我执行危险刷写命令，也不要在聊天里索要密码。
+```
 
 ---
 

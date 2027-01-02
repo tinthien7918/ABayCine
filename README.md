@@ -192,19 +192,46 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 
 ## 🚀 Installation & Safety
 
-1. **Requirements:** Sony α7C (`ILCE-7C`) on **FW 2.03**, Windows 10/11 (or macOS preview in pre-releases), USB-C data cable, camera set to `USB Connection → Mass Storage`, and on Windows **Zadig** (`WinUSB` or `libusb-win32`) bound to **BOTH** camera USB PIDs:
-   - **`054C:0D29`** (`ILCE-7C` — Mass Storage mode)
-   - **`054C:0336`** (`Sony USB Device` — Service Mode; appears in Zadig/Device Manager the first time ABayCine switches the camera to Service Mode!)
+1. **Requirements:** Sony α7C (`ILCE-7C`) on **FW 2.03**, Windows 10/11 or **macOS** (Apple Silicon & Intel, verified in v4.9.1), USB-C data cable, camera set to `USB Connection → Mass Storage`:
+   - **Windows:** Bind **Zadig** (`WinUSB` or `libusb-win32`) to **BOTH** camera USB PIDs:
+     - **`054C:0D29`** (`ILCE-7C` — Mass Storage mode)
+     - **`054C:0336`** (`Sony USB Device` — Service Mode; appears in Zadig/Device Manager the first time ABayCine switches the camera to Service Mode!)
+   - **macOS:** Download the `.dmg` (`arm64` for M1–M4, `x64` for Intel), drag `ABayCine.app` to `Applications`, then launch via Terminal with `sudo` (required so macOS allows detaching `IOUSBMassStorageDriver`):
+     ```bash
+     sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine
+     ```
 2. **CRITICAL USB Boot Order:**
-   - **Unplug USB first**, power on the camera, and **wait until Live View appears (2–3 seconds)**.
+   - **Unplug USB first**, power on the camera, and **wait until Live View appears (3–5 seconds)**.
    - **Then plug in the USB cable.** *(Booting with USB already plugged in prevents Sony from clocking the ISP, causing `zvc_fl4.ko` to reboot the camera during loading).*
-3. Run **`ABayCine_v471.exe`** → choose optional mods (`All Mods` or `Stills Minimal`) → choose **`Pure RAM (Recommended)`** or **`Auto-Boot`** → click **`Install to Camera`** (~25s!) → unplug USB when complete.
+3. Run **`ABayCine_v491.exe`** (or macOS via `sudo` above) → choose optional mods (`All Mods` or `Stills Minimal`) → choose **`Pure RAM (Recommended)`** or **`Auto-Boot`** → click **`Install to Camera`** (~25s!) → unplug USB when complete.
+   - **First-Time Pure-RAM Tip:** After unplugging USB, press **MENU** once on the camera (to initialize `mlv2` Tab 7 Mods) and exit — **Trash/C** will open the ABayCine Menu immediately!
    - **Auto-Boot Note & Freeze Recovery:** After installing **Auto-Boot**, pull the battery for ~5s, reinsert it, power ON, and wait ~5–10s for `Tab 7 (Mods)` and the mods to load. If the camera ever **freezes while using Auto-Boot** (e.g. from wrong Open Gate mode switching), **do not panic** — Open Gate, 4:2:2, Bitrate, and False Color **always boot `OFF` (stock)** in RAM; simply run a **Full Cold Reset** (**pull battery → flip power ON 5s to drain capacitor → flip OFF → wait 10s → reinsert battery**) to boot cleanly back to normal. To uninstall Auto-Boot completely, click **`Restore Stock`** in the app. *(Always test new Beta features in **Pure RAM** first, and never unplug USB or pull the battery mid-install during Auto-Boot setup — there is no emergency brick-recovery flasher.)*
 4. **Controls on Camera:**
    - **Trash/C button** (in Live View) or **Swipe down from top edge** = Open/close **ABayCine Menu** (`1 HUD · 2 LOOK · 3 CINE · 4 PHOTO · 5 SYS`). In **Playback**, Trash works 100% natively as **Delete**!
    - **Swipe right from left edge** = Open **LookPicker (56 Built-in 3D LUTs + 10-Axis Live Tune)**.
    - **MENU → Tab 7 (`Mods`)** = Access `Screen Cal`, `Soft Skin Menu`, `Shutter Sound`, `Aspect Crop`, `Menu Touch Full`, `Menu A7C2`, and `CineA7C v3`.
    - **Half-press shutter** = Exit overlay immediately.
+
+### 🤖 Not Tech-Savvy? Copy-Paste This Prompt Into ChatGPT / Gemini / Claude
+If you are new to Zadig, Terminal, or USB troubleshooting, copy the box below and paste it into any AI assistant (or local coding agent). It will walk you through installing and debugging **one simple step at a time**:
+
+```text
+I am a beginner (not tech-savvy) and I want to safely install ABayCine (https://github.com/tinthien7918/ABayCine) on my Sony a7C (ILCE-7C).
+Please act as my patient step-by-step guide and follow these strict rules:
+1. First, ask me ONLY 3 quick questions:
+   - What computer am I using? (Windows / Mac Apple Silicon M1-M4 / Mac Intel)
+   - Is my Sony a7C confirmed on Firmware 2.03? (Menu -> Setup -> Version)
+   - Have I downloaded the latest v4.9.1+ release yet?
+2. Guide me ONE step at a time in plain, non-technical language. Wait for me to confirm before moving to the next step.
+3. ALWAYS start with **Pure RAM mode** (0 bytes written to camera Flash; pulling the battery for 5s restores 100% stock). Do NOT ask me to install Auto-Boot until Pure RAM works cleanly.
+4. Key troubleshooting facts you must enforce:
+   - Camera USB Connection MUST be set to "Mass Storage".
+   - CRITICAL boot order: Unplug USB -> Power ON camera -> Wait 3-5 seconds until Live View shows -> THEN plug in USB-C cable (prevents camera reboot during zvc_fl4.ko load).
+   - On Windows: Use Zadig (Options -> List All Devices) to bind WinUSB to BOTH `054C:0D29` (ILCE-7C) AND `054C:0336` (Sony USB Device, which appears when switching to Service Mode).
+   - On macOS: Drag ABayCine.app to Applications, then launch via Terminal with `sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine` (do NOT eject the camera disk in Finder; ABayCine unmounts it automatically via ioreg + diskutil).
+   - After Pure-RAM deploy finishes: Unplug USB -> press MENU once on the camera (to initialize Tab 7 Mods) -> exit Menu -> press Trash/C to open the ABayCine Menu.
+5. If I paste an error log or screenshot, explain what went wrong in simple terms and give me the exact next click/command to fix it. Never ask me to run risky flash commands or share my password in chat.
+```
 
 ---
 
