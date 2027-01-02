@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Download_v4.9.1_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.9.1" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Download_v5.0.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.0.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,8 +51,8 @@
 </div>
 
 > [!TIP]
-> **🚀 NEW STABLE RELEASE — [`v4.9.1 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> Real-camera verified on Sony α7C FW 2.03: **Hardware Rear LCD Anamorphic Desqueeze (`1.33× / 1.5× / 1.6×`)** via RTOS VPH, **Auto-Reload `4:2:2` / `Bitrate` / `Desqueeze` inside Movie mode** (no dial turn, 0% purple glitch), **Sticky BIG 6 Home** (`STBY` + Sony-style SD card icon, returns cleanly from Trash/MENU), **Native Tab 7 in `MenuA7C2`**, **8-preset LCD Tint / WB Compensation**, and **SD Settings Persistence (`A:/ABAYCINE/settings.bin`)**!
+> **🚀 NEW STABLE RELEASE — [`v5.0.0 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Real-camera verified on Sony α7C FW 2.03: **`XAVC S-I` (True All-Intra / Short-GOP + `300M V90`)** across **all 25** 4K & 1080p presets (including **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`** simultaneously!), **ABayCine Android USB-C OTG App (`.APK`)** (zero-PC, zero-Root deployer with EN/VI/中文 Obsidian UI), **Open Gate 3:2 Safety Guard**, and **Native `Playback → Half-Shutter` Auto-Reload** (0% Macro-icon / SD `----` / Menu bugs)!
 
 | ✨ What You Get on Sony α7C FW 2.03 (Hardware-Verified) | Highlights |
 | :--- | :--- |
@@ -192,7 +192,7 @@ Adjustable live inside **`3 CINE → Bitrate`** and **`3 CINE → Chroma 10b 4:2
 
 ## 🚀 Installation & Safety
 
-1. **Requirements:** Sony α7C (`ILCE-7C`) on **FW 2.03**, Windows 10/11 or **macOS** (Apple Silicon & Intel, verified in v4.9.1), USB-C data cable, camera set to `USB Connection → Mass Storage`:
+1. **Requirements:** Sony α7C (`ILCE-7C`) on **FW 2.03**, Windows 10/11, **macOS** (Apple Silicon & Intel), or **Android phone with USB-C OTG** (`.APK`, zero-PC!), USB-C data cable, camera set to `USB Connection → Mass Storage`:
    - **Windows:** Bind **Zadig** (`WinUSB` or `libusb-win32`) to **BOTH** camera USB PIDs:
      - **`054C:0D29`** (`ILCE-7C` — Mass Storage mode)
      - **`054C:0336`** (`Sony USB Device` — Service Mode; appears in Zadig/Device Manager the first time ABayCine switches the camera to Service Mode!)
@@ -221,7 +221,7 @@ Please act as my patient step-by-step guide and follow these strict rules:
 1. First, ask me ONLY 3 quick questions:
    - What computer am I using? (Windows / Mac Apple Silicon M1-M4 / Mac Intel)
    - Is my Sony a7C confirmed on Firmware 2.03? (Menu -> Setup -> Version)
-   - Have I downloaded the latest v4.9.1+ release yet?
+   - Have I downloaded the latest v5.0.0+ release yet?
 2. Guide me ONE step at a time in plain, non-technical language. Wait for me to confirm before moving to the next step.
 3. ALWAYS start with **Pure RAM mode** (0 bytes written to camera Flash; pulling the battery for 5s restores 100% stock). Do NOT ask me to install Auto-Boot until Pure RAM works cleanly.
 4. Key troubleshooting facts you must enforce:
@@ -243,8 +243,9 @@ Please act as my patient step-by-step guide and follow these strict rules:
 - [x] **v4.4 – v4.6.1:** 4K 200M High 4:2:2 (10-bit coded), Open Gate 3:2 + Auto `3:2` MP4 tag, Hardware LCD False Color + Beta 1D Log Display Assist, 56 Built-in 3D LUTs + 10-Axis Live Tune + 3D `.CUBE` Studio, Burst-Safe ~2–3s Double Exposure (`AVG FAST`), Opt-in Optional Mods.
 - [x] **v4.7 / v4.7.1:** Open Gate `3:2 + LV` Live View Desqueeze (LCD + EVF), In-Camera Focus Bracketing (`PHOTO`, real `/DCIM` `.JPG`/`.ARW` confirmation), ~4× Faster USB Deploy (~25s), Custom `.BIN` Pack Naming & Readable Sony Creative Look Names.
 - [x] **v4.8.0:** 3-layer Auto-Boot safety (`SD:/ABAYCINE_OFF` kill-switch + `boot.guard` + atomic `mv` + Battery ≥ 30%), In-Camera `Uninstall Auto-Boot`, **`BIG 6` Live Remaining Recording Time**, **Movie NR (Sharp) OFF**, On-SD 10-Axis LUT Recipe Persistence (`recipes.bin`), Selectable On-Camera Language Packs (`EN / VI / 中文`), Chinese Desktop/Web/README UI & automated macOS `.dmg` CI builds.
-- [x] **v4.9.0 / v4.9.1 (Current Latest):** **Hardware Rear LCD Anamorphic Desqueeze (`1.33× / 1.5× / 1.6×`)** via RTOS VPH (works in both 16:9 and Open Gate 3:2!), **In-Movie Auto-Reload `4:2:2 / Bitrate / Desqueeze`** (no dial turn, 0% purple glitch), **Sticky BIG 6 Home** (`STBY` + SD card icon), **Native Tab 7 in `MenuA7C2`**, **8-Preset LCD Tint / WB Compensation**, **SD Settings & Active LUT Persistence (`settings.bin` v2)**, and **Hardware-Verified macOS USB Deploy (`ioreg` + `unmountDisk`)**.
-- [ ] **v5.0 — Grand Finale:** **`XAVC S-I` (All-Intra / Short-GOP + `300M` V90)**, **HDMI Both Screens**, **Face Track 120p**, **ARRI Curves**, **ABayCine Android OTG App (`.APK`)** (deploy Pure-RAM & push LUTs from an Android phone via USB-C without a PC), and **Signed Windows Builds**.
+- [x] **v4.9.0 / v4.9.1:** **Hardware Rear LCD Anamorphic Desqueeze (`1.33× / 1.5× / 1.6×`)** via RTOS VPH (works in both 16:9 and Open Gate 3:2!), **Sticky BIG 6 Home** (`STBY` + SD card icon), **Native Tab 7 in `MenuA7C2`**, **8-Preset LCD Tint / WB Compensation**, **SD Settings & Active LUT Persistence (`settings.bin` v2)**, and **Hardware-Verified macOS USB Deploy (`ioreg` + `unmountDisk`)**.
+- [x] **v5.0.0 (Current Latest):** **`XAVC S-I` (True All-Intra / Short-GOP + `300M V90`)** across all 25 XAVC S 4K & 1080p presets (ffprobe-verified `4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`!), **ABayCine Android USB-C OTG App (`.APK`)** (zero-PC, zero-Root deployer), **Open Gate 3:2 Auto-Disarm Safety Guard**, and **Native `Playback → Half-Shutter` Auto-Reload**.
+- [ ] **v5.1+ — Future R&D:** **HDMI Both Screens**, **Face Track 120p**, **ARRI Curves**, **Android Mobile LUT Push**, and **Signed Windows Builds**.
 
 ---
 

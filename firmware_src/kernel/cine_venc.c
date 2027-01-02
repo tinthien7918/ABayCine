@@ -35,63 +35,86 @@ extern int printk(const char *fmt, ...);
 #define AVCAM_MAGIC_ADDR    0x635c6004u
 #define AVCAM_MAGIC_ORIL    0x4c49524fu  /* "ORIL" */
 
-/* 3 XAVC S 4K 100M VENC entries (30p, 24p, 25p), stride 0x64 + matching Table A */
-static const uint32_t kVenc4k100m[3] = {
-    0x63ea59acu, /* VENC[0]: 4K 30p 100M */
-    0x63ea5a10u, /* VENC[1]: 4K 24p 100M */
-    0x63ea5b3cu  /* VENC[4]: 4K 25p 100M */
-};
-static const uint32_t kTableA4k100m[3] = {
-    0x63eaa344u, /* TabA[0]: 4K 30p 100M */
-    0x63eaa36cu, /* TabA[1]: 4K 24p 100M */
-    0x63eaa3e4u  /* TabA[4]: 4K 25p 100M */
+/* ALL 25 XAVC S VENC entries (4K 100M/60M + HD 120p 100M/60M + HD 50M/25M/16M)
+ * Stride: VENC = 0x64 from 0x63ea59ac, Table A = 0x28 from 0x63eaa344.
+ * Every single stock value below is 100% byte-verified from A7C FW 2.03 av-cam.bin!
+ */
+#define VENC_BASE_VA        0x63ea59acu
+#define VENC_STRIDE         0x64u
+#define TABA_BASE_VA        0x63eaa344u
+#define TABA_STRIDE         0x28u
+#define VENC_ALL_COUNT      25
+
+#define VENC_GRP_4K         0u /* [0..5]:  3840x2160 30p/24p/25p (100M & 60M) */
+#define VENC_GRP_HD120      1u /* [6..9]:  1920x1080 120p/100p   (100M & 60M) */
+#define VENC_GRP_HD60       2u /* [10..24] 50/60p (50M & 25M) */
+#define VENC_GRP_HD30       3u /* [10..24] 24/25/30p (50M, 25M & 16M) */
+
+struct venc_stock_entry {
+    uint8_t  grp;
+    uint8_t  lvl;
+    uint8_t  c1;
+    uint8_t  c2;
+    uint32_t br;
+    uint16_t m;
+    uint16_t n;
+    uint16_t idr;
+    uint16_t pad;
 };
 
-/* 5 XAVC S HD 50M VENC entries (60p/50p/30p/24p/25p) + matching Table A */
-static const uint32_t kVencFhd50[5] = {
-    0x63ea5d94u, /* VENC[10]: 1080p 60p 50M (L4.2) */
-    0x63ea5df8u, /* VENC[11]: 1080p 50p 50M (L4.2) */
-    0x63ea5e5cu, /* VENC[12]: 1080p 30p 50M (L4.1) */
-    0x63ea5ec0u, /* VENC[13]: 1080p 24p 50M (L4.1) */
-    0x63ea5f24u  /* VENC[14]: 1080p 25p 50M (L4.1) */
-};
-static const uint32_t kTableAFhd50[5] = {
-    0x63eaa4d4u, /* TabA[10] */
-    0x63eaa4fcu, /* TabA[11] */
-    0x63eaa524u, /* TabA[12] */
-    0x63eaa54cu, /* TabA[13] */
-    0x63eaa574u  /* TabA[14] */
-};
-
-/* 2 XAVC S HD 120p/100p 100M VENC entries + matching Table A */
-static const uint32_t kVencFhd120[2] = {
-    0x63ea5c04u, /* VENC[6]: 1080p 119.88p 100M */
-    0x63ea5c68u  /* VENC[7]: 1080p 100p    100M */
-};
-static const uint32_t kTableAFhd120[2] = {
-    0x63eaa434u, /* TabA[6] */
-    0x63eaa45cu  /* TabA[7] */
+static const struct venc_stock_entry kVencAll[VENC_ALL_COUNT] = {
+    /* [ 0] 4K 30p 100M */ { VENC_GRP_4K,    0x33u, 0x07u, 0x05u, 0x00172068u, 3u, 15u,  30u, 0u },
+    /* [ 1] 4K 24p 100M */ { VENC_GRP_4K,    0x33u, 0x07u, 0x05u, 0x00172068u, 3u, 12u,  24u, 0u },
+    /* [ 2] 4K 30p  60M */ { VENC_GRP_4K,    0x33u, 0x06u, 0x04u, 0x000da068u, 3u, 15u,  30u, 0u },
+    /* [ 3] 4K 24p  60M */ { VENC_GRP_4K,    0x33u, 0x06u, 0x04u, 0x000da068u, 3u, 12u,  24u, 0u },
+    /* [ 4] 4K 25p 100M */ { VENC_GRP_4K,    0x33u, 0x07u, 0x05u, 0x00172068u, 3u, 12u,  24u, 0u },
+    /* [ 5] 4K 25p  60M */ { VENC_GRP_4K,    0x33u, 0x06u, 0x04u, 0x000da068u, 3u, 12u,  24u, 0u },
+    /* [ 6] HD 120p 100M*/ { VENC_GRP_HD120, 0x33u, 0x07u, 0x05u, 0x00172068u, 2u, 60u, 120u, 0u },
+    /* [ 7] HD 100p 100M*/ { VENC_GRP_HD120, 0x33u, 0x07u, 0x05u, 0x00172068u, 2u, 48u,  96u, 0u },
+    /* [ 8] HD 120p  60M*/ { VENC_GRP_HD120, 0x33u, 0x06u, 0x04u, 0x000da068u, 2u, 60u, 120u, 0u },
+    /* [ 9] HD 100p  60M*/ { VENC_GRP_HD120, 0x33u, 0x06u, 0x04u, 0x000da068u, 2u, 48u,  96u, 0u },
+    /* [10] HD 60p  50M */ { VENC_GRP_HD60,  0x2au, 0x06u, 0x04u, 0x000bebc1u, 3u, 30u,  60u, 0u },
+    /* [11] HD 50p  50M */ { VENC_GRP_HD60,  0x2au, 0x06u, 0x04u, 0x000bebc1u, 3u, 24u,  48u, 0u },
+    /* [12] HD 30p  50M */ { VENC_GRP_HD30,  0x29u, 0x06u, 0x04u, 0x000bebc1u, 3u, 15u,  30u, 0u },
+    /* [13] HD 24p  50M */ { VENC_GRP_HD30,  0x29u, 0x06u, 0x04u, 0x000bebc1u, 3u, 12u,  24u, 0u },
+    /* [14] HD 25p  50M */ { VENC_GRP_HD30,  0x29u, 0x06u, 0x04u, 0x000bebc1u, 3u, 12u,  24u, 0u },
+    /* [15] HD 60p  25M */ { VENC_GRP_HD60,  0x2au, 0x05u, 0x03u, 0x0005d5e0u, 3u, 30u,  60u, 0u },
+    /* [16] HD 50p  25M */ { VENC_GRP_HD60,  0x2au, 0x05u, 0x03u, 0x0005d5e0u, 3u, 24u,  48u, 0u },
+    /* [17] HD 30p  16M */ { VENC_GRP_HD30,  0x28u, 0x04u, 0x03u, 0x0003b9acu, 3u, 15u,  30u, 0u },
+    /* [18] HD 25p  16M */ { VENC_GRP_HD30,  0x28u, 0x04u, 0x03u, 0x0003b9acu, 3u, 12u,  24u, 0u },
+    /* [19] HD 30p  25M */ { VENC_GRP_HD30,  0x29u, 0x05u, 0x03u, 0x0005d5e0u, 3u, 15u,  30u, 0u },
+    /* [20] HD 24p  25M */ { VENC_GRP_HD30,  0x29u, 0x05u, 0x03u, 0x0005d5e0u, 3u, 12u,  24u, 0u },
+    /* [21] HD 25p  25M */ { VENC_GRP_HD30,  0x29u, 0x05u, 0x03u, 0x0005d5e0u, 3u, 12u,  24u, 0u },
+    /* [22] HD 60p  50M */ { VENC_GRP_HD60,  0x2au, 0x06u, 0x04u, 0x000bebc1u, 3u, 30u,  60u, 0u },
+    /* [23] HD 50p  50M */ { VENC_GRP_HD60,  0x2au, 0x06u, 0x04u, 0x000bebc1u, 3u, 24u,  48u, 0u },
+    /* [24] HD 30p  25M */ { VENC_GRP_HD30,  0x29u, 0x05u, 0x03u, 0x0005d5e0u, 3u, 15u,  30u, 0u },
 };
 
 #define VENC_OFF_WH         0x00u /* (h << 16) | w */
+#define VENC_OFF_M          0x18u /* uint16_t M (B-frame distance; 1 = no B-frames) */
+#define VENC_OFF_N          0x1au /* uint16_t N (GOP length; 1 = All-Intra) */
+#define VENC_OFF_IDR        0x1cu /* uint16_t IDR interval */
 #define VENC_OFF_PLC        0x20u /* [0]=01, [1]=profile, [2]=level, [3]=chroma_idc */
 #define VENC_OFF_FLG        0x24u /* [0]=bitdepth_flag, [1..2]=chroma_desc, [3]=00 */
 #define VENC_OFF_BR         0x34u /* TarBitRate: bitrate / 64 */
-#define VENC_OFF_C1         0x38u /* HRD BitRate shift: 06=50M, 07=100M, 08=200M */
-#define VENC_OFF_C2         0x40u /* HRD CPB shift:     04=52M, 05=104M, 06=208M */
+#define VENC_OFF_C1         0x38u /* HRD BitRate shift: 06=50M, 07=100M, 08=200M, 09=400M */
+#define VENC_OFF_C2         0x40u /* HRD CPB shift:     04=52M, 05=104M, 06=208M, 07=416M */
 
 #define VENC_WH_4K          0x08700f00u /* 3840x2160 */
 
 /* Camera-verified HRD rate tuples (br, c1, c2) */
-#define VENC_BR_50M         0x000bebc1u /*  50.0 Mbps (Stock HD 50M) */
-#define VENC_BR_100M        0x00172068u /*  97.0 Mbps (Stock 4K/120p 100M) */
+#define VENC_BR_100M        0x00172068u /*  97.0 Mbps */
 #define VENC_BR_150M        0x0023c346u /* 150.0 Mbps */
 #define VENC_BR_194M        0x002e40d1u /* 194.0 Mbps (HD 24-60p) */
 #define VENC_BR_200M        0x002faf08u /* 200.0 Mbps (4K & HD 120p) */
+#define VENC_BR_300M        0x0047868bu /* 300.0 Mbps (4K V90 XAVC S-I) */
 
 static copy_from_user_fn g_copy_from_user = 0;
 static uint32_t g_t14_rt_ntsc = 0;
 static int g_t14_derived_patched = 0;
+
+static inline uint32_t venc_va(int i) { return VENC_BASE_VA + (uint32_t)i * VENC_STRIDE; }
+static inline uint32_t taba_va(int i) { return TABA_BASE_VA + (uint32_t)i * TABA_STRIDE; }
 
 static inline void clean_dcache_addr(uint32_t addr) {
     uint32_t line = addr & ~31u;
@@ -119,8 +142,8 @@ static inline void write_u32_clean(uint32_t addr, uint32_t val) {
 
 static int verify_avcam_boot(void) {
     if (*(volatile uint32_t *)AVCAM_MAGIC_ADDR != AVCAM_MAGIC_ORIL) return 0;
-    for (int i = 0; i < 3; i++) {
-        if (*(volatile uint32_t *)(kVenc4k100m[i] + VENC_OFF_WH) != VENC_WH_4K) return 0;
+    for (int i = 0; i < 6; i++) {
+        if (*(volatile uint32_t *)(venc_va(i) + VENC_OFF_WH) != VENC_WH_4K) return 0;
     }
     return 1;
 }
@@ -137,78 +160,76 @@ static void write_venc_hrd(uint32_t base, uint32_t raw_br, uint8_t c1, uint8_t c
 
 static void apply_bitrate(int mode) {
     if (!verify_avcam_live()) return;
-    if (mode == 1) {
-        /* High: 4K 150M | HD 24-60p 100M | HD 120p 150M */
-        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_150M, 0x08u, 0x06u);
-        for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_100M, 0x07u, 0x05u);
-        for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_150M, 0x08u, 0x06u);
-    } else if (mode == 2) {
-        /* Max: 4K 200M (c1=09/c2=07 -> 400M HRD cap, 416 Mbit CPB headroom against high-detail spikes)
-         *      HD 24-60p 194M | HD 120p 200M */
-        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_200M, 0x09u, 0x07u);
-        for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_194M, 0x08u, 0x06u);
-        for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_200M, 0x08u, 0x06u);
-    } else {
-        /* Stock: 4K 100M | HD 24-60p 50M | HD 120p 100M */
-        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_100M, 0x07u, 0x05u);
-        for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_50M,  0x06u, 0x04u);
-        for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_100M, 0x07u, 0x05u);
+    for (int i = 0; i < VENC_ALL_COUNT; i++) {
+        const struct venc_stock_entry *e = &kVencAll[i];
+        uint32_t va = venc_va(i);
+        if (mode == 1) {
+            if (e->grp == VENC_GRP_4K || e->grp == VENC_GRP_HD120)
+                write_venc_hrd(va, VENC_BR_150M, 0x08u, 0x06u);
+            else
+                write_venc_hrd(va, VENC_BR_100M, 0x07u, 0x05u);
+        } else if (mode == 2) {
+            if (e->grp == VENC_GRP_4K)
+                write_venc_hrd(va, VENC_BR_200M, 0x09u, 0x07u);
+            else if (e->grp == VENC_GRP_HD120)
+                write_venc_hrd(va, VENC_BR_200M, 0x08u, 0x06u);
+            else
+                write_venc_hrd(va, VENC_BR_194M, 0x08u, 0x06u);
+        } else if (mode == 3) {
+            if (e->grp == VENC_GRP_4K)
+                write_venc_hrd(va, VENC_BR_300M, 0x09u, 0x07u);
+            else if (e->grp == VENC_GRP_HD120)
+                write_venc_hrd(va, VENC_BR_200M, 0x08u, 0x06u);
+            else
+                write_venc_hrd(va, VENC_BR_194M, 0x08u, 0x06u);
+        } else {
+            write_venc_hrd(va, e->br, e->c1, e->c2);
+        }
     }
 }
 
-/* Switch XAVC S presets between Stock 4:2:0 and High 4:2:2 10-bit coded (Profile 122).
- * mode 0 = OFF (all Stock 4:2:0)
- * mode 1 = 1080p 4:2:2 (HD 24/25/30/50/60p 50M + HD 100/120p 100M)
- * mode 2 = 4K + HD 4:2:2 (4K 24/25/30p 100M + all HD 50M/100M)
+/* Switch ALL 25 XAVC S presets (4K 100M/60M + HD 120p 100M/60M + HD 50M/25M/16M)
+ * between Stock 4:2:0 and High 4:2:2 10-bit coded (Profile 122).
+ *   mode 0 = OFF (all Stock 4:2:0)
+ *   mode 1 = 1080p 4:2:2 (all 19 HD presets)
+ *   mode 2 = 4K + HD 4:2:2 (all 25 presets)
  */
 static void apply_chroma_422(int mode) {
     if (!verify_avcam_live()) return;
     int en_hd = (mode >= 1);
     int en_4k = (mode >= 2);
 
-    /* 4K 30p/24p/25p 100M (L5.1 = 0x33) */
-    for (int i = 0; i < 3; i++) {
-        if (en_4k) {
-            write_u32_clean(kVenc4k100m[i] + VENC_OFF_PLC, 0x02337a01u); /* 01 7a 33 02 */
-            write_u32_clean(kVenc4k100m[i] + VENC_OFF_FLG, 0x00060401u); /* 01 04 06 00 */
-            write_u32_clean(kTableA4k100m[i] + 0x04u,      0x03010201u); /* 01 02 01 03 */
-            write_u32_clean(kTableA4k100m[i] + 0x08u,      0x01000604u); /* 04 06 00 01 */
-        } else {
-            write_u32_clean(kVenc4k100m[i] + VENC_OFF_PLC, 0x01336401u); /* 01 64 33 01 */
-            write_u32_clean(kVenc4k100m[i] + VENC_OFF_FLG, 0x00070500u); /* 00 05 07 00 */
-            write_u32_clean(kTableA4k100m[i] + 0x04u,      0x03010100u); /* 00 01 01 03 */
-            write_u32_clean(kTableA4k100m[i] + 0x08u,      0x01000705u); /* 05 07 00 01 */
-        }
-    }
+    for (int i = 0; i < VENC_ALL_COUNT; i++) {
+        const struct venc_stock_entry *e = &kVencAll[i];
+        uint32_t va = venc_va(i);
+        uint32_t ta = taba_va(i);
+        int en = (e->grp == VENC_GRP_4K) ? en_4k : en_hd;
+        uint32_t lvl = (uint32_t)e->lvl;
 
-    /* HD 60p/50p/30p/24p/25p 50M */
-    for (int i = 0; i < 5; i++) {
-        uint32_t lvl = (i < 2) ? 0x2au : 0x29u; /* L4.2 for 60p/50p, L4.1 for 30p/24p/25p */
-        if (en_hd) {
-            write_u32_clean(kVencFhd50[i] + VENC_OFF_PLC, (0x02u << 24) | (lvl << 16) | (0x7au << 8) | 0x01u);
-            write_u32_clean(kVencFhd50[i] + VENC_OFF_FLG, 0x00060401u); /* 01 04 06 00 */
-            write_u32_clean(kTableAFhd50[i] + 0x04u,      0x03010201u); /* 01 02 01 03 */
-            write_u32_clean(kTableAFhd50[i] + 0x08u,      0x01000604u); /* 04 06 00 01 */
+        if (e->grp == VENC_GRP_HD120) {
+            if (en) {
+                write_u32_clean(va + VENC_OFF_PLC, (0x02u << 24) | (lvl << 16) | (0x7au << 8) | 0x01u);
+                write_u32_clean(va + VENC_OFF_FLG, 0x00060001u);
+                write_u32_clean(ta + 0x04u,        0x02010201u);
+                write_u32_clean(ta + 0x08u,        0x01000600u);
+            } else {
+                write_u32_clean(va + VENC_OFF_PLC, (0x01u << 24) | (lvl << 16) | (0x64u << 8) | 0x01u);
+                write_u32_clean(va + VENC_OFF_FLG, 0x00070100u);
+                write_u32_clean(ta + 0x04u,        0x02010100u);
+                write_u32_clean(ta + 0x08u,        0x01000701u);
+            }
         } else {
-            write_u32_clean(kVencFhd50[i] + VENC_OFF_PLC, (0x01u << 24) | (lvl << 16) | (0x64u << 8) | 0x01u);
-            write_u32_clean(kVencFhd50[i] + VENC_OFF_FLG, 0x00070500u); /* 00 05 07 00 */
-            write_u32_clean(kTableAFhd50[i] + 0x04u,      0x03010100u); /* 00 01 01 03 */
-            write_u32_clean(kTableAFhd50[i] + 0x08u,      0x01000705u); /* 05 07 00 01 */
-        }
-    }
-
-    /* HD 120p/100p 100M (L5.1 = 0x33) */
-    for (int i = 0; i < 2; i++) {
-        if (en_hd) {
-            write_u32_clean(kVencFhd120[i] + VENC_OFF_PLC, 0x02337a01u); /* 01 7a 33 02 */
-            write_u32_clean(kVencFhd120[i] + VENC_OFF_FLG, 0x00060001u); /* 01 00 06 00 */
-            write_u32_clean(kTableAFhd120[i] + 0x04u,      0x02010201u); /* 01 02 01 02 */
-            write_u32_clean(kTableAFhd120[i] + 0x08u,      0x01000600u); /* 00 06 00 01 */
-        } else {
-            write_u32_clean(kVencFhd120[i] + VENC_OFF_PLC, 0x01336401u); /* 01 64 33 01 */
-            write_u32_clean(kVencFhd120[i] + VENC_OFF_FLG, 0x00070100u); /* 00 01 07 00 */
-            write_u32_clean(kTableAFhd120[i] + 0x04u,      0x02010100u); /* 00 01 01 02 */
-            write_u32_clean(kTableAFhd120[i] + 0x08u,      0x01000701u); /* 01 07 00 01 */
+            if (en) {
+                write_u32_clean(va + VENC_OFF_PLC, (0x02u << 24) | (lvl << 16) | (0x7au << 8) | 0x01u);
+                write_u32_clean(va + VENC_OFF_FLG, 0x00060401u);
+                write_u32_clean(ta + 0x04u,        0x03010201u);
+                write_u32_clean(ta + 0x08u,        0x01000604u);
+            } else {
+                write_u32_clean(va + VENC_OFF_PLC, (0x01u << 24) | (lvl << 16) | (0x64u << 8) | 0x01u);
+                write_u32_clean(va + VENC_OFF_FLG, 0x00070500u);
+                write_u32_clean(ta + 0x04u,        0x03010100u);
+                write_u32_clean(ta + 0x08u,        0x01000705u);
+            }
         }
     }
 }
@@ -390,6 +411,31 @@ static void apply_anamorphic_desq(int mode) {
     printk("cine_venc: Anamorphic LCD Desqueeze mode=%d (16:9 + 3:2)\n", mode);
 }
 
+static void write_venc_gop(uint32_t base, uint16_t m, uint16_t n, uint16_t idr) {
+    write_u16_clean(base + VENC_OFF_M,   m);
+    write_u16_clean(base + VENC_OFF_N,   n);
+    write_u16_clean(base + VENC_OFF_IDR, idr);
+}
+
+/* XAVC S-I (All-Intra / Short-GOP) across ALL 25 XAVC S presets (4K + 1080p, every bitrate!) */
+static void apply_gop_mode(int mode) {
+    if (!verify_avcam_live()) return;
+    for (int i = 0; i < VENC_ALL_COUNT; i++) {
+        const struct venc_stock_entry *e = &kVencAll[i];
+        uint32_t va = venc_va(i);
+        if (mode == 1) {
+            write_venc_gop(va, 1u, 4u, 4u);
+        } else if (mode == 2) {
+            if (e->grp == VENC_GRP_HD120)     write_venc_gop(va, 1u, 4u, 4u);
+            else if (e->grp == VENC_GRP_HD60) write_venc_gop(va, 1u, 2u, 2u);
+            else                              write_venc_gop(va, 1u, 1u, 1u);
+        } else {
+            write_venc_gop(va, e->m, e->n, e->idr);
+        }
+    }
+    printk("cine_venc: GOP mode=%d across all 25 presets\n", mode);
+}
+
 static long cine_venc_write(void *file, const char *ubuf, unsigned long count, long long *ppos) {
     char cmd[8];
     unsigned long n = (count < 7u) ? count : 7u;
@@ -398,9 +444,11 @@ static long cine_venc_write(void *file, const char *ubuf, unsigned long count, l
     if (g_copy_from_user(cmd, ubuf, n) != 0) return -14 /* -EFAULT */;
 
     if (cmd[0] == 'B') {
-        if (cmd[1] >= '0' && cmd[1] <= '2') apply_bitrate(cmd[1] - '0');
+        if (cmd[1] >= '0' && cmd[1] <= '3') apply_bitrate(cmd[1] - '0');
     } else if (cmd[0] == 'C') {
         if (cmd[1] >= '0' && cmd[1] <= '2') apply_chroma_422(cmd[1] - '0');
+    } else if (cmd[0] == 'I') {
+        if (cmd[1] >= '0' && cmd[1] <= '2') apply_gop_mode(cmd[1] - '0');
     } else if (cmd[0] == 'G') {
         if (cmd[1] == '0' || cmd[1] == '1') apply_opengate_r726(cmd[1] - '0');
     } else if (cmd[0] == 'N') {

@@ -46,38 +46,6 @@ static int sony_menu_is_open(void) {
     return (*(const volatile uint8_t *)(menu + 0x21u) == 2u) ? 1 : 0;
 }
 
-static void cine_mov_reload_tick(struct cine_app *app, uint32_t now) {
-    if (app->mov_reload_stage == 0) return;
-    if (app->tel_is_rec || app->playback_active) {
-        app->mov_reload_stage = 0;
-        return;
-    }
-    if (app->mov_reload_stage == 1) {
-        if ((app->active_view != CINE_VIEW_NONE && app->active_view != CINE_VIEW_BIG6) ||
-            (now - app->mov_reload_t0) > 2500u) {
-            app->mov_reload_stage = 0;
-            return;
-        }
-        if ((int32_t)(now - app->mov_reload_next_ms) >= 0) {
-            /* Temporarily open Manual Still view (0xbf, 0x80000003) in RAM to tear down Movie ISP Table A */
-            typedef void (*fn_vm_open_view_i_t)(int view_id, int tree_id);
-            ((fn_vm_open_view_i_t)FN_VM_OPEN_VIEW)(0xbf, (int)0x80000003u);
-            app->mov_reload_stage = 2;
-            app->mov_reload_next_ms = now + 420u;
-        }
-    } else if (app->mov_reload_stage == 2) {
-        if ((int32_t)(now - app->mov_reload_next_ms) >= 0 || (now - app->mov_reload_t0) > 2200u) {
-            /* Re-open real physical Mode Dial recording view -> reallocates Table A with 4:2:2/Bitrate */
-            cine_tel_reopen_rec_view(app);
-            app->mov_reload_stage = 0;
-            app->hud_suppressed = 0u;
-            app->tel_last_ms = 0u;
-            app->tel_slow_last_ms = 0u;
-            app->dirty = 1u;
-        }
-    }
-}
-
 static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
     if (app->og_reload_stage == 0) return;
     /* Abort immediately if recording starts, user opens another overlay, or 2.5s safety timeout expires */
@@ -103,6 +71,7 @@ static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
     } else if (app->og_reload_stage == 3) {
         if ((int32_t)(now - app->og_reload_next_ms) >= 0) {
             cine_push_native_key(app, KEY_SHUTTER_HALF);
+            cine_push_native_key(app, KEY_SHUTTER_HALF_REL);
             app->og_reload_stage = 4;
             app->og_reload_next_ms = now + 320u;
         }
@@ -111,11 +80,16 @@ static void cine_og_reload_tick(struct cine_app *app, uint32_t now) {
         if (!app->playback_active) {
             app->og_reload_stage = 0;
             app->hud_suppressed = 0u;
+            app->tel_last_ms = 0u;
+            app->tel_slow_last_ms = 0u;
             app->dirty = 1u;
         } else if ((int32_t)(now - app->og_reload_next_ms) >= 0) {
             cine_push_native_key(app, KEY_SHUTTER_HALF);
+            cine_push_native_key(app, KEY_SHUTTER_HALF_REL);
             app->og_reload_stage = 0;
             app->hud_suppressed = 0u;
+            app->tel_last_ms = 0u;
+            app->tel_slow_last_ms = 0u;
             app->dirty = 1u;
         }
     }
@@ -283,8 +257,9 @@ static void cine_tick(void *self) {
         cine_fb_tick(app);
     }
 
-    /* 3c. Live Big 6 Telemetry & REC Auto AWB/AE Lock (~250ms throttle) */
-    if (app->rec_tally != 0 || app->rec_lock_mode != 0 || app->active_view == CINE_VIEW_BIG6) {
+    /* 3c. Live Big 6 Telemetry, REC Auto AWB/AE Lock & Open Gate mode guard (~250ms throttle) */
+    if (app->rec_tally != 0 || app->rec_lock_mode != 0 || app->venc_opengate != 0 ||
+        app->active_view == CINE_VIEW_BIG6 || app->active_view == CINE_VIEW_MENU) {
         cine_tel_tick(app);
     }
 
@@ -312,30 +287,16 @@ static void cine_tick(void *self) {
         cine_settings_save(app);
     }
 
-    /* 3e. Non-blocking In-Movie 4:2:2 / Bitrate Table A auto-reload (one-shot when Cine Menu closes) */
+    /* 3e. Unified native Playback -> Half-Shutter reload for 4:2:2 / Bitrate / XAVC S-I / Open Gate / Desqueeze
+     * (Never calls raw FN_VM_OPEN_VIEW(0xbf), which left Sony ViewManager stuck in Still Macro / ---- / Menu!) */
     int idle_or_big6 = (app->active_view == CINE_VIEW_NONE || app->active_view == CINE_VIEW_BIG6);
-    if (app->cine_422_reload_pending && idle_or_big6) {
+    if ((app->cine_422_reload_pending || app->cine_reload_pending) && idle_or_big6) {
         app->cine_422_reload_pending = 0u;
-        if (!app->playback_active && !app->tel_is_rec && app->mov_reload_stage == 0 &&
-            cine_tel_in_movie_mode(app)) {
-            app->mov_reload_stage = 1;
-            app->mov_reload_t0 = now;
-            app->mov_reload_next_ms = now + 80u;
-            /* Still->Movie reload also re-inits Open Gate sensor readout; no need to blink twice */
-            app->cine_reload_pending = 0u;
-        }
-    }
-    if (app->mov_reload_stage != 0) {
-        cine_mov_reload_tick(app, now);
-    }
-
-    /* 3f. Non-blocking Open Gate sensor auto-reload (one-shot when Cine Menu closes) */
-    if (app->cine_reload_pending && idle_or_big6 && app->mov_reload_stage == 0) {
         app->cine_reload_pending = 0u;
         if (!app->playback_active && !app->tel_is_rec && app->og_reload_stage == 0) {
             app->og_reload_stage = 1;
             app->og_reload_t0 = now;
-            app->og_reload_next_ms = now + 120u;
+            app->og_reload_next_ms = now + 100u;
         }
     }
     if (app->og_reload_stage != 0) {

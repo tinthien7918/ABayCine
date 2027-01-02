@@ -710,7 +710,7 @@ void cine_settings_load(struct cine_app *app) {
             app->opt_swipe_picker = sf->opt_swipe_picker ? 1 : 0;
             app->opt_swipe_menu   = sf->opt_swipe_menu ? 1 : 0;
 
-            if (sf->venc_bitrate >= 0 && sf->venc_bitrate <= 2) {
+            if (sf->venc_bitrate >= 0 && sf->venc_bitrate <= 3) {
                 app->venc_bitrate = sf->venc_bitrate;
                 if (app->venc_bitrate > 0) settings_send_venc('B', (char)('0' + app->venc_bitrate));
             }

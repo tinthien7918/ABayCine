@@ -189,8 +189,9 @@ struct cine_app {
     int32_t  center_mark;      /* 0=OFF, 1=CROSS, 2=CORNERS, 3=BOTH */
     int32_t  rec_tally;        /* 0=OFF, 1=BIG 6 HUD, 2=REC TALLY, 3=BIG6+TALLY */
     int32_t  rec_lock_mode;    /* 0=OFF, 1=AWB, 2=AE, 3=AWB+AE (Auto lock on REC!) */
-    int32_t  venc_bitrate;     /* 0=STOCK(100M), 1=150M, 2=200M (real /proc/cine_venc B0..B2) */
-    int32_t  venc_422;         /* 0=4:2:0, 1=1080p 10-bit 4:2:2 (real /proc/cine_venc C0..C1) */
+    int32_t  venc_bitrate;     /* 0=STOCK(100M), 1=150M, 2=200M, 3=300M V90 (real /proc/cine_venc B0..B3) */
+    int32_t  venc_422;         /* 0=4:2:0, 1=1080p, 2=4K+HD 10-bit 4:2:2 (real /proc/cine_venc C0..C2) */
+    int32_t  venc_gop;         /* 0=LONG-GOP, 1=SHORT-GOP, 2=ALL-INTRA (real /proc/cine_venc I0..I2) */
     int32_t  venc_opengate;    /* 0=OFF, 1=Open Gate 3:2 6K 24p/25p (real /proc/cine_venc G0..G1) */
     int32_t  venc_nr_off;      /* 0=STOCK, 1=Movie NR OFF (CAMNRMOV OnOff[0..4]=0 via N0..N1) */
     int32_t  lcd_color_idx;    /* 0..15 (7 = Stock Neutral) Monitor-Only LCD/EVF PanelColor */

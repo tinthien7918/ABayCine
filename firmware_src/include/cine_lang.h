@@ -40,6 +40,7 @@
 #define L_CINE_LOCK       "Khóa AWB/AE Quay"
 #define L_CINE_OG         "Open Gate 3:2"
 #define L_CINE_NR         "Khử Nhiễu Video"
+#define L_CINE_GOP        "XAVC S-I (GOP)"
 
 #define L_PHOTO_DBL       "Phơi Sáng Kép"
 #define L_PHOTO_AUTO2     "Tự Ghép 2 Tấm"
@@ -87,6 +88,7 @@
 #define L_CINE_LOCK       "录制自动锁定"
 #define L_CINE_OG         "片门全开 3:2"
 #define L_CINE_NR         "视频降噪 (NR)"
+#define L_CINE_GOP        "XAVC S-I (GOP)"
 
 #define L_PHOTO_DBL       "机内双重曝光"
 #define L_PHOTO_AUTO2     "自动双拍合成"
@@ -134,6 +136,7 @@
 #define L_CINE_LOCK       "REC Auto Lock"
 #define L_CINE_OG         "Open Gate 3:2"
 #define L_CINE_NR         "Movie NR (Sharp)"
+#define L_CINE_GOP        "XAVC S-I (GOP)"
 
 #define L_PHOTO_DBL       "Double Exposure"
 #define L_PHOTO_AUTO2     "Auto 2-Shot"

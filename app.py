@@ -1,5 +1,5 @@
 """
-ABayCine v4.9.1 — Standalone Desktop App for Sony ILCE-7C FW 2.03
+ABayCine v5.0.0 — Standalone Desktop App for Sony ILCE-7C FW 2.03
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import webview
 from fw203_deployer import FW203Deployer, check_camera_usb, resource_dir
 import lut_studio
 
-APP_VERSION = "v4.9.1"
+APP_VERSION = "v5.0.0"
 RELEASES_URL = "https://github.com/tinthien7918/ABayCine/releases/latest"
 
 
@@ -275,7 +275,7 @@ def main() -> None:
     api = Api()
     ui_path = resource_dir() / "ui" / "index.html"
     win = webview.create_window(
-        "ABayCine v4.9.1 — Sony α7C Cinema Suite",
+        "ABayCine v5.0.0 — Sony α7C Cinema Suite",
         url=ui_path.as_uri(),
         js_api=api,
         width=960,

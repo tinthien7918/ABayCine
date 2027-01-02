@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v4.9.1_(.EXE_%2F_.DMG)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v4.9.1" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v5.0.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.0.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,8 +51,8 @@
 </div>
 
 > [!TIP]
-> **🚀 BẢN CHÍNH THỨC MỚI — [`v4.9.1 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **Anamorphic Desqueeze phần cứng VPH (`1.33× / 1.5× / 1.6×`)** trên LCD, **tự động reload `4:2:2` / `Bitrate` / `Desqueeze` ngay trong Movie Mode** (hết glitch tím, không cần vặn vòng `M → Movie`), **Sticky BIG 6 Home** (`STBY` + icon thẻ SD gọn gàng, bấm Thùng rác / `MENU` đóng tự trả về BIG 6), **Tab 7 Native trong `MenuA7C2`**, **8 preset LCD Tint / WB khử ám xanh**, và **tự lưu cấu hình `A:/ABAYCINE/settings.bin`** ra thẻ SD!
+> **🚀 BẢN CHÍNH THỨC MỚI — [`v5.0.0 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **`XAVC S-I` (All-Intra thật / Short-GOP + `300M V90`)** trên **đủ 25 preset** 4K & 1080p (quay mượt cùng lúc **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`**!), **App Android USB-C OTG (`.APK`)** (nạp thẳng từ điện thoại Android không cần PC, không cần Root), **khóa an toàn Open Gate 3:2**, và **auto-reload `Playback → Half-Shutter` chuẩn Sony** (hết sạch lỗi bông hoa / thẻ `----` / nửa cò)!
 
 | ✨ Những gì bạn có trên Sony α7C FW 2.03 (Đã kiểm chứng trên máy thật) | Điểm nổi bật |
 | :--- | :--- |
@@ -192,7 +192,7 @@ Chỉnh trực tiếp ngay trong **`3 CINE → Bitrate`** và **`3 CINE → Chro
 
 ## 🚀 Hướng dẫn cài đặt an toàn
 
-1. **Yêu cầu:** Sony α7C (`ILCE-7C`) **FW 2.03**, Windows 10/11 hoặc **macOS** (Apple Silicon & Intel, đã kiểm chứng ở v4.9.1), cáp dữ liệu USB-C, đặt máy ảnh `USB Connection → Mass Storage`:
+1. **Yêu cầu:** Sony α7C (`ILCE-7C`) **FW 2.03**, Windows 10/11, **macOS** (Apple Silicon & Intel) hoặc **điện thoại Android hỗ trợ USB-C OTG** (`.APK`, không cần PC!), cáp dữ liệu USB-C, đặt máy ảnh `USB Connection → Mass Storage`:
    - **Windows:** Cài **Zadig** (`WinUSB` hoặc `libusb-win32`) cho **CẢ HAI** mã USB của máy ảnh:
      - **`054C:0D29`** (`ILCE-7C` — chế độ Mass Storage)
      - **`054C:0336`** (`Sony USB Device` — chế độ Service Mode; hiện ra trong Zadig ở lần đầu app chuyển máy sang Service Mode!)
@@ -221,7 +221,7 @@ Hãy đóng vai trợ lý hướng dẫn từng bước thật dễ hiểu và t
 1. Đầu tiên, chỉ hỏi mình đúng 3 câu ngắn gọn:
    - Mình đang dùng máy tính gì? (Windows / Mac chip M1-M4 / Mac Intel)
    - Máy ảnh Sony a7C của mình đã đúng Firmware 2.03 chưa? (Menu -> Setup -> Version)
-   - Mình đã tải bản mới nhất v4.9.1+ từ GitHub Releases chưa?
+   - Mình đã tải bản mới nhất v5.0.0+ từ GitHub Releases chưa?
 2. Hướng dẫn TỪNG BƯỚC MỘT bằng ngôn ngữ đời thường (tránh thuật ngữ khó), chờ mình xác nhận xong mới qua bước tiếp theo.
 3. LUÔN hướng dẫn chạy chế độ **Pure RAM** trước (ghi 0 byte vào Flash, tháo pin 5 giây là về zin 100%). Không hướng dẫn cài Auto-Boot cho đến khi Pure RAM đã chạy ngon.
 4. Các quy tắc kỹ thuật bắt buộc phải nhắc đúng:
@@ -243,8 +243,9 @@ Hãy đóng vai trợ lý hướng dẫn từng bước thật dễ hiểu và t
 - [x] **v4.4 – v4.6.1:** 4K 200M High 4:2:2 (10-bit coded), Open Gate 3:2 + tự gắn tag `3:2`, False Color LCD phần cứng + Hỗ trợ Log 1D Beta, 56 màu 3D LUT + 10 trục sống + Studio `.CUBE`, Phơi sáng kép nhanh ~2–3s (`AVG FAST`), Chọn mod Opt-in.
 - [x] **v4.7 / v4.7.1:** Open Gate `3:2 + LV` giãn khung Live View (LCD + EVF), Focus Bracketing trên máy (`PHOTO`, xác nhận file thật `/DCIM`), Nạp USB nhanh gấp ~4 lần (~25s), Tự đặt tên gói `.BIN` & Tên màu Sony dễ đọc.
 - [x] **v4.8.0:** Bảo vệ Auto-Boot 3 lớp (`SD:/ABAYCINE_OFF` + `boot.guard` + cài nguyên tử `mv` + Pin ≥ 30%), Gỡ Auto-Boot ngay trên máy, **Thời lượng quay còn lại sống trên `BIG 6`**, **Tắt khử nhiễu quay phim Movie NR (Sharp)**, Lưu công thức LUT 10 trục lên SD (`recipes.bin`), Gói ngôn ngữ trên máy (`EN / VI / 中文`), giao diện tiếng Trung & CI build macOS `.dmg`.
-- [x] **v4.9.0 / v4.9.1 (Bản mới nhất):** **Anamorphic Desqueeze phần cứng VPH (`1.33× / 1.5× / 1.6×`)** trên LCD (chạy ngon cả 16:9 lẫn Open Gate 3:2!), **Tự động reload `4:2:2 / Bitrate / Desqueeze` ngay trong Movie Mode** (không cần vặn vòng, 0% glitch tím), **Sticky BIG 6 Home** (`STBY` + icon thẻ SD), **Tab 7 Native trong `MenuA7C2`**, **8 preset LCD Tint / WB**, **Tự lưu cấu hình & LUT đang chọn ra SD (`settings.bin` v2)**, và **Cài USB trên macOS đã kiểm chứng thực tế (`ioreg` + `unmountDisk`)**.
-- [ ] **v5.0 — Grand Finale:** **`XAVC S-I` (All-Intra / Short-GOP + `300M` V90)**, **HDMI Both Screens**, **Face Track 120p**, **ARRI Curves**, **ABayCine Android OTG (`.APK`)** (cắm thẳng điện thoại Android qua USB-C để nạp Pure-RAM & đẩy LUT không cần PC), và **Bản Windows ký số**.
+- [x] **v4.9.0 / v4.9.1:** **Anamorphic Desqueeze phần cứng VPH (`1.33× / 1.5× / 1.6×`)** trên LCD (chạy ngon cả 16:9 lẫn Open Gate 3:2!), **Sticky BIG 6 Home** (`STBY` + icon thẻ SD), **Tab 7 Native trong `MenuA7C2`**, **8 preset LCD Tint / WB**, **Tự lưu cấu hình & LUT đang chọn ra SD (`settings.bin` v2)**, và **Cài USB trên macOS đã kiểm chứng thực tế (`ioreg` + `unmountDisk`)**.
+- [x] **v5.0.0 (Bản mới nhất):** **`XAVC S-I` (All-Intra thật / Short-GOP + `300M V90`)** trên toàn bộ 25 preset 4K & 1080p (`ffprobe` xác nhận **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`**!), **App Android USB-C OTG (`.APK`)** (không cần PC, không cần Root), **Khóa an toàn tự nhả Open Gate 3:2**, và **Auto-reload `Playback → Half-Shutter` chuẩn zin**.
+- [ ] **v5.1+ — R&D tiếp theo:** **HDMI Both Screens**, **Face Track 120p**, **ARRI Curves**, **Đẩy LUT trực tiếp từ Android**, và **Bản Windows ký số**.
 
 ---
 
