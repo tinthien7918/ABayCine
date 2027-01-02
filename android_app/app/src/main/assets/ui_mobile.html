@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ABayCine OTG</title>
+<style>
+  :root {
+    --bg: #0B0D11;
+    --card: #131720;
+    --card-hi: #1A202E;
+    --border: #232938;
+    --gold: #E8A838;
+    --gold-soft: rgba(232,168,56,0.14);
+    --green: #34D399;
+    --green-soft: rgba(52,211,153,0.14);
+    --red: #F87171;
+    --red-soft: rgba(248,113,113,0.12);
+    --txt: #F8FAFC;
+    --muted: #94A3B8;
+    --dim: #64748B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px 16px 28px; }
+
+  /* Header */
+  .hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #E8A838 0%, #B87918 100%);
+    color: #0B0D11; font-weight: 900; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(232,168,56,0.28);
+  }
+  .brand-txt h1 { margin: 0; font-size: 17px; letter-spacing: 0.6px; color: var(--txt); }
+  .brand-txt span { font-size: 11px; color: var(--gold); font-weight: 600; }
+
+  .lang-pills { display: flex; gap: 4px; background: var(--card); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+    padding: 5px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .lang-btn.active { background: var(--gold); color: #0B0D11; }
+
+  /* USB Status Banner */
+  .usb-card {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 12px;
+  }
+  .usb-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--dim); flex-shrink: 0; }
+  .usb-card.msc { border-color: rgba(232,168,56,0.45); background: linear-gradient(135deg, #171B24, #1C1914); }
+  .usb-card.msc .usb-dot { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .usb-card.svc { border-color: rgba(52,211,153,0.45); background: linear-gradient(135deg, #141E1D, #131720); }
+  .usb-card.svc .usb-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .usb-info { flex: 1; }
+  .usb-title { font-size: 13.5px; font-weight: 700; }
+  .usb-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Tabs */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+  .tab { border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 9px; border-radius: 9px; cursor: pointer; }
+  .tab.active { background: var(--card-hi); color: var(--gold); box-shadow: inset 0 0 0 1px rgba(232,168,56,0.35); }
+
+  /* Card */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .sec-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sec-title { font-size: 11.5px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted); }
+  .preset-row { display: flex; gap: 6px; }
+  .chip-sm {
+    border: 1px solid var(--border); background: var(--card-hi); color: var(--muted);
+    font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+  }
+  .chip-sm:active { border-color: var(--gold); color: var(--gold); }
+
+  /* Segmented mode */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-btn {
+    border: 1px solid var(--border); background: var(--card-hi); border-radius: 11px;
+    padding: 11px 10px; text-align: left; cursor: pointer; color: var(--txt);
+  }
+  .mode-btn.active { border-color: var(--gold); background: var(--gold-soft); }
+  .mode-btn strong { display: block; font-size: 13px; color: var(--txt); }
+  .mode-btn.active strong { color: var(--gold); }
+  .mode-btn small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+
+  /* Camera Language */
+  .cam-lang { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .clang-btn {
+    border: 1px solid var(--border); background: var(--card-hi); color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 9px 6px; border-radius: 9px; cursor: pointer;
+  }
+  .clang-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+
+  /* Mod grid */
+  .mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mod-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card-hi); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; cursor: pointer; user-select: none;
+  }
+  .mod-item.on { border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.07); }
+  .mod-chk {
+    width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--dim);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
+  }
+  .mod-item.on .mod-chk { background: var(--green); border-color: var(--green); color: #0B0D11; font-weight: 900; }
+  .mod-name { font-size: 12px; font-weight: 600; color: var(--txt); }
+
+  /* Primary & danger buttons */
+  .btn-main {
+    width: 100%; border: none; border-radius: 13px; padding: 15px;
+    background: linear-gradient(135deg, #F0B64C 0%, #D9911E 100%);
+    color: #0B0D11; font-size: 15px; font-weight: 800; letter-spacing: 0.4px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(232,168,56,0.25);
+    margin-bottom: 9px;
+  }
+  .btn-main:disabled { opacity: 0.45; }
+  .btn-danger {
+    width: 100%; border: 1px solid rgba(248,113,113,0.35); border-radius: 11px; padding: 11px;
+    background: var(--red-soft); color: var(--red); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; margin-bottom: 12px;
+  }
+  .btn-danger:disabled { opacity: 0.4; }
+
+  /* Progress */
+  .prog-wrap { display: none; margin-bottom: 12px; }
+  .prog-wrap.show { display: block; }
+  .prog-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--gold); margin-bottom: 5px; font-weight: 600; }
+  .prog-bar { height: 7px; background: var(--card-hi); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #E8A838, #34D399); transition: width 0.25s ease; }
+
+  /* Console Log */
+  .log-box {
+    background: #080A0E; border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 12px; height: 185px; overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.48;
+  }
+  .log-line { color: #CBD5E1; margin-bottom: 3px; word-break: break-word; }
+  .log-line.ok { color: var(--green); font-weight: 700; }
+  .log-line.err { color: var(--red); font-weight: 700; }
+
+  /* Guide */
+  .guide-step { display: flex; gap: 10px; margin-bottom: 11px; font-size: 12.5px; line-height: 1.5; color: #CBD5E1; }
+  .guide-num {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--gold-soft); color: var(--gold);
+    font-weight: 800; font-size: 11.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">A7</div>
+      <div class="brand-txt">
+        <h1>ABAYCINE OTG</h1>
+        <span>v5.0-dev · Sony α7C FW 2.03</span>
+      </div>
+    </div>
+    <div class="lang-pills">
+      <button class="lang-btn active" onclick="setUiLang('en', this)">EN</button>
+      <button class="lang-btn" onclick="setUiLang('vi', this)">VI</button>
+      <button class="lang-btn" onclick="setUiLang('zh', this)">中文</button>
+    </div>
+  </div>
+
+  <div id="usbCard" class="usb-card">
+    <div class="usb-dot"></div>
+    <div class="usb-info">
+      <div id="usbTitle" class="usb-title">Waiting for Sony α7C via USB-C OTG...</div>
+      <div id="usbSub" class="usb-sub">Power ON to Live View 3–5s, then plug USB-C (Mass Storage)</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabDeploy" class="tab active" onclick="showTab('deploy')">⚡ Deployer</button>
+    <button id="tabGuide" class="tab" onclick="showTab('guide')">📖 Quick Guide</button>
+  </div>
+
+  <div id="paneDeploy">
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title" data-i18n="modeLbl">Install Mode</span></div>
+      <div class="seg">
+        <button id="modeRam" class="mode-btn active" onclick="setMode('ram')">
+          <strong data-i18n="pureRam">Pure RAM</strong>
+          <small data-i18n="pureRamDesc">0% Flash · Pull battery 5s = Stock</small>
+        </button>
+        <button id="modeBoot" class="mode-btn" onclick="setMode('autoboot')">
+          <strong data-i18n="autoBoot">Auto-Boot</strong>
+          <small data-i18n="autoBootDesc">Persists reboot · Battery ≥ 30%</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title" data-i18n="camLangLbl">On-Camera Language Pack</span></div>
+      <div class="cam-lang">
+        <button class="clang-btn active" onclick="setCamLang('en', this)">🇬🇧 English</button>
+        <button class="clang-btn" onclick="setCamLang('vi', this)">🇻🇳 Tiếng Việt</button>
+        <button class="clang-btn" onclick="setCamLang('zh', this)">🇨🇳 简体中文</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr">
+        <span class="sec-title" data-i18n="modsLbl">Optional Community Mods</span>
+        <div class="preset-row">
+          <button class="chip-sm" onclick="selectMods('all')">All</button>
+          <button class="chip-sm" onclick="selectMods('min')">Minimal</button>
+        </div>
+      </div>
+      <div id="modGrid" class="mod-grid"></div>
+    </div>
+
+    <div id="progWrap" class="prog-wrap">
+      <div class="prog-top"><span id="progLbl">Deploying...</span><span id="progPct">0%</span></div>
+      <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+    </div>
+
+    <button id="btnDeploy" class="btn-main" onclick="runDeploy()" data-i18n="btnDeployRam">DEPLOY PURE RAM (0% FLASH)</button>
+    <button id="btnRestore" class="btn-danger" onclick="runRestore()" data-i18n="btnRestore">RESTORE 100% FACTORY STOCK</button>
+
+    <div class="sec-hdr" style="margin-bottom:6px"><span class="sec-title" data-i18n="logLbl">Activity Log</span></div>
+    <div id="logBox" class="log-box"></div>
+  </div>
+
+  <div id="paneGuide" class="hidden">
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title" data-i18n="guideTitle">Zero-PC USB-C OTG Guide</span></div>
+      <div class="guide-step"><div class="guide-num">1</div><div data-i18n="g1">On Sony α7C (FW 2.03), set <b>Menu → Setup → USB Connection → Mass Storage</b>.</div></div>
+      <div class="guide-step"><div class="guide-num">2</div><div data-i18n="g2"><b>Unplug USB first</b>, turn camera ON, and wait <b>3–5 seconds</b> until Live View shows.</div></div>
+      <div class="guide-step"><div class="guide-num">3</div><div data-i18n="g3">Connect USB-C OTG cable to Android phone, tap <b>DEPLOY PURE RAM</b>, and tap <b>Allow</b> on both USB prompts (054C:0D29 &amp; 054C:0336).</div></div>
+      <div class="guide-step"><div class="guide-num">4</div><div data-i18n="g4">Unplug USB-C, press <b>MENU</b> once on camera (initializes Tab 7 Mods), exit Menu → press <b>Trash/C</b> for ABayCine Menu or swipe left edge for 56 LUTs!</div></div>
+      <div class="guide-step"><div class="guide-num">5</div><div data-i18n="g5"><b>New in v5.0-dev:</b> Tab <b>3 CINE</b> now includes <b>XAVC S-I (Short-GOP / All-Intra)</b> &amp; <b>300M (V90)</b>!</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MODS = [
+  { id: 'MenuA7C2.mod', label: 'Menu A7C2' },
+  { id: 'MenuTouchFull.mod', label: 'Touch Full' },
+  { id: 'ScreenCal.mod', label: 'Screen Cal' },
+  { id: 'SoftSkinMenu.mod', label: 'Soft Skin' },
+  { id: 'ShutterSound.mod', label: 'Shutter Sound' },
+  { id: 'AspectCrop.mod', label: 'Aspect Crop' }
+];
+const I18N = {
+  en: {
+    modeLbl: 'Install Mode', pureRam: 'Pure RAM', pureRamDesc: '0% Flash · Pull battery 5s = Stock',
+    autoBoot: 'Auto-Boot', autoBootDesc: 'Persists reboot · Battery ≥ 30%',
+    camLangLbl: 'On-Camera Language Pack', modsLbl: 'Optional Community Mods',
+    btnDeployRam: 'DEPLOY PURE RAM (0% FLASH)', btnDeployBoot: 'INSTALL AUTO-BOOT (PERSISTENT)',
+    btnRestore: 'RESTORE 100% FACTORY STOCK', logLbl: 'Activity Log',
+    guideTitle: 'Zero-PC USB-C OTG Guide',
+    waitTitle: 'Waiting for Sony α7C via USB-C OTG...', waitSub: 'Power ON to Live View 3–5s, then plug USB-C (Mass Storage)',
+    g1: 'On Sony α7C (FW 2.03), set <b>Menu → Setup → USB Connection → Mass Storage</b>.',
+    g2: '<b>Unplug USB first</b>, turn camera ON, and wait <b>3–5 seconds</b> until Live View shows.',
+    g3: 'Connect USB-C OTG cable to Android phone, tap <b>DEPLOY PURE RAM</b>, and tap <b>Allow</b> on both USB prompts (054C:0D29 & 054C:0336).',
+    g4: 'Unplug USB-C, press <b>MENU</b> once on camera (initializes Tab 7 Mods), exit Menu → press <b>Trash/C</b> for ABayCine Menu or swipe left edge for 56 LUTs!',
+    g5: '<b>New in v5.0-dev:</b> Tab <b>3 CINE</b> now includes <b>XAVC S-I (Short-GOP / All-Intra)</b> & <b>300M (V90)</b>!'
+  },
+  vi: {
+    modeLbl: 'Chế độ nạp', pureRam: 'Pure RAM', pureRamDesc: '0% Flash · Tháo pin 5s = Zin',
+    autoBoot: 'Auto-Boot', autoBootDesc: 'Tự chạy khi bật · Pin ≥ 30%',
+    camLangLbl: 'Ngôn ngữ trên máy ảnh', modsLbl: 'Mod cộng đồng tùy chọn',
+    btnDeployRam: 'NẠP PURE RAM (0% FLASH)', btnDeployBoot: 'CÀI AUTO-BOOT (TỰ KHỞI ĐỘNG)',
+    btnRestore: 'KHÔI PHỤC 100% ZIN GỐC', logLbl: 'Nhật ký hoạt động',
+    guideTitle: 'Hướng dẫn nạp USB-C OTG không cần PC',
+    waitTitle: 'Đang chờ Sony α7C qua cáp USB-C OTG...', waitSub: 'Bật máy lên Live View 3–5s, rồi cắm cáp USB-C (Mass Storage)',
+    g1: 'Trên Sony α7C (FW 2.03), chỉnh <b>Menu → Setup → USB Connection → Mass Storage</b>.',
+    g2: '<b>Rút cáp USB trước</b>, bật nguồn chờ hiện <b>Live View 3–5 giây</b>.',
+    g3: 'Cắm cáp USB-C nối điện thoại, bấm <b>NẠP PURE RAM</b> và chọn <b>Cho phép (Allow)</b> ở cả 2 bảng hỏi quyền USB.',
+    g4: 'Rút cáp, bấm <b>MENU</b> 1 lần trên máy ảnh rồi thoát → bấm nút <b>Thùng rác/C</b> mở ABayCine Menu hoặc vuốt mép trái mở 56 LUT!',
+    g5: '<b>Mới ở v5.0-dev:</b> Tab <b>3 CINE</b> có thêm <b>XAVC S-I (Short-GOP / All-Intra)</b> & <b>300M (V90)</b>!'
+  },
+  zh: {
+    modeLbl: '安装模式', pureRam: 'Pure RAM 纯内存', pureRamDesc: '0 写入闪存 · 拔电池 5 秒恢复原厂',
+    autoBoot: 'Auto-Boot 开机自启', autoBootDesc: '重启保留 · 需电量 ≥ 30%',
+    camLangLbl: '相机端菜单语言包', modsLbl: '可选社区模块',
+    btnDeployRam: '部署 PURE RAM（0% 闪存）', btnDeployBoot: '安装 AUTO-BOOT（持久化）',
+    btnRestore: '恢复 100% 原厂系统', logLbl: '操作日志',
+    guideTitle: '免电脑 Android USB-C OTG 使用指南',
+    waitTitle: '等待通过 USB-C OTG 连接 Sony α7C...', waitSub: '先开机进入实时取景 3–5 秒，再插 USB-C（大容量存储模式）',
+    g1: '在 Sony α7C（FW 2.03）上设置 <b>菜单 → 设置 → USB 连接 → 大容量存储</b>。',
+    g2: '<b>先拔掉 USB 线</b>，开机等待 <b>3–5 秒</b>进入实时取景画面。',
+    g3: '连接手机 USB-C OTG 线，点击<b>部署 PURE RAM</b>，并对两次 USB 权限弹窗点<b>允许</b>。',
+    g4: '拔线后在相机按一次 <b>MENU</b> 键激活第 7 标签页再退出 → 按<b>垃圾桶/C 键</b>呼出菜单或从左边缘滑出 56 款 LUT！',
+    g5: '<b>v5.0-dev 新功能：</b><b>3 CINE</b> 已加入 <b>XAVC S-I（Short-GOP / All-Intra）</b> 与 <b>300M (V90)</b>！'
+  }
+};
+
+let uiLang = 'en', mode = 'ram', camLang = 'en', busy = false;
+let activeMods = new Set(MODS.map(m => m.id));
+
+function renderMods() {
+  const g = document.getElementById('modGrid');
+  g.innerHTML = '';
+  MODS.forEach(m => {
+    const on = activeMods.has(m.id);
+    const el = document.createElement('div');
+    el.className = 'mod-item' + (on ? ' on' : '');
+    el.innerHTML = `<div class="mod-chk">${on ? '✓' : ''}</div><div class="mod-name">${m.label}</div>`;
+    el.onclick = () => { if (busy) return; on ? activeMods.delete(m.id) : activeMods.add(m.id); renderMods(); };
+    g.appendChild(el);
+  });
+}
+function selectMods(kind) {
+  if (busy) return;
+  activeMods = kind === 'all' ? new Set(MODS.map(m => m.id)) : new Set();
+  renderMods();
+}
+function setMode(m) {
+  if (busy) return;
+  mode = m;
+  document.getElementById('modeRam').classList.toggle('active', m === 'ram');
+  document.getElementById('modeBoot').classList.toggle('active', m === 'autoboot');
+  applyI18n();
+}
+function setCamLang(l, btn) {
+  if (busy) return;
+  camLang = l;
+  document.querySelectorAll('.clang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setUiLang(l, btn) {
+  uiLang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyI18n();
+  refreshUsb();
+}
+function applyI18n() {
+  const t = I18N[uiLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (k === 'btnDeployRam') el.textContent = mode === 'ram' ? t.btnDeployRam : t.btnDeployBoot;
+    else if (t[k]) el.innerHTML = t[k];
+  });
+}
+function showTab(t) {
+  document.getElementById('tabDeploy').classList.toggle('active', t === 'deploy');
+  document.getElementById('tabGuide').classList.toggle('active', t === 'guide');
+  document.getElementById('paneDeploy').classList.toggle('hidden', t !== 'deploy');
+  document.getElementById('paneGuide').classList.toggle('hidden', t !== 'guide');
+}
+function setBusy(b) {
+  busy = b;
+  document.getElementById('btnDeploy').disabled = b;
+  document.getElementById('btnRestore').disabled = b;
+  document.getElementById('progWrap').classList.toggle('show', b);
+}
+function runDeploy() {
+  if (busy) return;
+  if (mode === 'autoboot' && !confirm('Install Auto-Boot to /setting? Make sure battery >= 30% and do NOT unplug USB mid-install!')) return;
+  setBusy(true);
+  window.onProgress(2, 'Starting...');
+  window.AndroidBridge.startDeploy(mode, camLang, JSON.stringify(Array.from(activeMods)));
+}
+function runRestore() {
+  if (busy) return;
+  if (!confirm('Remove ABayCine Auto-Boot and restore 100% factory stock?')) return;
+  setBusy(true);
+  window.onProgress(5, 'Restoring stock...');
+  window.AndroidBridge.startDeploy('restore', camLang, '[]');
+}
+window.onUsbStatus = function(st) {
+  const c = document.getElementById('usbCard');
+  const t = document.getElementById('usbTitle');
+  const s = document.getElementById('usbSub');
+  c.classList.remove('msc', 'svc');
+  if (st.connected && st.pid === '0x0336') {
+    c.classList.add('svc');
+    t.textContent = 'Connected: Sony α7C Service Mode (054C:0336)';
+    s.textContent = 'Ready for instant USB-C OTG deploy';
+  } else if (st.connected && st.pid === '0x0D29') {
+    c.classList.add('msc');
+    t.textContent = 'Connected: Sony α7C Mass Storage (054C:0D29)';
+    s.textContent = 'Tap Deploy — app will auto-switch to Service Mode';
+  } else {
+    t.textContent = I18N[uiLang].waitTitle;
+    s.textContent = I18N[uiLang].waitSub;
+  }
+};
+window.onLog = function(line, kind) {
+  const box = document.getElementById('logBox');
+  const div = document.createElement('div');
+  div.className = 'log-line ' + (kind || '');
+  div.textContent = line;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+};
+window.onProgress = function(pct, lbl) {
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progLbl').textContent = lbl;
+  document.getElementById('progFill').style.width = pct + '%';
+};
+window.onTaskDone = function(ok, msg) {
+  setBusy(false);
+  document.getElementById('progWrap').classList.add('show');
+  window.onProgress(ok ? 100 : 0, ok ? 'Completed!' : 'Error');
+};
+function refreshUsb() {
+  if (window.AndroidBridge) {
+    try { window.onUsbStatus(JSON.parse(window.AndroidBridge.getUsbStatus())); } catch(e) {}
+  }
+}
+renderMods();
+applyI18n();
+refreshUsb();
+window.onLog('[READY] ABayCine OTG v5.0-dev ready (Zero-PC, Zero-Root).', 'ok');
+setInterval(refreshUsb, 2500);
+</script>
+</body>
+</html>
