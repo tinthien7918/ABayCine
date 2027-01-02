@@ -304,9 +304,10 @@ static void cine_tick(void *self) {
         cine_settings_load(app);
     }
 
-    /* 3d4. Debounced SD settings.bin flush (writes once on menu close or 1.5s after last toggle) */
+    /* 3d4. Debounced SD settings.bin flush (writes once on menu/picker close or 1.5s after last toggle) */
     if (app->settings_dirty &&
-        (app->active_view != CINE_VIEW_MENU || (now - app->settings_dirty_ms) >= 1500u)) {
+        ((app->active_view != CINE_VIEW_MENU && app->active_view != CINE_VIEW_PICKER) ||
+         (now - app->settings_dirty_ms) >= 1500u)) {
         app->settings_dirty = 0u;
         cine_settings_save(app);
     }

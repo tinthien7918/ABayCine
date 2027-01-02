@@ -96,4 +96,4 @@ class UsbBackend(BaseUsbBackend):
   try:
    self.dev.ctrl_transfer(usb.util.CTRL_OUT | usb.util.CTRL_TYPE_VENDOR | usb.util.CTRL_RECIPIENT_OTHER, request, value, index, data)
   except usb.core.USBError as e:
-   raise GenericUsbException()
+   raise GenericUsbException(f"vendor_out(req={request:#x}): {e}")

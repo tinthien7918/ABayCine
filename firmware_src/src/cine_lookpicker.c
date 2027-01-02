@@ -439,6 +439,8 @@ static void lp_select_slot(struct cine_app *app, int32_t slot) {
     lp_sync_scroll(app);
     (void)cine_lp_apply_slot(app, slot);
     cine_lp_update_status(app);
+    app->settings_dirty = 1u;
+    app->settings_dirty_ms = cine_now_ms();
     app->dirty = 1u;
 }
 
@@ -618,7 +620,10 @@ struct cine_settings_file {
     int32_t  opt_hold_trash;
     int32_t  opt_swipe_picker;
     int32_t  opt_swipe_menu;
+    int32_t  lp_sel;           /* v2: active built-in LUT slot (0..64) */
 };
+
+#define CINE_SETTINGS_V1_SIZE  (sizeof(struct cine_settings_file) - sizeof(int32_t))
 
 static void settings_send_venc(char c0, char c1) {
     int fd = (int)cine_sc3(5 /* __NR_open */, (long)"/proc/cine_venc", 1 /* O_WRONLY */, 0);
@@ -649,7 +654,7 @@ void cine_settings_save(struct cine_app *app) {
     if (rc == 0 && h) {
         cine_memset(sf, 0, sizeof(*sf));
         sf->magic            = CINE_SETTINGS_MAGIC;
-        sf->version          = 1u;
+        sf->version          = 2u;
         sf->frame_guide      = app->frame_guide;
         sf->matte_dim        = app->matte_dim;
         sf->center_mark      = app->center_mark;
@@ -665,6 +670,7 @@ void cine_settings_save(struct cine_app *app) {
         sf->opt_hold_trash   = app->opt_hold_trash;
         sf->opt_swipe_picker = app->opt_swipe_picker;
         sf->opt_swipe_menu   = app->opt_swipe_menu;
+        sf->lp_sel           = app->lp_custom_pack ? 0 : app->lp_sel;
         sf->checksum         = lp_fnv1a(&sf->frame_guide, sizeof(*sf) - 12u);
         (void)fn_write((int)h, sf, (int32_t)sizeof(*sf));
         (void)api->close((int)h);
@@ -689,8 +695,11 @@ void cine_settings_load(struct cine_app *app) {
     int rd = api->read((int)h, sf, (int32_t)sizeof(*sf));
     (void)api->close((int)h);
 
-    if (rd == (int)sizeof(*sf) && sf->magic == CINE_SETTINGS_MAGIC && sf->version == 1u) {
-        uint32_t csum = lp_fnv1a(&sf->frame_guide, sizeof(*sf) - 12u);
+    int valid_v2 = (rd == (int)sizeof(*sf) && sf->magic == CINE_SETTINGS_MAGIC && sf->version == 2u);
+    int valid_v1 = (rd == (int)CINE_SETTINGS_V1_SIZE && sf->magic == CINE_SETTINGS_MAGIC && sf->version == 1u);
+    if (valid_v2 || valid_v1) {
+        uint32_t payload_len = valid_v2 ? (uint32_t)(sizeof(*sf) - 12u) : (uint32_t)(CINE_SETTINGS_V1_SIZE - 12u);
+        uint32_t csum = lp_fnv1a(&sf->frame_guide, payload_len);
         if (csum == sf->checksum) {
             if (sf->frame_guide >= 0 && sf->frame_guide < GUIDE_COUNT) app->frame_guide = sf->frame_guide;
             app->matte_dim        = sf->matte_dim ? 1 : 0;
@@ -729,6 +738,15 @@ void cine_settings_load(struct cine_app *app) {
             }
             if (sf->ana_mode >= 1 && sf->ana_mode <= 3) {
                 cine_ana_set_mode(app, sf->ana_mode);
+            }
+            if (valid_v2 && sf->lp_sel >= 1 && sf->lp_sel <= lp_ui_slot_count(app)) {
+                cine_lp_load_recipes(app);
+                app->lp_sel = sf->lp_sel;
+                app->lp_last_sel = sf->lp_sel;
+                app->lp_cursor = sf->lp_sel;
+                lp_sync_scroll(app);
+                (void)cine_lp_apply_slot(app, app->lp_sel);
+                cine_lp_update_status(app);
             }
             app->dirty = 1u;
         }

@@ -96,6 +96,9 @@ def reset_devices(settle=2.5, verbose=False):
     """
     hit = []
     for pid in (SVC_PID, MSC_PID):
+        if sys.platform == 'darwin' and pid == MSC_PID:
+            # Never USB-reset Mass Storage 0x0D29 on macOS: it triggers "Disk Not Ejected Properly" loops
+            continue
         d = find(pid)
         if d is None:
             continue
@@ -427,6 +430,10 @@ def connect_hardened(attempts=4, timeout=60, verbose=True, verify=True):
                 return j
         except Exception as e:
             LAST_ERROR = f'{type(e).__name__}: {e}'
+            if sys.platform == 'darwin' and any(k in LAST_ERROR.lower() for k in ('access', 'denied', 'not permitted', 'privilege', 'exclusive')):
+                if verbose:
+                    print(f'  macOS IOUSBMassStorageDriver lock: {LAST_ERROR}')
+                return None
 
         if verbose:
             print(f'  : {LAST_ERROR}')

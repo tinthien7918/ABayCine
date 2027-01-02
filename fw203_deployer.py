@@ -107,7 +107,9 @@ class CamTransport:
             if sys.platform == "darwin":
                 raise RuntimeError(
                     f"macOS USB connect failed ({err}). "
-                    "Try running from Terminal: sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine"
+                    "macOS IOUSBMassStorageDriver locks Sony Mass Storage (054C:0D29) from user-space libusb. "
+                    "Try: (1) diskutil unmountDisk /dev/diskN && sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine, "
+                    "or (2) deploy from Windows / Linux VM (UTM/VirtualBox USB passthrough)."
                 ) from None
             raise RuntimeError(f"USB connect failed: {err}") from None
 
@@ -353,7 +355,10 @@ class FW203Deployer:
             self.log("mlv2 already active, hot-reloading CineA7C_v3.mod...")
             self._write_checked("/tmp_bt/mlv2/reload", b"CineA7C_v3.mod\n")
 
-        return "Pure-RAM deploy complete! Unplug USB cable to use immediately."
+        return (
+            "Pure-RAM deploy complete! Unplug USB cable -> press MENU once on camera "
+            "(to initialize Tab 7 Mods) -> then press Trash/C anytime!"
+        )
 
     def install_ram(self) -> str:
         """Backward-compatible alias for deploy_ram_preview() (all optional mods)."""

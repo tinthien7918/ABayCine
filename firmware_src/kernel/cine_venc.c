@@ -308,10 +308,14 @@ static void apply_movie_nr_off(int disable) {
     printk("cine_venc: Movie NR %s\n", disable ? "OFF (CAMNRMOV bypassed)" : "STOCK");
 }
 
-/* Hardware Rear LCD Anamorphic Desqueeze (1.33x / 1.5x / 1.6x) via VPH 16:9 bar chooser
- * Verified A7C FW 2.03 av-cam.bin @ 0x63a8fd84 (Rear LCD 640x480 16:9 ONLY; 0% HDMI/MP4 impact):
- *   0x63a8fd92..95 (Centered):    stock 8a43 08db (480>>3 = 60/60 -> 360px) -> movs r3, #bar; nop
- *   0x63a8fd9a..9d (Top-aligned): stock 8a43 089b (480>>2 =  0/120 -> 360px) -> movs r3, #2*bar; nop
+/* Hardware Rear LCD Anamorphic Desqueeze (1.33x / 1.5x / 1.6x) via VPH bar choosers
+ * Verified A7C FW 2.03 av-cam.bin (Rear LCD 640x480 ONLY; 0% EVF/HDMI/MP4 impact):
+ *   1) 16:9 chooser @ 0x63a8fd84:
+ *      0x63a8fd92..95 (Centered):    stock 8a43 08db (480>>3 = 60/60 -> 360px) -> movs r3, #bar; nop
+ *      0x63a8fd9a..9d (Top-aligned): stock 8a43 089b (480>>2 =  0/120 -> 360px) -> movs r3, #2*bar; nop
+ *   2) 3:2 chooser @ 0x63a8fdb8 (used when Open Gate 3:2 is ON!):
+ *      0x63a8fdcc..d2 (Centered):    stock 8a40 2112 f74e f7ea (480/18 = 26/26 -> 428px) -> movs r0, #bar; nop*3
+ *      0x63a8fdf2..f8 (Top-aligned): stock 8a40 2112 f74e f7d7 (480/18 = 26, then lsls r0,#1 -> 0/52) -> movs r0, #bar; nop*3
  */
 #define VPH_LCD169_CHK0  0x63a8fd90u /* 0xd10e: bne 0x63a8fdb0 */
 #define VPH_LCD169_CEN0  0x63a8fd92u /* stock 0x8a43 */
@@ -320,6 +324,13 @@ static void apply_movie_nr_off(int disable) {
 #define VPH_LCD169_TOP0  0x63a8fd9au /* stock 0x8a43 */
 #define VPH_LCD169_TOP1  0x63a8fd9cu /* stock 0x089b */
 #define VPH_LCD169_CHK2  0x63a8fd9eu /* 0x814b: strh r3, [r1, #10] */
+
+#define VPH_LCD32_CHK0   0x63a8fdc8u /* 0x2b01: cmp r3, #1 */
+#define VPH_LCD32_CEN0   0x63a8fdccu /* stock 0x8a40 0x2112 0xf74e 0xf7ea */
+#define VPH_LCD32_CHK1   0x63a8fdd8u /* 0x8120: strh r0, [r4, #8] */
+#define VPH_LCD32_TOP0   0x63a8fdf2u /* stock 0x8a40 0x2112 0xf74e 0xf7d7 */
+#define VPH_LCD32_CHK2   0x63a8fdfcu /* 0x0040: lsls r0, r0, #1 */
+#define VPH_LCD32_CHK3   0x63a8fdfeu /* 0x8160: strh r0, [r4, #10] */
 
 static void apply_anamorphic_desq(int mode) {
     if (!verify_avcam_live()) return;
@@ -331,21 +342,52 @@ static void apply_anamorphic_desq(int mode) {
     }
     uint16_t c0 = 0x8a43u, c1 = 0x08dbu;
     uint16_t t0 = 0x8a43u, t1 = 0x089bu;
-    if (mode == 1) {        /* 1.33x: 105/105 -> 270px (2.37:1) */
+    uint16_t og_bar = 0u;
+    if (mode == 1) {        /* 1.33x: 16:9 -> 105/105 (270px); 3:2 -> 79/79 (322px, 1.99:1) */
         c0 = 0x2369u; c1 = 0xbf00u;
         t0 = 0x23d2u; t1 = 0xbf00u;
-    } else if (mode == 2) { /* 1.50x: 120/120 -> 240px (2.67:1) */
+        og_bar = 79u;
+    } else if (mode == 2) { /* 1.50x: 16:9 -> 120/120 (240px); 3:2 -> 97/97 (286px, 2.24:1) */
         c0 = 0x2378u; c1 = 0xbf00u;
         t0 = 0x23f0u; t1 = 0xbf00u;
-    } else if (mode == 3) { /* 1.60x: 128/128 -> 224px (2.86:1) */
+        og_bar = 97u;
+    } else if (mode == 3) { /* 1.60x: 16:9 -> 128/128 (224px); 3:2 -> 106/106 (268px, 2.39:1) */
         c0 = 0x2380u; c1 = 0xbf00u;
         t0 = 0x23ffu; t1 = 0xbf00u;
+        og_bar = 106u;
     }
     write_u16_clean(VPH_LCD169_CEN0, c0);
     write_u16_clean(VPH_LCD169_CEN1, c1);
     write_u16_clean(VPH_LCD169_TOP0, t0);
     write_u16_clean(VPH_LCD169_TOP1, t1);
-    printk("cine_venc: Anamorphic LCD Desqueeze mode=%d\n", mode);
+
+    /* Also patch 3:2 rear-LCD bar chooser so Desqueeze works seamlessly with Open Gate 3:2! */
+    if (*(volatile uint16_t *)VPH_LCD32_CHK0 == 0x2b01u &&
+        *(volatile uint16_t *)VPH_LCD32_CHK1 == 0x8120u &&
+        *(volatile uint16_t *)VPH_LCD32_CHK2 == 0x0040u &&
+        *(volatile uint16_t *)VPH_LCD32_CHK3 == 0x8160u) {
+        if (og_bar > 0u) {
+            uint16_t mov_r0 = (uint16_t)(0x2000u | (og_bar & 0xffu));
+            write_u16_clean(VPH_LCD32_CEN0 + 0u, mov_r0);
+            write_u16_clean(VPH_LCD32_CEN0 + 2u, 0xbf00u);
+            write_u16_clean(VPH_LCD32_CEN0 + 4u, 0xbf00u);
+            write_u16_clean(VPH_LCD32_CEN0 + 6u, 0xbf00u);
+            write_u16_clean(VPH_LCD32_TOP0 + 0u, mov_r0);
+            write_u16_clean(VPH_LCD32_TOP0 + 2u, 0xbf00u);
+            write_u16_clean(VPH_LCD32_TOP0 + 4u, 0xbf00u);
+            write_u16_clean(VPH_LCD32_TOP0 + 6u, 0xbf00u);
+        } else {
+            write_u16_clean(VPH_LCD32_CEN0 + 0u, 0x8a40u);
+            write_u16_clean(VPH_LCD32_CEN0 + 2u, 0x2112u);
+            write_u16_clean(VPH_LCD32_CEN0 + 4u, 0xf74eu);
+            write_u16_clean(VPH_LCD32_CEN0 + 6u, 0xf7eau);
+            write_u16_clean(VPH_LCD32_TOP0 + 0u, 0x8a40u);
+            write_u16_clean(VPH_LCD32_TOP0 + 2u, 0x2112u);
+            write_u16_clean(VPH_LCD32_TOP0 + 4u, 0xf74eu);
+            write_u16_clean(VPH_LCD32_TOP0 + 6u, 0xf7d7u);
+        }
+    }
+    printk("cine_venc: Anamorphic LCD Desqueeze mode=%d (16:9 + 3:2)\n", mode);
 }
 
 static long cine_venc_write(void *file, const char *ubuf, unsigned long count, long long *ppos) {
