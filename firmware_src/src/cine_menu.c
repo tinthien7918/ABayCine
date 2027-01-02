@@ -37,8 +37,16 @@
 #define CM_ITEM_H       62
 #define CM_ITEM_GAP     8
 #define CM_ITEMS_PER_TAB 4
-static inline int tab_item_count(int tab) { return (tab == CM_TAB_PHOTO) ? CM_ITEMS_PER_TAB : 5; }
-static inline int tab_item_h(int tab)     { return (tab == CM_TAB_PHOTO) ? CM_ITEM_H : 50; }
+static inline int tab_item_count(int tab) {
+    if (tab == CM_TAB_PHOTO) return CM_ITEMS_PER_TAB;
+    if (tab == CM_TAB_CINE)  return 6;
+    return 5;
+}
+static inline int tab_item_h(int tab) {
+    if (tab == CM_TAB_PHOTO) return CM_ITEM_H;
+    if (tab == CM_TAB_CINE)  return 44;
+    return 50;
+}
 static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_PHOTO) ? CM_ITEM_GAP : 6; }
 
 #define CM_FOOTER_LINE_Y 424
@@ -59,6 +67,7 @@ void cine_menu_init(struct cine_app *app) {
     app->rec_tally = 0;
     app->venc_bitrate = 0;        /* STOCK (100M) */
     app->venc_422 = 0;            /* STOCK (4:2:0) */
+    app->venc_gop = 0;            /* STOCK (Long-GOP) */
     app->venc_opengate = 0;       /* OFF */
     app->venc_nr_off   = 0;       /* STOCK */
     app->lcd_color_idx = 7;       /* 7 = Stock Neutral (0..15) */
@@ -178,7 +187,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
     } else if (tab == CM_TAB_CINE) {
         if (item == 0) {
             if (!app->tel_is_rec) {
-                app->venc_bitrate = (app->venc_bitrate + 1) % 3;
+                app->venc_bitrate = (app->venc_bitrate + 1) % 4;
                 (void)venc_send_cmd('B', (char)('0' + app->venc_bitrate));
                 app->cine_422_reload_pending = 1u;
             }
@@ -189,11 +198,17 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
                 app->cine_422_reload_pending = 1u;
             }
         } else if (item == 2) {
+            if (!app->tel_is_rec) {
+                app->venc_gop = (app->venc_gop + 1) % 3;
+                (void)venc_send_cmd('I', (char)('0' + app->venc_gop));
+                app->cine_422_reload_pending = 1u;
+            }
+        } else if (item == 3) {
             app->rec_lock_mode = (app->rec_lock_mode + 1) % 4;
             if (app->rec_lock_mode == 0) {
                 cine_tel_release_locks(app);
             }
-        } else if (item == 3) {
+        } else if (item == 4) {
             if (!app->tel_is_rec && app->og_reload_stage == 0) {
                 app->venc_opengate = !app->venc_opengate;
                 if (app->venc_opengate) (void)cine_ogtag_install(app);
@@ -230,9 +245,10 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->opt_swipe_menu = !app->opt_swipe_menu;
         } else if (item == 3) {
             int had_og = (app->venc_opengate != 0);
-            int had_mov = (app->venc_422 != 0 || app->venc_bitrate != 0);
+            int had_mov = (app->venc_422 != 0 || app->venc_bitrate != 0 || app->venc_gop != 0);
             app->venc_bitrate = 0;
             app->venc_422 = 0;
+            app->venc_gop = 0;
             app->venc_opengate = 0;
             app->venc_nr_off = 0;
             app->rec_lock_mode = 0;
@@ -245,6 +261,7 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             (void)venc_send_cmd('G', '0');
             (void)venc_send_cmd('B', '0');
             (void)venc_send_cmd('C', '0');
+            (void)venc_send_cmd('I', '0');
             (void)venc_send_cmd('N', '0');
             if (had_mov && !app->tel_is_rec) app->cine_422_reload_pending = 1u;
             if (had_og && !app->tel_is_rec) app->cine_reload_pending = 1u;
@@ -345,6 +362,7 @@ void cine_menu_handle_touch(struct cine_app *app, int x, int y, int pressed) {
 static const char *venc_br_str(int idx) {
     if (idx == 1) return "150/100/150";
     if (idx == 2) return "200/194/200";
+    if (idx == 3) return "300M (V90)";
     return "STOCK";
 }
 
@@ -470,13 +488,19 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             else if (app->venc_422 == 2) cm = "4K + HD";
             (void)cine_str_append(val_buf, 0, val_cap, cm);
         } else if (item == 2) {
+            *out_name = L_CINE_GOP;
+            const char *gm = "LONG-GOP";
+            if (app->venc_gop == 1) gm = "SHORT-GOP";
+            else if (app->venc_gop == 2) gm = "ALL-INTRA";
+            (void)cine_str_append(val_buf, 0, val_cap, gm);
+        } else if (item == 3) {
             *out_name = L_CINE_LOCK;
             const char *lm = "OFF";
             if (app->rec_lock_mode == 1) lm = "AWB";
             else if (app->rec_lock_mode == 2) lm = "AE";
             else if (app->rec_lock_mode == 3) lm = "AWB+AE";
             (void)cine_str_append(val_buf, 0, val_cap, lm);
-        } else if (item == 3) {
+        } else if (item == 4) {
             *out_name = L_CINE_OG;
             const char *om = "OFF";
             if (app->venc_opengate) om = app->og_tkhd_hooked ? "3:2 + LV" : "ON + LV";
@@ -546,8 +570,9 @@ static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
     if (tab == CM_TAB_CINE) {
         if (item == 0) return app->venc_bitrate != 0;
         if (item == 1) return app->venc_422 != 0;
-        if (item == 2) return app->rec_lock_mode != 0;
-        if (item == 3) return app->venc_opengate != 0;
+        if (item == 2) return app->venc_gop != 0;
+        if (item == 3) return app->rec_lock_mode != 0;
+        if (item == 4) return app->venc_opengate != 0;
         return app->venc_nr_off != 0;
     }
     if (tab == CM_TAB_PHOTO) {
@@ -587,7 +612,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_X + 16, CM_Y + 14, 3, 20, kMenuGold, 0, 0);
     ui_text(ui, CM_X + 28, CM_Y + 10, 150, 28, "ABAYCINE",
             kMenuWhite, HALIGN_LEFT, 0.86f);
-    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v4.9.0",
+    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v5.0-dev",
             kMenuSlate, HALIGN_LEFT, 0.62f);
 
     char badge[36];
@@ -1028,13 +1053,14 @@ void cine_big6_render(struct cine_app *app) {
     int is_stock_100m = (br_mbps == 100);
     /* Reflect active ABayCine upgraded VENC bitrate */
     if (app->tel_mov_fmt == 11 && is_stock_100m) {
-        if (app->venc_bitrate == 2)      br_mbps = 200;
+        if (app->venc_bitrate == 3)      br_mbps = 300;
+        else if (app->venc_bitrate == 2) br_mbps = 200;
         else if (app->venc_bitrate == 1) br_mbps = 150;
     } else if (app->tel_mov_fmt == 10 && is_stock_50m) {
-        if (app->venc_bitrate == 2)      br_mbps = 194;
+        if (app->venc_bitrate >= 2)      br_mbps = 194;
         else if (app->venc_bitrate == 1) br_mbps = 100;
     } else if (app->tel_mov_fmt == 10 && is_stock_100m && app->tel_mov_fps == 4) {
-        if (app->venc_bitrate == 2)      br_mbps = 200;
+        if (app->venc_bitrate >= 2)      br_mbps = 200;
         else if (app->venc_bitrate == 1) br_mbps = 150;
     }
 
@@ -1245,9 +1271,12 @@ void cine_hud_render(struct cine_app *app) {
         /* Codec / VENC Badge */
         char cod_buf[24];
         int cp = 0;
-        if (app->venc_bitrate == 2)      cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), "200M");
+        if (app->venc_bitrate == 3)      cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), "300M");
+        else if (app->venc_bitrate == 2) cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), "200M");
         else if (app->venc_bitrate == 1) cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), "150M");
         else                             cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), "STOCK");
+        if (app->venc_gop == 2)          cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), " S-I");
+        else if (app->venc_gop == 1)     cp = cine_str_append(cod_buf, cp, sizeof(cod_buf), " SG");
         if (app->venc_422) {
             (void)cine_str_append(cod_buf, cp, sizeof(cod_buf), " 10b422");
         }

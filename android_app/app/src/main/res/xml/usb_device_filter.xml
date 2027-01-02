@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sony ILCE-7C Mass Storage (054C:0D29) -->
+    <usb-device vendor-id="1356" product-id="3369" />
+    <!-- Sony Service Mode (054C:0336) -->
+    <usb-device vendor-id="1356" product-id="822" />
+</resources>

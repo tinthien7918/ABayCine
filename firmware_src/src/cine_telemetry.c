@@ -251,13 +251,14 @@ static int tel_stock_br_mbps(const struct cine_app *app) {
 static int tel_active_br_mbps(const struct cine_app *app) {
     int br = tel_stock_br_mbps(app);
     if (app->tel_mov_fmt == 11 && br == 100) {
-        if (app->venc_bitrate == 2)      br = 200;
+        if (app->venc_bitrate == 3)      br = 300;
+        else if (app->venc_bitrate == 2) br = 200;
         else if (app->venc_bitrate == 1) br = 150;
     } else if (app->tel_mov_fmt == 10 && br == 50) {
-        if (app->venc_bitrate == 2)      br = 194;
+        if (app->venc_bitrate >= 2)      br = 194;
         else if (app->venc_bitrate == 1) br = 100;
     } else if (app->tel_mov_fmt == 10 && br == 100 && app->tel_mov_fps == 4) {
-        if (app->venc_bitrate == 2)      br = 200;
+        if (app->venc_bitrate >= 2)      br = 200;
         else if (app->venc_bitrate == 1) br = 150;
     }
     return br > 0 ? br : 100;

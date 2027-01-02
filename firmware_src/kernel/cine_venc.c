@@ -74,11 +74,14 @@ static const uint32_t kTableAFhd120[2] = {
 };
 
 #define VENC_OFF_WH         0x00u /* (h << 16) | w */
+#define VENC_OFF_M          0x18u /* uint16_t M (B-frame distance; 1 = no B-frames) */
+#define VENC_OFF_N          0x1au /* uint16_t N (GOP length; 1 = All-Intra) */
+#define VENC_OFF_IDR        0x1cu /* uint16_t IDR interval */
 #define VENC_OFF_PLC        0x20u /* [0]=01, [1]=profile, [2]=level, [3]=chroma_idc */
 #define VENC_OFF_FLG        0x24u /* [0]=bitdepth_flag, [1..2]=chroma_desc, [3]=00 */
 #define VENC_OFF_BR         0x34u /* TarBitRate: bitrate / 64 */
-#define VENC_OFF_C1         0x38u /* HRD BitRate shift: 06=50M, 07=100M, 08=200M */
-#define VENC_OFF_C2         0x40u /* HRD CPB shift:     04=52M, 05=104M, 06=208M */
+#define VENC_OFF_C1         0x38u /* HRD BitRate shift: 06=50M, 07=100M, 08=200M, 09=400M */
+#define VENC_OFF_C2         0x40u /* HRD CPB shift:     04=52M, 05=104M, 06=208M, 07=416M */
 
 #define VENC_WH_4K          0x08700f00u /* 3840x2160 */
 
@@ -88,6 +91,7 @@ static const uint32_t kTableAFhd120[2] = {
 #define VENC_BR_150M        0x0023c346u /* 150.0 Mbps */
 #define VENC_BR_194M        0x002e40d1u /* 194.0 Mbps (HD 24-60p) */
 #define VENC_BR_200M        0x002faf08u /* 200.0 Mbps (4K & HD 120p) */
+#define VENC_BR_300M        0x0047868bu /* 300.0 Mbps (4K V90 XAVC S-I) */
 
 static copy_from_user_fn g_copy_from_user = 0;
 static uint32_t g_t14_rt_ntsc = 0;
@@ -146,6 +150,11 @@ static void apply_bitrate(int mode) {
         /* Max: 4K 200M (c1=09/c2=07 -> 400M HRD cap, 416 Mbit CPB headroom against high-detail spikes)
          *      HD 24-60p 194M | HD 120p 200M */
         for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_200M, 0x09u, 0x07u);
+        for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_194M, 0x08u, 0x06u);
+        for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_200M, 0x08u, 0x06u);
+    } else if (mode == 3) {
+        /* V90 Ultra: 4K 300M (XAVC S-I V90) | HD 24-60p 194M | HD 120p 200M */
+        for (int i = 0; i < 3; i++) write_venc_hrd(kVenc4k100m[i], VENC_BR_300M, 0x09u, 0x07u);
         for (int i = 0; i < 5; i++) write_venc_hrd(kVencFhd50[i],  VENC_BR_194M, 0x08u, 0x06u);
         for (int i = 0; i < 2; i++) write_venc_hrd(kVencFhd120[i], VENC_BR_200M, 0x08u, 0x06u);
     } else {
@@ -390,6 +399,48 @@ static void apply_anamorphic_desq(int mode) {
     printk("cine_venc: Anamorphic LCD Desqueeze mode=%d (16:9 + 3:2)\n", mode);
 }
 
+static void write_venc_gop(uint32_t base, uint16_t m, uint16_t n, uint16_t idr) {
+    write_u16_clean(base + VENC_OFF_M,   m);
+    write_u16_clean(base + VENC_OFF_N,   n);
+    write_u16_clean(base + VENC_OFF_IDR, idr);
+}
+
+/* XAVC S-I (All-Intra / Short-GOP) via verified FW 2.03 VENC +0x18..+0x1D (M, N, IDR):
+ *   mode 0 = Stock Long-GOP (exact av-cam.bin FW 2.03 defaults)
+ *   mode 1 = Short-GOP (M=1, N=4, IDR=4 on all presets)
+ *   mode 2 = All-Intra (4K & HD 24/25/30p -> M=1/N=1/IDR=1; HD 50/60p -> 1/2/2; HD 100/120p -> 1/4/4)
+ * Credit: abetllacer/a7iii-mods-private (src/xavc_si, GPL-3.0).
+ */
+static void apply_gop_mode(int mode) {
+    if (!verify_avcam_live()) return;
+    if (mode == 1) {
+        for (int i = 0; i < 3; i++) write_venc_gop(kVenc4k100m[i], 1u, 4u, 4u);
+        for (int i = 0; i < 5; i++) write_venc_gop(kVencFhd50[i],  1u, 4u, 4u);
+        for (int i = 0; i < 2; i++) write_venc_gop(kVencFhd120[i], 1u, 4u, 4u);
+    } else if (mode == 2) {
+        for (int i = 0; i < 3; i++) write_venc_gop(kVenc4k100m[i], 1u, 1u, 1u);
+        write_venc_gop(kVencFhd50[0], 1u, 2u, 2u); /* 60p */
+        write_venc_gop(kVencFhd50[1], 1u, 2u, 2u); /* 50p */
+        write_venc_gop(kVencFhd50[2], 1u, 1u, 1u); /* 30p */
+        write_venc_gop(kVencFhd50[3], 1u, 1u, 1u); /* 24p */
+        write_venc_gop(kVencFhd50[4], 1u, 1u, 1u); /* 25p */
+        for (int i = 0; i < 2; i++) write_venc_gop(kVencFhd120[i], 1u, 4u, 4u);
+    } else {
+        /* Exact FW 2.03 av-cam.bin stock GOP tuples */
+        write_venc_gop(kVenc4k100m[0], 3u, 15u,  30u); /* 4K 30p */
+        write_venc_gop(kVenc4k100m[1], 3u, 12u,  24u); /* 4K 24p */
+        write_venc_gop(kVenc4k100m[2], 3u, 12u,  24u); /* 4K 25p */
+        write_venc_gop(kVencFhd50[0],  3u, 30u,  60u); /* HD 60p */
+        write_venc_gop(kVencFhd50[1],  3u, 24u,  48u); /* HD 50p */
+        write_venc_gop(kVencFhd50[2],  3u, 15u,  30u); /* HD 30p */
+        write_venc_gop(kVencFhd50[3],  3u, 12u,  24u); /* HD 24p */
+        write_venc_gop(kVencFhd50[4],  3u, 12u,  24u); /* HD 25p */
+        write_venc_gop(kVencFhd120[0], 2u, 60u, 120u); /* HD 120p */
+        write_venc_gop(kVencFhd120[1], 2u, 48u,  96u); /* HD 100p */
+    }
+    printk("cine_venc: GOP mode=%d (0=Long, 1=Short, 2=All-I)\n", mode);
+}
+
 static long cine_venc_write(void *file, const char *ubuf, unsigned long count, long long *ppos) {
     char cmd[8];
     unsigned long n = (count < 7u) ? count : 7u;
@@ -398,9 +449,11 @@ static long cine_venc_write(void *file, const char *ubuf, unsigned long count, l
     if (g_copy_from_user(cmd, ubuf, n) != 0) return -14 /* -EFAULT */;
 
     if (cmd[0] == 'B') {
-        if (cmd[1] >= '0' && cmd[1] <= '2') apply_bitrate(cmd[1] - '0');
+        if (cmd[1] >= '0' && cmd[1] <= '3') apply_bitrate(cmd[1] - '0');
     } else if (cmd[0] == 'C') {
         if (cmd[1] >= '0' && cmd[1] <= '2') apply_chroma_422(cmd[1] - '0');
+    } else if (cmd[0] == 'I') {
+        if (cmd[1] >= '0' && cmd[1] <= '2') apply_gop_mode(cmd[1] - '0');
     } else if (cmd[0] == 'G') {
         if (cmd[1] == '0' || cmd[1] == '1') apply_opengate_r726(cmd[1] - '0');
     } else if (cmd[0] == 'N') {
