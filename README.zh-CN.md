@@ -243,10 +243,10 @@
 
 - [x] **v4.0 – v4.3：** `ScreenCal`、`ShutterSound` + 工坊、`AspectCrop`、`SoftSkinMenu`、回放垃圾桶原生删除修复、24MP 机内双重曝光、Sony VENICE `BIG 6 (Home)` 主屏 + `REC Auto AWB/AE Lock`。
 - [x] **v4.4 – v4.6.1：** 4K 200M High 4:2:2（10-bit 编码）、Open Gate 3:2 + 自动 `3:2` MP4 标签、硬件 LCD 伪色 + Beta 1D Log 辅助、56 款内置 3D LUT + 10 轴调色 + 3D `.CUBE` 工坊、防连拍 ~2–3 秒双重曝光（`AVG FAST`）、按需勾选模块。
-- [x] **v4.7 / v4.7.1（当前稳定版）：** Open Gate `3:2 + LV` 实时取景反挤压（LCD + EVF）、机内景深包围对焦（`PHOTO`，真实 `/DCIM` 写入确认）、约 4 倍提速 USB 部署（~25 秒）、自定义 `.BIN` 命名与可读索尼创意外观名称。
-- [ ] **v4.8 — 安全机制、体验与 macOS：** 三层 Auto-Boot 安全防线（**SD 卡物理急停 `SD:/ABAYCINE_OFF`** + 自动熔断 `boot_guard` + 仅崩溃日志 `SD:/ABAYCINE/crash.log`）、原子化安装（电量 ≥ 30% + `mv`）、机内一键卸载 Auto-Boot、**`BIG 6` 剩余录制时长**、跳过 `"Running on NTSC"` 提示、SD 卡 10 轴 LUT 配方记忆、**部署前可选相机端语言包（`EN / 中文`，0 卡顿）**、**桌面端/官网/README 简体中文 *(已在预发布版完成)***、**macOS `.dmg` 与 Windows `.exe` 自动 CI 构建 *(已在预发布版完成)*** 与 `RearLcd60fps` 研究。
-- [ ] **v4.9 — 专业电影与摄影扩展：** 变形宽银幕取景反挤压（`1.33× / 1.5× / 1.6× / 1.8× / 2.0×`）、机内 B 门计时器（> 30s）与延时摄影（`PHOTO`）、实时亮度波形/直方图，以及**机内 JPEG 胶片颗粒与黑柔后处理**（研究项）。
-- [ ] **v5.0 — 移动端与签名构建：** **ABayCine Android OTG 伴侣应用（`.APK`）** —— 通过 USB-C 手机直连 α7C 随时部署 Pure-RAM 与写入 LUT（免电脑、免 Root），以及 **GitHub Actions + SignPath 开源代码签名 Windows 构建**（消除 SmartScreen 提示）。
+- [x] **v4.7 / v4.7.1：** Open Gate `3:2 + LV` 实时取景反挤压（LCD + EVF）、机内景深包围对焦（`PHOTO`，真实 `/DCIM` 写入确认）、约 4 倍提速 USB 部署（~25 秒）、自定义 `.BIN` 命名与可读索尼创意外观名称。
+- [x] **v4.8.0：** 三层 Auto-Boot 安全防线（`SD:/ABAYCINE_OFF` 急停 + `boot.guard` + 原子安装 `mv` + 电量 ≥ 30%）、机内一键卸载 Auto-Boot、**`BIG 6` 实时剩余录制时长**、**关闭视频降噪 Movie NR (Sharp)**、SD 卡 10 轴 LUT 配方记忆（`recipes.bin`）、机内语言包（`EN / VI / 中文`）、中文界面与 macOS `.dmg` 自动 CI 构建。
+- [x] **v4.9.0 / v4.9.1（当前最新正式版）：** **VPH 硬件级 LCD 变形镜头反挤压（`1.33× / 1.5× / 1.6×`）**（同时支持 16:9 与 Open Gate 3:2！）、**视频模式下 `4:2:2 / 码率 / 反挤压` 自动重载**（无需切换模式盘，0% 紫色花屏）、**Sticky BIG 6 主界面**（`STBY` + SD 卡图标）、**`MenuA7C2` 原生第 7 标签页**、**8 档 LCD 偏色校准（Tint/WB）**、**SD 卡配置与当前 LUT 持久化（`settings.bin` v2）**，以及 **macOS USB 部署实机验证通过（`ioreg` + `unmountDisk`）**。
+- [ ] **v5.0 — Grand Finale：** **`XAVC S-I`（All-Intra / Short-GOP + `300M` V90）**、**HDMI 双屏同显**、**120p 人脸追踪**、**ARRI 色彩曲线**、**ABayCine Android OTG 应用（`.APK`）**（USB-C 手机直连 α7C 免电脑部署 Pure-RAM 与 LUT），以及**签名 Windows 构建**。
 
 ---
 
