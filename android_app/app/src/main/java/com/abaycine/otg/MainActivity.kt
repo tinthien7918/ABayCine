@@ -261,7 +261,8 @@ class MainActivity : AppCompatActivity() {
         permLatch = latch
         permGranted = false
         val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
-        val pi = PendingIntent.getBroadcast(this, 0, Intent(ACTION_USB_PERM), flags)
+        val intent = Intent(ACTION_USB_PERM).setPackage(packageName)
+        val pi = PendingIntent.getBroadcast(this, 0, intent, flags)
         usbManager.requestPermission(dev, pi)
         latch.await(30, TimeUnit.SECONDS)
         return permGranted || usbManager.hasPermission(dev)
