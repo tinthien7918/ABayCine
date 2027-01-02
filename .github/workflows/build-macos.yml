@@ -48,6 +48,7 @@ jobs:
             --noconfirm \
             --windowed \
             --name="ABayCine" \
+            --icon="ui/abaycine.icns" \
             --osx-bundle-identifier="com.abaycine.app" \
             --add-binary="${LIBUSB_DYLIB}:." \
             --add-data="ui:ui" \

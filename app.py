@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -271,7 +272,24 @@ class Api:
         return {"ok": False}
 
 
+def _set_macos_dock_icon() -> None:
+    if sys.platform != "darwin" or getattr(sys, "frozen", False):
+        return
+    icon_path = resource_dir() / "ui" / "abaycine.icns"
+    if not icon_path.is_file():
+        return
+    try:
+        from AppKit import NSApplication, NSImage  # type: ignore
+
+        ns_img = NSImage.alloc().initWithContentsOfFile_(str(icon_path))
+        if ns_img is not None and ns_img.isValid():
+            NSApplication.sharedApplication().setApplicationIconImage_(ns_img)
+    except Exception:
+        pass
+
+
 def main() -> None:
+    _set_macos_dock_icon()
     api = Api()
     ui_path = resource_dir() / "ui" / "index.html"
     win = webview.create_window(
