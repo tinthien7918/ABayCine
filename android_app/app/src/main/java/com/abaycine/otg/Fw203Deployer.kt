@@ -31,8 +31,17 @@ class Fw203Deployer(
     private fun readAsset(name: String): ByteArray =
         assets.open("payload/$name").use { it.readBytes() }
 
-    private fun sh(cmd: String, timeoutSec: Int = 25): Pair<Int, String> =
-        tr.runShell(cmd, libJitExec, timeoutSec)
+    private fun sh(cmd: String, timeoutSec: Int = 25): Pair<Int, String> {
+        return try {
+            tr.runShell(cmd, libJitExec, timeoutSec)
+        } catch (e: Exception) {
+            log("USB hiccup (${e.message}), reconnecting...")
+            try { tr.closeUsb() } catch (_: Exception) {}
+            Thread.sleep(600)
+            tr.connect(30)
+            tr.runShell(cmd, libJitExec, timeoutSec)
+        }
+    }
 
     private fun verifyFw203() {
         val (resp, data) = tr.fileRead("/version.txt")

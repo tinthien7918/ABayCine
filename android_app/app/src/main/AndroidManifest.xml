@@ -5,6 +5,7 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="ABayCine OTG"
         android:supportsRtl="false"
         android:theme="@style/Theme.AppCompat.NoActionBar">
