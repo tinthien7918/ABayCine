@@ -1149,11 +1149,23 @@
 
     // Live GitHub stats via Shields.io JSON (avoids GitHub 60/hr IP rate limit) + localStorage cache
     (async () => {
-      const isValidVer = (v) => typeof v === 'string' && /^v\d+\.\d+/i.test(v.trim());
+      const MIN_VER = [5, 0, 0];
+      const parseVer = (v) => {
+        const m = typeof v === 'string' && v.trim().match(/^v?(\d+)\.(\d+)(?:\.(\d+))?/i);
+        return m ? [+m[1], +m[2], +(m[3] || 0)] : null;
+      };
+      const isNewerOrEq = (v) => {
+        const p = parseVer(v);
+        if (!p) return false;
+        for (let i = 0; i < 3; i++) {
+          if (p[i] !== MIN_VER[i]) return p[i] > MIN_VER[i];
+        }
+        return true;
+      };
       const isValidNum = (v) => typeof v === 'string' && /^\d/.test(v.trim());
       const applyStats = (s) => {
         if (!s) return;
-        if (isValidVer(s.ver)) {
+        if (isNewerOrEq(s.ver)) {
           document.getElementById('statVer').textContent = s.ver.trim();
           document.getElementById('navDl').textContent = 'Download ' + s.ver.trim();
         }
@@ -1173,7 +1185,7 @@
         const next = {};
         if (dlRes.ok) { const j = await dlRes.json(); if (j && isValidNum(j.value)) next.dl = j.value.trim(); }
         if (stRes.ok) { const j = await stRes.json(); if (j && isValidNum(j.value)) next.stars = j.value.trim(); }
-        if (vrRes.ok) { const j = await vrRes.json(); if (j && isValidVer(j.value)) next.ver = j.value.trim(); }
+        if (vrRes.ok) { const j = await vrRes.json(); if (j && isNewerOrEq(j.value)) next.ver = j.value.trim(); }
         if (next.dl || next.stars || next.ver) {
           applyStats(next);
           try { localStorage.setItem('abay_gh_stats', JSON.stringify(next)); } catch (_) {}
