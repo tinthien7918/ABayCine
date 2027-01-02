@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Download_v5.0.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.0.0" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Download_v5.1.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.1.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,11 +51,19 @@
 </div>
 
 > [!TIP]
-> **🚀 NEW STABLE RELEASE — [`v5.0.0 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> Real-camera verified on Sony α7C FW 2.03: **`XAVC S-I` (True All-Intra / Short-GOP + `300M V90`)** across **all 25** 4K & 1080p presets (including **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`** simultaneously!), **ABayCine Android USB-C OTG App (`.APK`)** (zero-PC, zero-Root deployer with EN/VI/中文 Obsidian UI), **Open Gate 3:2 Safety Guard**, and **Native `Playback → Half-Shutter` Auto-Reload** (0% Macro-icon / SD `----` / Menu bugs)!
+> **🚀 NEW STABLE RELEASE — [`v5.1.0 (Latest · Hardware-Verified)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Real-camera verified on Sony α7C FW 2.03: **Live IMX410 `Var. Shutter (ECS)`** (real sensor `SHR` anti-flicker dock on Live View with decimal speed + shutter angle, `[50Hz LED]`, `[60Hz LED]`, `[AUTO]` scan & large safe-zone touch buttons), **1/3-Stop Hi-Speed Silent Shutter (`1/10000s → 1/32000s`, Silent-Only)**, **Standalone `Silent Shutter FX`** (native `ObjSystemSound` click + continuous perimeter blink — zero `ShutterSound.mod` required!), **4K `4:2:2` Chroma-Stripe Guard** (automatically keeps 4K clean `4:2:0` while preserving 1080p `4:2:2`), and **`a7c_bootd` `/tmp_bt` self-mount + `ld.so` verify fix**!
+>
+> **Note for Auto-Boot:** Keep **Bluetooth = ON** (and **Airplane Mode = OFF**) on the α7C for cold-boot Auto-Boot; if your camera has never been paired with a phone, toggle Bluetooth OFF→ON once after a battery pull if needed. (Full Airplane Mode Auto-Boot support is planned for `v5.1.1`!)
+
+<p align="center">
+  <img src="docs/images/cam_ecs_v51.jpg" alt="ABayCine v5.1.0 Live View Variable Shutter ECS & 1/32000s Silent" width="520" />
+</p>
 
 | ✨ What You Get on Sony α7C FW 2.03 (Hardware-Verified) | Highlights |
 | :--- | :--- |
+| ⚡ **Live IMX410 `Var. Shutter (ECS)` & `1/10000s–1/32000s` Silent *(NEW v5.1)*** | Real hardware `C_ImagerCtrl_IMX410::SetExps` (`SHR`) control! Safe-zone Live View slider (`1/50.3s · 172.8°`, `50Hz/60Hz/AUTO`) in `3 CINE` + 1/3-stop `1/10K–1/32K` Silent in `4 PHOTO`! |
+| 🔇 **Standalone `Silent Shutter FX` *(NEW v5.1)*** | `4 PHOTO → Silent Shutter FX`: native electronic shutter click (`ObjSystemSound`) + crisp continuous Frame Blink (`WHITE / GOLD / CORNERS / BLINK ONLY`) — **no `ShutterSound.mod` needed!** |
 | 🎞️ **Open Gate `3:2 + LV` Live View Desqueeze *(NEW v4.7)*** | Full IMX410 3:2 readout at 4K 24p NTSC + **live 3:2 framing on Rear LCD & EVF** + auto `3:2` MP4 tag + 4K 200M 4:2:2! |
 | 🎯 **In-Camera Focus Bracketing *(NEW v4.7)*** | `PHOTO → Focus Bracketing`: hardware step-focus + real `A:/DCIM/` file confirmation (`.JPG`/`.ARW`), 3–40 shots, 0% skips! |
 | 🎨 **56 Built-in 3D LUTs + 10-Axis Tune + Custom `.BIN` Naming *(NEW v4.7)*** | 56 3D LUTs in RAM + 10 live axes + custom `.BIN` pack filename & fullscreen-ready Desktop LUT Studio |

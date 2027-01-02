@@ -180,7 +180,9 @@ class FW203Deployer:
         self.tr = CamTransport(log_fn=self.log)
 
     def verify_fw203(self) -> str:
-        ver = self.tr.read_file("/version.txt").decode("ascii", errors="ignore").strip()
+        raw = self.tr.read_file("/version.txt").decode("ascii", errors="ignore")
+        lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("ERROR: ld.so:")]
+        ver = lines[-1] if lines else raw.strip()
         if ver != FW203_VERSION:
             raise RuntimeError(
                 f"Only Sony a7C FW 2.03 ({FW203_VERSION}) is supported. Detected: {ver or 'Unknown'}"
@@ -287,6 +289,8 @@ class FW203Deployer:
         for mod_name in selected:
             local_mod = self._resolve_optional_local_mod(mod_name, camera_lang)
             files.append((local_mod, f"/tmp_bt/mods/{mod_name}"))
+        if "ShutterSound.mod" in selected and (self.payload_dir / "ss_custom1.bin").exists():
+            files.append(("ss_custom1.bin", "/tmp_bt/mods/ss_custom1.bin"))
         files.append((cine_mod, "/tmp_bt/mods/CineA7C_v3.mod"))
 
         self.log(
@@ -390,6 +394,8 @@ class FW203Deployer:
         for mod_name in selected:
             local_mod = self._resolve_optional_local_mod(mod_name, camera_lang)
             files.append((local_mod, f"/setting/a7c_boot/sd/mods/{mod_name}", "644"))
+        if "ShutterSound.mod" in selected and (self.payload_dir / "ss_custom1.bin").exists():
+            files.append(("ss_custom1.bin", "/setting/a7c_boot/sd/mods/ss_custom1.bin", "644"))
         files.append((cine_mod, "/setting/a7c_boot/sd/mods/CineA7C_v3.mod", "644"))
 
         self.log(
@@ -411,6 +417,9 @@ class FW203Deployer:
             "chmod 644 /etc/ld.so.preload.tmp && sync && "
             "mv -f /etc/ld.so.preload.tmp /etc/ld.so.preload && sync"
         )
+        _, pchk = self.tr.run_sh("grep -c '/setting/a7c_boot/a7c_preload.so' /etc/ld.so.preload 2>/dev/null || echo 0")
+        if pchk.strip() == "0":
+            raise RuntimeError("Failed to verify /etc/ld.so.preload activation after Auto-Boot install!")
         return "Auto-Boot install complete (atomic + preload-safe + 2-strike boot.guard)! Power off and pull battery for 5s."
 
     def restore_stock(self) -> str:

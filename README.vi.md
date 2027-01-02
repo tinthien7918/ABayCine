@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v5.0.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.0.0" height="34" />
+    <img src="https://img.shields.io/badge/⬇_Tải_Bản_v5.1.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.1.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,11 +51,19 @@
 </div>
 
 > [!TIP]
-> **🚀 BẢN CHÍNH THỨC MỚI — [`v5.0.0 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **`XAVC S-I` (All-Intra thật / Short-GOP + `300M V90`)** trên **đủ 25 preset** 4K & 1080p (quay mượt cùng lúc **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`**!), **App Android USB-C OTG (`.APK`)** (nạp thẳng từ điện thoại Android không cần PC, không cần Root), **khóa an toàn Open Gate 3:2**, và **auto-reload `Playback → Half-Shutter` chuẩn Sony** (hết sạch lỗi bông hoa / thẻ `----` / nửa cò)!
+> **🚀 BẢN CHÍNH THỨC MỚI — [`v5.1.0 (Latest · Đã kiểm chứng trên máy thật)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> Đã kiểm chứng thực tế trên Sony α7C FW 2.03: **`Var. Shutter (ECS)` điều khiển trực tiếp thanh ghi cảm biến IMX410 `SHR`** (thanh trượt Live View nút to tránh viền chết, hiện tốc lẻ thập phân + góc màn trập, preset `50Hz/60Hz/AUTO`), **Tốc siêu cao Silent 1/3-stop (`1/10000s → 1/32000s`, chỉ Silent — an toàn 100% màn trập cơ)**, **`Silent Shutter FX` độc lập** (tự phát tiếng màn trập điện `ObjSystemSound` + nháy viền liên tục, không cần `ShutterSound.mod`), **vá lỗi sọc xanh-vàng `4:2:2` trên 4K** (tự giữ 4K sạch `4:2:0`, 1080p giữ `4:2:2`), và vá `ld.so` + tự mount `/tmp_bt`!
+>
+> **Lưu ý Auto-Boot:** Giữ **Bluetooth = ON** (và **Chế độ máy bay = OFF**) trên α7C để Auto-Boot tự chạy khi bật nguồn *(nếu máy chưa từng ghép đôi điện thoại, bật tắt lại Bluetooth 1 lần sau khi lắp pin nếu cần; hỗ trợ Auto-Boot cả khi Airplane Mode ON sẽ có ở `v5.1.1`)*.
+
+<p align="center">
+  <img src="docs/images/cam_ecs_v51.jpg" alt="ABayCine v5.1.0 Thanh trượt Live View ECS & 1/32000s Silent" width="520" />
+</p>
 
 | ✨ Những gì bạn có trên Sony α7C FW 2.03 (Đã kiểm chứng trên máy thật) | Điểm nổi bật |
 | :--- | :--- |
+| ⚡ **`Var. Shutter (ECS)` & `1/10000s–1/32000s` Silent *(MỚI v5.1)*** | Điều khiển trực tiếp thanh ghi `SHR` cảm biến IMX410! Thanh trượt Live View nút to (`1/50.3s · 172.8°`, `50Hz/60Hz/AUTO`) trong `3 CINE` + 6 nấc `1/10K–1/32K` Silent trong `4 PHOTO`! |
+| 🔇 **`Silent Shutter FX` độc lập *(MỚI v5.1)*** | `4 PHOTO → Âm & Viền Im Lặng`: tự phát tiếng màn trập điện gốc (`ObjSystemSound`) + nháy viền liên tục (`WHITE / GOLD / CORNERS / BLINK ONLY`) — **không cần cài `ShutterSound.mod`!** |
 | 🎞️ **Open Gate `3:2 + LV` Giãn khung Live View *(MỚI v4.7)*** | Đọc full cảm biến IMX410 3:2 ở 4K 24p NTSC + **giãn khung 3:2 sống trên cả LCD & EVF** + tự gắn tag MP4 `3:2` + 4K 200M 4:2:2! |
 | 🎯 **Focus Bracketing ngay trên máy *(MỚI v4.7)*** | `PHOTO → Focus Bracketing`: motor bước nét phần cứng + xác nhận file thật trong `A:/DCIM/` (`.JPG`/`.ARW`), 3–40 tấm, 0% skip! |
 | 🎨 **56 Màu 3D LUT Tích Hợp + 10 Trục Sống + Đặt tên `.BIN` *(MỚI v4.7)*** | 56 màu 3D LUT nhúng sẵn trong RAM + 10 trục chỉnh màu + tự đặt tên gói `.BIN` & LUT Studio hỗ trợ toàn màn hình |

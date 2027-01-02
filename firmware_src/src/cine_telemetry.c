@@ -404,7 +404,9 @@ void cine_tel_tick(struct cine_app *app) {
     /* 2. Full Big 6 Telemetry (when BIG 6 HOME, MINI HUD, Cine Menu, or Open Gate guard is active) */
     int need_tel = (app->active_view == CINE_VIEW_BIG6) ||
                    (app->active_view == CINE_VIEW_MENU) ||
+                   (app->active_view == CINE_VIEW_VSHUT) ||
                    (app->venc_opengate != 0) ||
+                   (app->eshut_mode != 0) ||
                    (app->rec_tally == 2 && app->active_view == CINE_VIEW_NONE &&
                     !app->hud_suppressed && !app->playback_active);
     if (need_tel) {
@@ -414,8 +416,16 @@ void cine_tel_tick(struct cine_app *app) {
             int snum = ((fn_vu2_get_i_t)(app->vu2_base + VU2_OFF_SHUTTER_NUM))();
             int sden = ((fn_vu2_get_i_t)(app->vu2_base + VU2_OFF_SHUTTER_DEN))();
             if (snum != app->tel_shutter_num || sden != app->tel_shutter_den) {
+                int had_prev = (app->tel_shutter_den > 0);
                 app->tel_shutter_num = snum;
                 app->tel_shutter_den = sden;
+                /* Auto-reload Variable Shutter cleanly whenever user dials a new base shutter! */
+                if (had_prev && (app->eshut_delta != 0 || app->eshut_auto_scan != 0 ||
+                                 (app->eshut_mode != 0 && sden < 8000))) {
+                    app->eshut_delta = 0;
+                    app->eshut_auto_scan = 0;
+                    if (sden < 8000) app->eshut_mode = 0;
+                }
                 changed = 1;
             }
         }
@@ -530,6 +540,7 @@ void cine_tel_tick(struct cine_app *app) {
     }
 
     if (changed && ((app->active_view == CINE_VIEW_BIG6) ||
+                    (app->active_view == CINE_VIEW_VSHUT) ||
                     (app->active_view == CINE_VIEW_NONE &&
                      !app->hud_suppressed && !app->playback_active))) {
         app->dirty = 1u;

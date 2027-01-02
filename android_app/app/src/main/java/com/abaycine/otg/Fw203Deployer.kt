@@ -47,11 +47,15 @@ class Fw203Deployer(
     private fun verifyFw203() {
         onProgress(12, "Verifying FW 2.03...")
         val (resp, data) = tr.fileRead("/version.txt")
-        val ver = if (resp == 1 && data.isNotEmpty()) {
-            data.toString(Charsets.US_ASCII).trim()
+        val raw = if (resp == 1 && data.isNotEmpty()) {
+            data.toString(Charsets.US_ASCII)
         } else {
-            sh("cat /version.txt").second.trim()
+            sh("cat /version.txt").second
         }
+        val ver = raw.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("ERROR: ld.so:") }
+            .lastOrNull() ?: raw.trim()
         if (ver != FW203_VERSION) {
             throw IllegalStateException("Only Sony α7C FW 2.03 ($FW203_VERSION) is supported. Detected: ${ver.ifEmpty { "Unknown" }}")
         }

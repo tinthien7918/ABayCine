@@ -29,7 +29,8 @@ enum {
     CINE_VIEW_DOUBLE   = 3,  /* In-Camera 24MP Double Exposure Studio */
     CINE_VIEW_DBL_PREV = 4,  /* In-Camera Full-Color Preview of /DOUBLE/DBL_XXXX.JPG */
     CINE_VIEW_BIG6     = 5,  /* Full-Screen Sony FX6 / VENICE BIG 6 (Home) Screen */
-    CINE_VIEW_FOCUS    = 6   /* In-Camera Focus Bracketing Studio */
+    CINE_VIEW_FOCUS    = 6,  /* In-Camera Focus Bracketing Studio */
+    CINE_VIEW_VSHUT    = 7   /* Floating Live View Variable Shutter Slider (decimal + 1/16K-32K) */
 };
 
 /* Cine HUD overlay style on Live View */
@@ -358,6 +359,27 @@ struct cine_app {
     int32_t   rlcd60_hooked;    /* 1 if libbackup.so Backup_read hooked */
     uintptr_t rlcd60_site;
     uintptr_t rlcd60_tramp;
+
+    /* ---------------- Standalone Silent Z8 Pro (Frame Blink + Native Shutter Sound) ---------------- */
+    int32_t   frame_blink;      /* 0=OFF, 1=WHITE+SND, 2=GOLD+SND, 3=CORNER+SND, 4=BLINK ONLY */
+    uint32_t  blink_until_ms;   /* non-zero while 55ms blink border is lit */
+    uint32_t  blink_next_ms;    /* next rhythmic pulse timestamp during continuous burst */
+    uint8_t   blink_prev_busy;  /* previous captureStatus() for rising-edge trigger */
+    volatile uint8_t blink_s2_trig; /* instant 0ms trigger from KEY_S2_PRESS */
+    volatile uint8_t blink_s2_held; /* 1 while physical S2 shutter is held down */
+    int32_t   snd_ready;        /* 0=uninit, 1=ready, -1=unavailable */
+    void     *snd_obj;          /* cached MWF::ObjSystemSound instance */
+    uintptr_t snd_fn_issue;     /* MWF::ObjIf::IssueCommandAsync */
+    uintptr_t snd_fn_pu_ctor;   /* MWF::ParamStd_Template<uint>::ctor */
+    uintptr_t snd_fn_pu_dtor;   /* MWF::ParamStd_Template<uint>::dtor */
+
+    /* ---------------- Variable Shutter & Elec. Shutter Pro (IMX410 SHR) ---------------- */
+    int32_t   eshut_mode;       /* 0=Slider/Custom, 1..6=1/10K..1/32K (Silent 1/8000 gate) */
+    int32_t   eshut_delta;      /* -2000..+2000 fine IMX410 SHR line offset (0 = STOCK) */
+    int32_t   eshut_applied;    /* last delta_shr sent to /proc/cine_venc */
+    int32_t   eshut_auto_scan;  /* 0=idle, 1=live Auto-Match sweep active */
+    int32_t   eshut_auto_dir;   /* +1 or -1 sweep direction */
+    uint32_t  eshut_auto_ms;    /* next auto-sweep step timestamp */
 };
 
 /* Global BSS state (linker places __smod_bss right after .text) */
@@ -374,6 +396,10 @@ void cine_hud_render(struct cine_app *app);
 void cine_big6_render(struct cine_app *app);
 void cine_big6_handle_key(struct cine_app *app, uint32_t key);
 void cine_big6_handle_touch(struct cine_app *app, int x, int y, int pressed);
+void cine_vshut_open(struct cine_app *app);
+void cine_vshut_handle_key(struct cine_app *app, uint32_t key);
+void cine_vshut_handle_touch(struct cine_app *app, int x, int y, int pressed);
+void cine_vshut_render(struct cine_app *app);
 
 void cine_lp_init(struct cine_app *app);
 void cine_lp_open(struct cine_app *app);
@@ -430,5 +456,6 @@ void cine_fb_handle_touch(struct cine_app *app, int x, int y, int pressed);
 void cine_fb_render(struct cine_app *app);
 
 int  cine_rlcd60_set(struct cine_app *app, int enable);
+void cine_snd_play_shutter(struct cine_app *app);
 
 #endif /* CINE_STATE_H */

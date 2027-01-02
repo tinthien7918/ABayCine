@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://github.com/tinthien7918/ABayCine/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_下载_v5.0.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.0.0" height="34" />
+    <img src="https://img.shields.io/badge/⬇_下载_v5.1.0_(.EXE_%2F_.DMG_%2F_.APK)-e8a838?style=for-the-badge&logoColor=090b10" alt="Download v5.1.0" height="34" />
   </a>
   &nbsp;
   <a href="https://tinthien7918.github.io/ABayCine/">
@@ -51,13 +51,19 @@
 </div>
 
 > [!TIP]
-> **🚀 全新正式版 — [`v5.0.0 (Latest · 实机验证通过)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
-> 已在 Sony α7C FW 2.03 实机验证：**`XAVC S-I`（真 All-Intra 帧内编码 / Short-GOP + `300M V90`）**覆盖**全部 25 个** 4K/1080p 规格（实测可同时开启 **`4K 24p 10-bit 4:2:2 + Open Gate 3:2 + All-Intra`**！）、**ABayCine Android USB-C OTG 应用（`.APK`）**（免电脑、免 Root 手机直连部署）、**Open Gate 3:2 安全保护**，以及**原生 `回放 → 半按快门` 自动重载**！
+> **🚀 全新正式版 — [`v5.1.0 (Latest · 实机验证通过)`](https://github.com/tinthien7918/ABayCine/releases/latest)**  
+> 已在 Sony α7C FW 2.03 实机验证：**实时 IMX410 传感器 `Var. Shutter (ECS)` 可变电子快门**（取景界面大按钮悬浮滑块、小数快门+快门角度、`50Hz/60Hz/AUTO` 抗频闪扫描）、**1/3 档超高速静音快门（`1/10000s → 1/32000s`，仅限静音模式）**、**独立 `Silent Shutter FX` 静音快门反馈**（原生 `ObjSystemSound` 快门声+边框闪烁，无需 `ShutterSound.mod`）、**4K `4:2:2` 色度条纹自动防护**（4K 保持纯净 `4:2:0`，1080p 保留 `4:2:2`）以及 Auto-Boot 修复！
+>
+> **Auto-Boot 提示：** 冷启动自动加载请保持机身 **蓝牙 = 开**（**飞行模式 = 关**）；若机身从未配对过手机，拔电池开机后如未出现菜单可开关一次蓝牙（`v5.1.1` 将完善飞行模式自启）。
 
-> *注：作者本人不懂中文，本中文文档通过 AI 翻译工具整理，如有措辞不够自然之处敬请谅解，非常欢迎提交 PR 协助润色！*
+<p align="center">
+  <img src="docs/images/cam_ecs_v51.jpg" alt="ABayCine v5.1.0 实时可变电子快门 ECS 与 1/32000s 静音快门" width="520" />
+</p>
 
 | ✨ Sony α7C FW 2.03 实机已验证功能 | 核心亮点 |
 | :--- | :--- |
+| ⚡ **实时 IMX410 `Var. Shutter (ECS)` & `1/10000s–1/32000s` 静音快门 *(v5.1 新增)*** | 直接控制 IMX410 硬件 `SHR` 寄存器！`3 CINE` 内置防误触大按钮取景滑块（`1/50.3s · 172.8°`、`50Hz/60Hz/AUTO`）+ `4 PHOTO` 1/3 档 `1/10K–1/32K` 高速静音快门！ |
+| 🔇 **独立 `Silent Shutter FX` 静音快门反馈 *(v5.1 新增)*** | `4 PHOTO → 静音快门反馈`：原生电子快门音效（`ObjSystemSound`）+ 连拍边框闪烁（`WHITE / GOLD / CORNERS / BLINK ONLY`），**无需安装 `ShutterSound.mod`！** |
 | 🎞️ **Open Gate `3:2 + LV` 取景反挤压 *(v4.7 新增)*** | 4K 24p NTSC 下完整读取 IMX410 3:2 高度 + **后置 LCD 与 EVF 实时 3:2 反挤压取景** + 自动写入 `3:2` MP4 标签 + 4K 200M 4:2:2！ |
 | 🎯 **机内景深包围对焦 Focus Bracketing *(v4.7 新增)*** | `PHOTO → Focus Bracketing`：硬件马达步进对焦 + 真实 `A:/DCIM/` 文件确认（`.JPG`/`.ARW`），支持 3–40 张，0% 漏拍！ |
 | 🎨 **内置 56 款 3D LUT + 10 轴调色 + 自定义 `.BIN` 命名 *(v4.7 新增)*** | 56 款 3D LUT 常驻内存 + 10 轴实时调色 + 自定义 `.BIN` 文件名与支持全屏的桌面端 LUT 工坊 |

@@ -41,11 +41,14 @@
 #define L_CINE_OG         "Open Gate 3:2"
 #define L_CINE_NR         "Khử Nhiễu Video"
 #define L_CINE_GOP        "XAVC S-I (GOP)"
+#define L_CINE_ECS        "Màn Trập Lẻ (ECS)"
 
 #define L_PHOTO_DBL       "Phơi Sáng Kép"
 #define L_PHOTO_AUTO2     "Tự Ghép 2 Tấm"
 #define L_PHOTO_PREV      "Xem Ảnh Đã Ghép"
 #define L_PHOTO_FB        "Chồng Nét (FB)"
+#define L_PHOTO_BLINK     "Âm & Viền Im Lặng"
+#define L_PHOTO_ESHUT     "Tốc Cao Im Lặng"
 
 #define L_SYS_TRASH       "Nút Rác Mở Menu"
 #define L_SYS_SW_LOOK     "Vuốt Trái Mở Màu"
@@ -89,11 +92,14 @@
 #define L_CINE_OG         "片门全开 3:2"
 #define L_CINE_NR         "视频降噪 (NR)"
 #define L_CINE_GOP        "XAVC S-I (GOP)"
+#define L_CINE_ECS        "可变电子快门 (ECS)"
 
 #define L_PHOTO_DBL       "机内双重曝光"
 #define L_PHOTO_AUTO2     "自动双拍合成"
 #define L_PHOTO_PREV      "预览重曝样片"
 #define L_PHOTO_FB        "景深包围对焦"
+#define L_PHOTO_BLINK     "静音快门反馈"
+#define L_PHOTO_ESHUT     "高速静音快门"
 
 #define L_SYS_TRASH       "垃圾桶键呼出菜单"
 #define L_SYS_SW_LOOK     "左边缘右滑开 LUT"
@@ -137,11 +143,14 @@
 #define L_CINE_OG         "Open Gate 3:2"
 #define L_CINE_NR         "Movie NR (Sharp)"
 #define L_CINE_GOP        "XAVC S-I (GOP)"
+#define L_CINE_ECS        "Var. Shutter (ECS)"
 
 #define L_PHOTO_DBL       "Double Exposure"
 #define L_PHOTO_AUTO2     "Auto 2-Shot"
 #define L_PHOTO_PREV      "Preview Double"
 #define L_PHOTO_FB        "Focus Bracketing"
+#define L_PHOTO_BLINK     "Silent Shutter FX"
+#define L_PHOTO_ESHUT     "Hi-Speed Silent"
 
 #define L_SYS_TRASH       "Trash/C Menu"
 #define L_SYS_SW_LOOK     "Swipe Left Look"

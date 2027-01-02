@@ -680,7 +680,7 @@
           <button id="btnVi" onclick="setLang('vi')">VI</button>
           <button id="btnZh" onclick="setLang('zh')">中文</button>
         </div>
-        <a class="btn btn-gold btn-sm" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" id="navDl">Download v5.0.0</a>
+        <a class="btn btn-gold btn-sm" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" id="navDl">Download v5.1.0</a>
       </div>
     </div>
   </header>
@@ -696,14 +696,14 @@
             Pure-RAM &amp; Auto-Boot mod suite bringing Open Gate 3:2 + Live View Desqueeze, 4K 200M &amp; 1080p 120p 4:2:2, 56 built-in 3D LUTs with 10-axis live tune, Focus Bracketing, and Hardware False Color to FW 2.03. Pull battery 5s to return 100% stock.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-gold" href="https://github.com/tinthien7918/ABayCine/releases/download/v5.0.0/ABayCine_v500.exe" target="_blank" rel="noopener" data-i18n="ctaDownload">⬇ Windows (.EXE)</a>
+            <a class="btn btn-gold" href="https://github.com/tinthien7918/ABayCine/releases/download/v5.1.0/ABayCine_v510.exe" target="_blank" rel="noopener" data-i18n="ctaDownload">⬇ Windows (.EXE)</a>
             <a class="btn btn-ghost" href="https://github.com/tinthien7918/ABayCine/releases/latest" target="_blank" rel="noopener" data-i18n="ctaMac">🍎 macOS (.DMG)</a>
-            <a class="btn btn-ghost" href="https://github.com/tinthien7918/ABayCine/releases/download/v5.0.0/ABayCine_v5.0.0_Android_OTG.apk" target="_blank" rel="noopener" data-i18n="ctaAndroid">🤖 Android OTG (.APK)</a>
+            <a class="btn btn-ghost" href="https://github.com/tinthien7918/ABayCine/releases/download/v5.1.0/ABayCine_v5.1.0_Android_OTG.apk" target="_blank" rel="noopener" data-i18n="ctaAndroid">🤖 Android OTG (.APK)</a>
             <a class="btn btn-ghost" href="https://github.com/tinthien7918/ABayCine" target="_blank" rel="noopener" data-i18n="ctaGitHub">GitHub Repo</a>
             <a class="btn btn-sample" href="https://drive.google.com/drive/folders/16cHDz-fJT94pcRCPNQbmq9y0seTivQh6?usp=sharing" target="_blank" rel="noopener" data-i18n="ctaSamples">📂 Sample Files</a>
           </div>
           <div class="stats-row">
-            <div class="stat"><strong id="statVer">v5.0.0</strong><span data-i18n="statVerLbl">Latest Release</span></div>
+            <div class="stat"><strong id="statVer">v5.1.0</strong><span data-i18n="statVerLbl">Latest Release</span></div>
             <div class="stat"><strong id="statDl">—</strong><span data-i18n="statDlLbl">Total Downloads</span></div>
             <div class="stat"><strong id="statStars">—</strong><span data-i18n="statStarLbl">GitHub Stars</span></div>
             <div class="stat"><strong>0 Bytes</strong><span data-i18n="statSafeLbl">Flash Written (Pure-RAM)</span></div>
@@ -746,7 +746,7 @@
             <div class="card-ico">03<span>LUT · 3D</span></div>
             <h3 data-i18n="f3Title">56 3D LUTs + 10-Axis Live Tune</h3>
             <p data-i18n="f3Desc">Sony Creative Look (readable names), Fuji/GR, Kodak/Leica &amp; ARRI/HNCS embedded in RAM — swap/format SD freely! Includes Desktop 3D <code>.CUBE</code> Studio with custom <code>.BIN</code> pack naming.</p>
-            <span class="badge-ver">v5.0.0 · No SD Required</span>
+            <span class="badge-ver">v5.1.0 · No SD Required</span>
           </article>
           <article class="card">
             <div class="card-ico">04<span>AF · BRK</span></div>
@@ -845,8 +845,12 @@
             <figcaption>Hardware LCD False Color — S-Log3</figcaption>
           </figure>
           <figure class="shot" onclick="openLb(this)">
-            <img src="images/app_android_otg_v5.jpg" alt="ABayCine Android USB-C OTG App v5.0.0" loading="lazy" />
-            <figcaption>NEW v5.0.0 — Android USB-C OTG App (.APK · Zero-PC, Zero-Root)</figcaption>
+            <img src="images/cam_ecs_v51.jpg" alt="ABayCine v5.1.0 Live View Variable Shutter ECS & 1/32000s Silent" loading="lazy" />
+            <figcaption>NEW v5.1.0 — Live IMX410 Variable Shutter (ECS) &amp; 1/10K–1/32K Silent</figcaption>
+          </figure>
+          <figure class="shot" onclick="openLb(this)">
+            <img src="images/app_android_otg_v5.jpg" alt="ABayCine Android USB-C OTG App v5.1.0" loading="lazy" />
+            <figcaption>Android USB-C OTG App (.APK · Zero-PC, Zero-Root)</figcaption>
           </figure>
           <figure class="shot" onclick="openLb(this)">
             <img src="images/ui_deploy_v471.jpg" alt="Desktop Deployer Opt-in Mods" loading="lazy" />
@@ -936,7 +940,7 @@
             </ul>
           </div>
           <div class="rm-card current">
-            <span class="rm-ver">v5.0.0 · LIVE</span>
+            <span class="rm-ver">v5.1.0 · LIVE</span>
             <h4 data-i18n="rm4Title">XAVC S-I &amp; Android OTG</h4>
             <ul>
               <li><code>XAVC S-I</code> (True All-Intra / Short-GOP + <code>300M V90</code>) across all 25 presets</li>
@@ -1153,7 +1157,7 @@
 
     // Live GitHub stats via Shields.io JSON (avoids GitHub 60/hr IP rate limit) + localStorage cache
     (async () => {
-      const MIN_VER = [5, 0, 0];
+      const MIN_VER = [5, 1, 0];
       const parseVer = (v) => {
         const m = typeof v === 'string' && v.trim().match(/^v?(\d+)\.(\d+)(?:\.(\d+))?/i);
         return m ? [+m[1], +m[2], +(m[3] || 0)] : null;

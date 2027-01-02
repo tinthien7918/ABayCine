@@ -197,7 +197,7 @@ static void apply_bitrate(int mode) {
 static void apply_chroma_422(int mode) {
     if (!verify_avcam_live()) return;
     int en_hd = (mode >= 1);
-    int en_4k = (mode >= 2);
+    int en_4k = 0; /* 4K ISP outputs 4:2:0 chroma plane; keep 4K 4:2:0 to prevent blue/yellow chroma striping! */
 
     for (int i = 0; i < VENC_ALL_COUNT; i++) {
         const struct venc_stock_entry *e = &kVencAll[i];
@@ -436,6 +436,73 @@ static void apply_gop_mode(int mode) {
     printk("cine_venc: GOP mode=%d across all 25 presets\n", mode);
 }
 
+/* REAL IMX410 SetExps Vtable DATA Hook (0x645b0c3c -> 0x637b1f81, bypasses RTOS L1 I-cache!):
+ * - Places 152-byte alignment-safe ARM wrapper in empty zero cave @ 0x63e4ac00..0x63e4ac97
+ * - Redirects DATA vtable slot 0x645b0c3c (stock 0x637b1f81 = IMG:N:SetExps) -> 0x63e4ac00
+ * - Reads int16_t delta_shr @ 0x640de6a4, logs stock SHR ([r1,#0]) @ 0x640de6a8 and calls @ 0x640de6ac
+ * - Copies 16-byte exp_struct to stack, modifies SHR = clamp(SHR + delta, 1..16380), calls stock SetExps
+ */
+#define IMX410_VTABLE_SETEXPS_VA 0x645b0c3cu
+#define IMX410_STOCK_SETEXPS_VA  0x637b1f81u
+#define IMX410_WRAPPER_CAVE_VA   0x63e4ac00u
+#define IMX410_SHR_DELTA_VA      0x640de6a4u
+#define IMX410_SHR_LAST_VA       0x640de6a8u
+#define IMX410_SHR_CALLS_VA      0x640de6acu
+
+static void clean_dcache_range(uint32_t va, uint32_t len) {
+    uint32_t p = va & ~31u;
+    uint32_t end = va + len;
+    while (p < end) {
+        __asm__ volatile ("mcr p15, 0, %0, c7, c10, 1" :: "r"(p) : "memory");
+        p += 32u;
+    }
+    __asm__ volatile ("dsb sy" ::: "memory");
+}
+
+static void apply_shr_delta(int delta) {
+    if (delta < -2000) delta = -2000;
+    if (delta >  2000) delta =  2000;
+
+    *(volatile int16_t *)(uintptr_t)IMX410_SHR_DELTA_VA = (int16_t)delta;
+    clean_dcache_range(IMX410_SHR_DELTA_VA, 16u);
+
+    static const uint32_t kWrap[38] = {
+        0xe92d4010u, 0xe24dd010u, 0xe1d120b0u, 0xe1d130b2u, 0xe1cd30b2u, 0xe1d130b4u,
+        0xe1cd30b4u, 0xe1d130b6u, 0xe1cd30b6u, 0xe1d130b8u, 0xe1cd30b8u, 0xe1d130bau,
+        0xe1cd30bau, 0xe1d130bcu, 0xe1cd30bcu, 0xe1d130beu, 0xe1cd30beu, 0xe59f4040u,
+        0xe1c420b4u, 0xe5943008u, 0xe2833001u, 0xe5843008u, 0xe1d430f0u, 0xe0822003u,
+        0xe3520001u, 0xb3a02001u, 0xe59f3020u, 0xe1520003u, 0xc1a02003u, 0xe1cd20b0u,
+        0xe1a0100du, 0xe59f3010u, 0xe12fff33u, 0xe28dd010u, 0xe8bd8010u, 0x640de6a4u,
+        0x00003ffcu, 0x637b1f81u
+    };
+    volatile uint32_t *vt   = (volatile uint32_t *)(uintptr_t)IMX410_VTABLE_SETEXPS_VA;
+    volatile uint32_t *cave = (volatile uint32_t *)(uintptr_t)IMX410_WRAPPER_CAVE_VA;
+    uint32_t cur_vt = *vt;
+    if (cur_vt != IMX410_WRAPPER_CAVE_VA || cave[0] != kWrap[0]) {
+        if (cur_vt == IMX410_STOCK_SETEXPS_VA || cur_vt == IMX410_WRAPPER_CAVE_VA) {
+            int ok = 1;
+            for (int i = 0; i < 38; i++) {
+                if (cave[i] != 0u && cave[i] != kWrap[i]) { ok = 0; break; }
+            }
+            if (!ok) {
+                printk("cine_venc: SetExps cave @0x63e4ac00 non-empty, skipping\n");
+                return;
+            }
+            for (int i = 0; i < 38; i++) cave[i] = kWrap[i];
+            clean_dcache_range(IMX410_WRAPPER_CAVE_VA, 160u);
+            *vt = IMX410_WRAPPER_CAVE_VA;
+            clean_dcache_range(IMX410_VTABLE_SETEXPS_VA, 32u);
+            printk("cine_venc: hooked REAL IMX410 SetExps vtable 0x645b0c3c -> 0x63e4ac00\n");
+        } else {
+            printk("cine_venc: SetExps vtable mismatch (0x%08x), skipping\n", cur_vt);
+            return;
+        }
+    }
+    uint32_t calls = *(volatile uint32_t *)(uintptr_t)IMX410_SHR_CALLS_VA;
+    uint16_t last  = *(volatile uint16_t *)(uintptr_t)IMX410_SHR_LAST_VA;
+    printk("cine_venc: IMX410 SHR delta=%d (calls=%u last_shr=%u)\n", delta, calls, (unsigned)last);
+}
+
 static long cine_venc_write(void *file, const char *ubuf, unsigned long count, long long *ppos) {
     char cmd[8];
     unsigned long n = (count < 7u) ? count : 7u;
@@ -455,6 +522,15 @@ static long cine_venc_write(void *file, const char *ubuf, unsigned long count, l
         if (cmd[1] == '0' || cmd[1] == '1') apply_movie_nr_off(cmd[1] - '0');
     } else if (cmd[0] == 'A') {
         if (cmd[1] >= '0' && cmd[1] <= '3') apply_anamorphic_desq(cmd[1] - '0');
+    } else if (cmd[0] == 'V') {
+        int sign = 1, val = 0, idx = 1;
+        if (cmd[idx] == '-') { sign = -1; idx++; }
+        else if (cmd[idx] == '+') { idx++; }
+        while (idx < 7 && cmd[idx] >= '0' && cmd[idx] <= '9') {
+            val = val * 10 + (cmd[idx] - '0');
+            idx++;
+        }
+        apply_shr_delta(sign * val);
     }
     return (long)count;
 }
@@ -553,6 +629,9 @@ int init_module(void) {
     if (!pcd("cine_lut", 0666, 0, &g_lut_fops, 0)) {
         printk("cine_venc: /proc/cine_lut create failed\n");
     }
+
+    /* Patch IMX410 SetExps at load time with delta=0 (100% stock) so RTOS I-cache is fresh */
+    apply_shr_delta(0);
 
     printk("cine_venc: ready (/proc/cine_venc + /proc/cine_lut) for A7C FW 2.03\n");
     return 0;

@@ -118,6 +118,8 @@ static void cine_tick(void *self) {
             cine_big6_handle_key(app, key);
         } else if (app->active_view == CINE_VIEW_FOCUS) {
             cine_fb_handle_key(app, key);
+        } else if (app->active_view == CINE_VIEW_VSHUT) {
+            cine_vshut_handle_key(app, key);
         }
     }
 
@@ -212,6 +214,8 @@ static void cine_tick(void *self) {
                     cine_big6_handle_touch(app, app->touch_x, app->touch_y, 1);
                 } else if (app->active_view == CINE_VIEW_FOCUS) {
                     cine_fb_handle_touch(app, app->touch_x, app->touch_y, 1);
+                } else if (app->active_view == CINE_VIEW_VSHUT) {
+                    cine_vshut_handle_touch(app, app->touch_x, app->touch_y, 1);
                 }
             }
             app->last_touch_state = (uint32_t)st;
@@ -257,8 +261,101 @@ static void cine_tick(void *self) {
         cine_fb_tick(app);
     }
 
-    /* 3c. Live Big 6 Telemetry, REC Auto AWB/AE Lock & Open Gate mode guard (~250ms throttle) */
+    /* 3c3. Sony a1 / Nikon Z8 Silent Shutter Frame Blink watcher (0ms S2 + rhythmic burst pulse) */
+    if (app->frame_blink != 0) {
+        if (on_liveview && app->active_view == CINE_VIEW_NONE && !app->tel_is_rec) {
+            int busy = cine_tel_still_busy(app);
+            int fire = 0;
+            if (app->blink_s2_trig) {
+                app->blink_s2_trig = 0u;
+                fire = 1;
+                app->blink_next_ms = now + 130u; /* wait 130ms so single-tap never double-blinks */
+            } else if (busy && !app->blink_prev_busy) {
+                fire = 1;
+                app->blink_next_ms = now + 100u;
+            } else if (app->blink_s2_held && app->blink_next_ms != 0u &&
+                       (int32_t)(now - app->blink_next_ms) >= 0) {
+                /* Continuous Hi+ burst rhythm (~10fps = 100ms) while S2 is held */
+                fire = 1;
+                app->blink_next_ms = now + 100u;
+            }
+            if (fire) {
+                app->blink_until_ms = now + 45u;
+                if (app->frame_blink >= 1 && app->frame_blink <= 3) {
+                    cine_snd_play_shutter(app);
+                }
+                app->dirty = 1u;
+            }
+            if (!busy && !app->blink_s2_held) {
+                app->blink_next_ms = 0u;
+            }
+            app->blink_prev_busy = (uint8_t)(busy ? 1u : 0u);
+        } else {
+            app->blink_s2_trig = 0u;
+            app->blink_s2_held = 0u;
+            app->blink_prev_busy = 0u;
+            app->blink_next_ms = 0u;
+        }
+        if (app->blink_until_ms != 0u && (int32_t)(now - app->blink_until_ms) >= 0) {
+            app->blink_until_ms = 0u;
+            app->dirty = 1u;
+        }
+    } else if (app->blink_until_ms != 0u) {
+        app->blink_until_ms = 0u;
+        app->dirty = 1u;
+    }
+
+    /* 3c4. Variable Shutter Auto-Match Sweep + Live IMX410 SHR Apply */
+    if (app->eshut_auto_scan) {
+        if (app->active_view != CINE_VIEW_VSHUT) {
+            app->eshut_auto_scan = 0;
+        } else if ((int32_t)(now - app->eshut_auto_ms) >= 0) {
+            int32_t step = (app->tel_shutter_den >= 4000) ? 1 :
+                           (app->tel_shutter_den >= 500)  ? 3 : 8;
+            int32_t lim  = (app->tel_shutter_den >= 4000) ? 12 :
+                           (app->tel_shutter_den >= 500)  ? 120 : 320;
+            app->eshut_mode = 0;
+            if (app->eshut_auto_dir == 0) app->eshut_auto_dir = 1;
+            app->eshut_delta += app->eshut_auto_dir * step;
+            if (app->eshut_delta >= lim) {
+                app->eshut_delta = lim;
+                app->eshut_auto_dir = -1;
+            } else if (app->eshut_delta <= -lim) {
+                app->eshut_delta = -lim;
+                app->eshut_auto_dir = 1;
+            }
+            app->eshut_auto_ms = now + 85u; /* ~12 steps/sec smooth visual scan */
+            app->dirty = 1u;
+        }
+    }
+    if (app->eshut_mode != 0 || app->eshut_delta != 0 || app->eshut_applied != 0) {
+        int32_t want = 0;
+        if (app->eshut_mode >= 1 && app->eshut_mode <= 6) {
+            /* Strictly gated to 1/8000s Silent (impossible on mechanical shutter max 1/4000s!) */
+            static const int8_t kHiDelta[6] = { 3, 5, 7, 8, 10, 11 };
+            want = (app->tel_shutter_den >= 8000) ? (int32_t)kHiDelta[app->eshut_mode - 1] : 0;
+        } else {
+            want = app->eshut_delta;
+        }
+        if (want != app->eshut_applied) {
+            int vfd = (int)cine_sc3(5 /* __NR_open */, (long)"/proc/cine_venc", 1 /* O_WRONLY */, 0);
+            if (vfd >= 0) {
+                char buf[12];
+                int p = 0;
+                buf[p++] = 'V';
+                int32_t av = want;
+                if (av < 0) { buf[p++] = '-'; av = -av; }
+                p = cine_uint_append(buf, p, sizeof(buf), (uint32_t)av);
+                (void)cine_sc3(4 /* __NR_write */, vfd, (long)buf, (long)p);
+                (void)cine_sc3(6 /* __NR_close */, vfd, 0, 0);
+            }
+            app->eshut_applied = want;
+        }
+    }
+
+    /* 3c. Live Big 6 Telemetry, REC Auto AWB/AE Lock, Open Gate & Variable Shutter (~250ms throttle) */
     if (app->rec_tally != 0 || app->rec_lock_mode != 0 || app->venc_opengate != 0 ||
+        app->eshut_mode != 0 || app->eshut_delta != 0 || app->active_view == CINE_VIEW_VSHUT ||
         app->active_view == CINE_VIEW_BIG6 || app->active_view == CINE_VIEW_MENU) {
         cine_tel_tick(app);
     }
@@ -327,6 +424,9 @@ static void cine_tick(void *self) {
         } else if (app->active_view == CINE_VIEW_FOCUS) {
             cine_dbl_bmp_set_visible(app, 0);
             cine_fb_render(app);
+        } else if (app->active_view == CINE_VIEW_VSHUT) {
+            cine_dbl_bmp_set_visible(app, 0);
+            cine_vshut_render(app);
         } else {
             if (app->hud_suppressed || app->playback_active || app->dbl_auto_stage != 2) {
                 cine_dbl_bmp_set_visible(app, 0);
@@ -415,6 +515,14 @@ uint32_t cine_event_push_hook(void *mgr, void *ev, int notify) {
     /* Record last physical press key ID (0x15010xx2) for 4 SYS key inspector */
     if ((id & 0xffff000fu) == 0x15010002u) {
         app->last_key_id = id;
+    }
+
+    /* Instant 0ms Silent Shutter Frame Blink trigger on physical S2 full-press / release */
+    if (id == KEY_S2_PRESS && app->frame_blink != 0 && !app->playback_active && !app->tel_is_rec) {
+        app->blink_s2_trig = 1u;
+        app->blink_s2_held = 1u;
+    } else if (id == KEY_S2_RELEASE) {
+        app->blink_s2_held = 0u;
     }
 
     int pb_live = ((*(const volatile uint32_t *)PLAYBACK_STATE_ADDR) == 0x100u);
