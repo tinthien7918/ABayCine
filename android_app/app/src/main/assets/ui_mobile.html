@@ -165,7 +165,7 @@
       <div class="logo">A7</div>
       <div class="brand-txt">
         <h1>ABAYCINE OTG</h1>
-        <span>v5.0.0 · Sony α7C FW 2.03</span>
+        <span>v5.1.0 · Sony α7C FW 2.03</span>
       </div>
     </div>
     <div class="lang-pills">
@@ -242,7 +242,7 @@
       <div class="guide-step"><div class="guide-num">2</div><div data-i18n="g2"><b>Unplug USB first</b>, turn camera ON, and wait <b>3–5 seconds</b> until Live View shows.</div></div>
       <div class="guide-step"><div class="guide-num">3</div><div data-i18n="g3">Connect USB-C OTG cable to Android phone, tap <b>DEPLOY PURE RAM</b>, and tap <b>Allow</b> on both USB prompts (054C:0D29 &amp; 054C:0336).</div></div>
       <div class="guide-step"><div class="guide-num">4</div><div data-i18n="g4">Unplug USB-C, press <b>MENU</b> once on camera (initializes Tab 7 Mods), exit Menu → press <b>Trash/C</b> for ABayCine Menu or swipe left edge for 56 LUTs!</div></div>
-      <div class="guide-step"><div class="guide-num">5</div><div data-i18n="g5"><b>New in v5.0.0:</b> Tab <b>3 CINE</b> now includes <b>XAVC S-I (Short-GOP / All-Intra)</b> &amp; <b>300M (V90)</b>!</div></div>
+      <div class="guide-step"><div class="guide-num">5</div><div data-i18n="g5"><b>New in v5.1.0:</b> Live IMX410 <b>Var. Shutter (ECS)</b>, <b>1/10K–1/32K Silent</b> &amp; standalone <b>Silent Shutter FX</b>!</div></div>
     </div>
   </div>
 </div>
@@ -269,7 +269,7 @@ const I18N = {
     g2: '<b>Unplug USB first</b>, turn camera ON, and wait <b>3–5 seconds</b> until Live View shows.',
     g3: 'Connect USB-C OTG cable to Android phone, tap <b>DEPLOY PURE RAM</b>, and tap <b>Allow</b> on both USB prompts (054C:0D29 & 054C:0336).',
     g4: 'Unplug USB-C, press <b>MENU</b> once on camera (initializes Tab 7 Mods), exit Menu → press <b>Trash/C</b> for ABayCine Menu or swipe left edge for 56 LUTs!',
-    g5: '<b>New in v5.0.0:</b> Tab <b>3 CINE</b> now includes <b>XAVC S-I (Short-GOP / All-Intra)</b> & <b>300M (V90)</b>!'
+    g5: '<b>New in v5.1.0:</b> Live IMX410 <b>Var. Shutter (ECS)</b>, <b>1/10K–1/32K Silent</b> & standalone <b>Silent Shutter FX</b>!'
   },
   vi: {
     modeLbl: 'Chế độ nạp', pureRam: 'Pure RAM', pureRamDesc: '0% Flash · Tháo pin 5s = Zin',
@@ -283,7 +283,7 @@ const I18N = {
     g2: '<b>Rút cáp USB trước</b>, bật nguồn chờ hiện <b>Live View 3–5 giây</b>.',
     g3: 'Cắm cáp USB-C nối điện thoại, bấm <b>NẠP PURE RAM</b> và chọn <b>Cho phép (Allow)</b> ở cả 2 bảng hỏi quyền USB.',
     g4: 'Rút cáp, bấm <b>MENU</b> 1 lần trên máy ảnh rồi thoát → bấm nút <b>Thùng rác/C</b> mở ABayCine Menu hoặc vuốt mép trái mở 56 LUT!',
-    g5: '<b>Mới ở v5.0.0:</b> Tab <b>3 CINE</b> có thêm <b>XAVC S-I (Short-GOP / All-Intra)</b> & <b>300M (V90)</b>!'
+    g5: '<b>Mới ở v5.1.0:</b> <b>Var. Shutter (ECS)</b> sống trên IMX410, <b>1/10K–1/32K Silent</b> & <b>Silent Shutter FX</b> độc lập!'
   },
   zh: {
     modeLbl: '安装模式', pureRam: 'Pure RAM 纯内存', pureRamDesc: '0 写入闪存 · 拔电池 5 秒恢复原厂',
@@ -297,7 +297,7 @@ const I18N = {
     g2: '<b>先拔掉 USB 线</b>，开机等待 <b>3–5 秒</b>进入实时取景画面。',
     g3: '连接手机 USB-C OTG 线，点击<b>部署 PURE RAM</b>，并对两次 USB 权限弹窗点<b>允许</b>。',
     g4: '拔线后在相机按一次 <b>MENU</b> 键激活第 7 标签页再退出 → 按<b>垃圾桶/C 键</b>呼出菜单或从左边缘滑出 56 款 LUT！',
-    g5: '<b>v5.0.0 新功能：</b><b>3 CINE</b> 已加入 <b>XAVC S-I（Short-GOP / All-Intra）</b> 与 <b>300M (V90)</b>！'
+    g5: '<b>v5.1.0 新功能：</b>实时 IMX410 <b>可变电子快门 (ECS)</b>、<b>1/10K–1/32K 静音快门</b>与独立 <b>Silent Shutter FX</b>！'
   }
 };
 
@@ -419,7 +419,7 @@ function refreshUsb() {
 renderMods();
 applyI18n();
 refreshUsb();
-window.onLog('[READY] ABayCine OTG v5.0.0 ready (Zero-PC, Zero-Root).', 'ok');
+window.onLog('[READY] ABayCine OTG v5.1.0 ready (Zero-PC, Zero-Root).', 'ok');
 setInterval(refreshUsb, 2500);
 </script>
 </body>

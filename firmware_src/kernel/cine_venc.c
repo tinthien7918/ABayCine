@@ -197,7 +197,7 @@ static void apply_bitrate(int mode) {
 static void apply_chroma_422(int mode) {
     if (!verify_avcam_live()) return;
     int en_hd = (mode >= 1);
-    int en_4k = (mode >= 2);
+    int en_4k = 0; /* 4K ISP outputs 4:2:0 chroma plane; keep 4K 4:2:0 to prevent blue/yellow chroma striping! */
 
     for (int i = 0; i < VENC_ALL_COUNT; i++) {
         const struct venc_stock_entry *e = &kVencAll[i];

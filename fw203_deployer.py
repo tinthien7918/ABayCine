@@ -180,7 +180,9 @@ class FW203Deployer:
         self.tr = CamTransport(log_fn=self.log)
 
     def verify_fw203(self) -> str:
-        ver = self.tr.read_file("/version.txt").decode("ascii", errors="ignore").strip()
+        raw = self.tr.read_file("/version.txt").decode("ascii", errors="ignore")
+        lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("ERROR: ld.so:")]
+        ver = lines[-1] if lines else raw.strip()
         if ver != FW203_VERSION:
             raise RuntimeError(
                 f"Only Sony a7C FW 2.03 ({FW203_VERSION}) is supported. Detected: {ver or 'Unknown'}"
