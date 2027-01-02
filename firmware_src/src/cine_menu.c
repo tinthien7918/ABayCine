@@ -38,16 +38,18 @@
 #define CM_ITEM_GAP     8
 #define CM_ITEMS_PER_TAB 4
 static inline int tab_item_count(int tab) {
-    if (tab == CM_TAB_PHOTO) return CM_ITEMS_PER_TAB;
-    if (tab == CM_TAB_CINE)  return 6;
+    if (tab == CM_TAB_CINE)  return 7;
+    if (tab == CM_TAB_PHOTO) return 6;
     return 5;
 }
 static inline int tab_item_h(int tab) {
-    if (tab == CM_TAB_PHOTO) return CM_ITEM_H;
-    if (tab == CM_TAB_CINE)  return 44;
+    if (tab == CM_TAB_CINE)  return 39;
+    if (tab == CM_TAB_PHOTO) return 44;
     return 50;
 }
-static inline int tab_item_gap(int tab)   { return (tab == CM_TAB_PHOTO) ? CM_ITEM_GAP : 6; }
+static inline int tab_item_gap(int tab) {
+    return (tab == CM_TAB_CINE) ? 5 : 6;
+}
 
 #define CM_FOOTER_LINE_Y 424
 
@@ -222,11 +224,14 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
                 (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');
                 app->cine_reload_pending = 1u;
             }
-        } else {
+        } else if (item == 5) {
             if (!app->tel_is_rec) {
                 app->venc_nr_off = !app->venc_nr_off;
                 (void)venc_send_cmd('N', app->venc_nr_off ? '1' : '0');
             }
+        } else {
+            cine_vshut_open(app);
+            return;
         }
     } else if (tab == CM_TAB_PHOTO) {
         if (item == 0) {
@@ -239,9 +244,20 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
         } else if (item == 2) {
             cine_dbl_open_preview(app);
             return;
-        } else {
+        } else if (item == 3) {
             cine_fb_open(app);
             return;
+        } else if (item == 4) {
+            app->frame_blink = (app->frame_blink + 1) % 5;
+            app->blink_until_ms = 0u;
+            app->blink_next_ms = 0u;
+            app->blink_s2_trig = 0u;
+            app->blink_s2_held = 0u;
+        } else {
+            /* Hi-Speed Silent 1/3-stop cycle (1/10K..1/32K, strictly gated to 1/8000s Silent!) */
+            app->eshut_auto_scan = 0;
+            app->eshut_delta = 0;
+            app->eshut_mode = (app->eshut_mode + 1) % 7;
         }
     } else {
         if (item == 0) {
@@ -275,6 +291,12 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             app->frame_guide = GUIDE_OFF;
             app->center_mark = 0;
             app->rec_tally = 0;
+            app->frame_blink = 0;
+            app->blink_until_ms = 0u;
+            app->eshut_mode = 0;
+            app->eshut_delta = 0;
+            app->eshut_applied = 0;
+            (void)venc_send_cmd('V', '0');
         } else {
             /* Row 5: In-Camera 2-Tap Uninstall Auto-Boot (surgical preload removal + sync) */
             if (app->sys_uninst_confirm == 0) {
@@ -515,9 +537,21 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
             if (app->venc_opengate) om = app->og_tkhd_hooked ? "3:2 + LV" : "ON + LV";
             else if (!valid_og_mode) om = "4K 24p ONLY";
             (void)cine_str_append(val_buf, 0, val_cap, om);
-        } else {
+        } else if (item == 5) {
             *out_name = L_CINE_NR;
             (void)cine_str_append(val_buf, 0, val_cap, app->venc_nr_off ? "NR OFF" : "STOCK");
+        } else {
+            *out_name = L_CINE_ECS;
+            if (app->eshut_delta != 0) {
+                int p = 0;
+                int32_t d = app->eshut_delta;
+                if (d > 0) val_buf[p++] = '+';
+                else { val_buf[p++] = '-'; d = -d; }
+                p = cine_uint_append(val_buf, p, val_cap, (uint32_t)d);
+                (void)cine_str_append(val_buf, p, val_cap, "L");
+            } else {
+                (void)cine_str_append(val_buf, 0, val_cap, "OPEN");
+            }
         }
     } else if (tab == CM_TAB_PHOTO) {
         if (item == 0) {
@@ -529,9 +563,26 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
         } else if (item == 2) {
             *out_name = L_PHOTO_PREV;
             (void)cine_str_append(val_buf, 0, val_cap, "OPEN");
-        } else {
+        } else if (item == 3) {
             *out_name = L_PHOTO_FB;
             (void)cine_str_append(val_buf, 0, val_cap, app->fb_state ? "ACTIVE" : "OPEN");
+        } else if (item == 4) {
+            *out_name = L_PHOTO_BLINK;
+            const char *bm = "OFF";
+            if (app->frame_blink == 1)      bm = "WHITE+SND";
+            else if (app->frame_blink == 2) bm = "GOLD+SND";
+            else if (app->frame_blink == 3) bm = "CORNER+SND";
+            else if (app->frame_blink == 4) bm = "BLINK ONLY";
+            (void)cine_str_append(val_buf, 0, val_cap, bm);
+        } else {
+            *out_name = L_PHOTO_ESHUT;
+            if (app->eshut_mode == 1)      (void)cine_str_append(val_buf, 0, val_cap, "1/10000s");
+            else if (app->eshut_mode == 2) (void)cine_str_append(val_buf, 0, val_cap, "1/12800s");
+            else if (app->eshut_mode == 3) (void)cine_str_append(val_buf, 0, val_cap, "1/16000s");
+            else if (app->eshut_mode == 4) (void)cine_str_append(val_buf, 0, val_cap, "1/20000s");
+            else if (app->eshut_mode == 5) (void)cine_str_append(val_buf, 0, val_cap, "1/25600s");
+            else if (app->eshut_mode == 6) (void)cine_str_append(val_buf, 0, val_cap, "1/32000s");
+            else                           (void)cine_str_append(val_buf, 0, val_cap, "OFF");
         }
     } else {
         if (item == 0) {
@@ -583,11 +634,14 @@ static int menu_item_is_on(const struct cine_app *app, int tab, int item) {
         if (item == 2) return app->venc_gop != 0;
         if (item == 3) return app->rec_lock_mode != 0;
         if (item == 4) return app->venc_opengate != 0;
-        return app->venc_nr_off != 0;
+        if (item == 5) return app->venc_nr_off != 0;
+        return app->eshut_delta != 0;
     }
     if (tab == CM_TAB_PHOTO) {
         if (item == 1) return app->dbl_auto_stage != 0;
         if (item == 3) return app->fb_state != 0;
+        if (item == 4) return app->frame_blink != 0;
+        if (item == 5) return app->eshut_mode != 0;
         return 0; /* Double Exposure / Preview are action rows */
     }
     if (item == 0) return app->opt_hold_trash != 0;
@@ -770,6 +824,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_end_frame(ui);
     ui_set_visible(ui, 1);
 }
+
 
 /* =========================================================================
  * Full-Screen Sony FX6 / VENICE "BIG 6 (Home) Screen" (640x480)
@@ -1171,6 +1226,7 @@ void cine_big6_render(struct cine_app *app) {
     ui_set_visible(ui, 1);
 }
 
+
 /* =========================================================================
  * Clean Cinema Live View Overlays (Guides, Markers, Tally, ARRI IRE Legend)
  * ========================================================================= */
@@ -1189,7 +1245,10 @@ void cine_hud_render(struct cine_app *app) {
                     app->dbl_busy != 0 ||
                     app->dbl_saved_until_ms != 0u ||
                     app->fb_state != 0 ||
-                    app->fb_done_until_ms != 0u);
+                    app->fb_done_until_ms != 0u ||
+                    app->blink_until_ms != 0u ||
+                    app->eshut_mode != 0 ||
+                    app->eshut_delta != 0);
     if (!need_hud) {
         ui_set_visible(ui, 0);
         return;
@@ -1246,6 +1305,42 @@ void cine_hud_render(struct cine_app *app) {
         ui_rect(ui, 0, 441, 640, 3, CINE_COL_RED, 0, 0);
         ui_rect(ui, 0, 36, 3, 408, CINE_COL_RED, 0, 0);
         ui_rect(ui, 637, 36, 3, 408, CINE_COL_RED, 0, 0);
+    }
+
+    /* 4a. Sony a1 / Nikon Z8 Silent Shutter Frame Blink (crisp 4px border + 2px dark shadow, 45ms) */
+    if (app->blink_until_ms != 0u && app->frame_blink != 0) {
+        static const unsigned char COL_BLINK_W[4]  = { 255, 255, 255, 250 };
+        static const unsigned char COL_BLINK_BK[4] = {   0,   0,   0, 210 };
+        const unsigned char *bc = (app->frame_blink == 2) ? CINE_COL_AMBER : COL_BLINK_W;
+        if (app->frame_blink == 3) {
+            /* Thick 4-corner L-brackets with dark contrast edge (zero center obstruction) */
+            ui_rect(ui, 0, 0, 76, 8, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 0, 0, 8, 76, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 564, 0, 76, 8, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 632, 0, 8, 76, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 0, 472, 76, 8, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 0, 404, 8, 76, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 564, 472, 76, 8, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 632, 404, 8, 76, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 0, 0, 74, 5, bc, 0, 0);
+            ui_rect(ui, 0, 0, 5, 74, bc, 0, 0);
+            ui_rect(ui, 566, 0, 74, 5, bc, 0, 0);
+            ui_rect(ui, 635, 0, 5, 74, bc, 0, 0);
+            ui_rect(ui, 0, 475, 74, 5, bc, 0, 0);
+            ui_rect(ui, 0, 406, 5, 74, bc, 0, 0);
+            ui_rect(ui, 566, 475, 74, 5, bc, 0, 0);
+            ui_rect(ui, 635, 406, 5, 74, bc, 0, 0);
+        } else {
+            /* Authentic Sony a1 / Nikon Z8 double-contrast perimeter frame (4px bright + 2px dark inner edge) */
+            ui_rect(ui, 4, 4, 632, 2, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 4, 474, 632, 2, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 4, 4, 2, 472, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 634, 4, 2, 472, COL_BLINK_BK, 0, 0);
+            ui_rect(ui, 0, 0, 640, 4, bc, 0, 0);
+            ui_rect(ui, 0, 476, 640, 4, bc, 0, 0);
+            ui_rect(ui, 0, 0, 4, 480, bc, 0, 0);
+            ui_rect(ui, 636, 0, 4, 480, bc, 0, 0);
+        }
     }
 
     /* 4b. Hardware LCD False Color 15-step IRE Legend (drawn on Live View when active) */
@@ -1462,7 +1557,312 @@ void cine_hud_render(struct cine_app *app) {
         ui_text(ui, 156, 44, 328, 34, fmsg, CINE_COL_AMBER, HALIGN_CENTER, 0.68f);
     }
 
+    /* 7. Mini Cinema ECS / Hi-Speed Silent Active Badge (so DP never forgets it's armed!) */
+    if (app->eshut_mode != 0 || app->eshut_delta != 0) {
+        static const unsigned char kEcsBg[4] = { 16, 18, 24, 210 };
+        ui_rounded_pill(ui, 232, 8, 176, 26, kEcsBg);
+        char ebuf[28];
+        int ep = 0;
+        if (app->eshut_mode >= 1 && app->eshut_mode <= 6) {
+            const char *hl = "1/10K";
+            if (app->eshut_mode == 2)      hl = "1/12.8K";
+            else if (app->eshut_mode == 3) hl = "1/16K";
+            else if (app->eshut_mode == 4) hl = "1/20K";
+            else if (app->eshut_mode == 5) hl = "1/25.6K";
+            else if (app->eshut_mode == 6) hl = "1/32K";
+            ep = cine_str_append(ebuf, 0, sizeof(ebuf), "SILENT ");
+            (void)cine_str_append(ebuf, ep, sizeof(ebuf), hl);
+        } else {
+            ep = cine_str_append(ebuf, 0, sizeof(ebuf), "ECS ");
+            int32_t d = app->eshut_delta;
+            if (d > 0) ebuf[ep++] = '+';
+            else { ebuf[ep++] = '-'; d = -d; }
+            ep = cine_uint_append(ebuf, ep, sizeof(ebuf), (uint32_t)d);
+            (void)cine_str_append(ebuf, ep, sizeof(ebuf), "L");
+        }
+        ui_text(ui, 236, 8, 168, 26, ebuf, CINE_COL_AMBER, HALIGN_CENTER, 0.64f);
+    }
+
     ui_end_frame(ui);
     ui_set_visible(ui, 1);
 }
+
+/* =========================================================================
+ * Live View Cinema ECS Dock (Safe-Zone Touch Layout — avoids A7C dead bezel!)
+ * - Upper 70% (y=0..333) is 100% pure unobstructed Live View
+ * - Dock sits inside safe touch margins (x=36..604, y=334..452 — 28px above bottom!)
+ * - Large 88..124px x 30..32px buttons + fat 18px slider track (38px hitbox)
+ * ========================================================================= */
+#define VS_BAR_X      36
+#define VS_BAR_Y      334
+#define VS_BAR_W      568
+#define VS_BAR_H      118
+#define VS_TRK_X      52
+#define VS_TRK_Y      384
+#define VS_TRK_W      536
+#define VS_TRK_H      18
+
+void cine_vshut_open(struct cine_app *app) {
+    app->active_view = CINE_VIEW_VSHUT;
+    app->tel_last_ms = 0u;
+    app->tel_slow_last_ms = 0u;
+    app->dirty = 1u;
+}
+
+static int32_t vshut_vis_max(const struct cine_app *app) {
+    if (app->tel_shutter_den >= 4000) return 16;
+    if (app->tel_shutter_den >= 500)  return 250;
+    return 800;
+}
+
+static void vshut_step(struct cine_app *app, int32_t step) {
+    app->eshut_auto_scan = 0;
+    app->eshut_mode = 0;
+    int32_t nd = app->eshut_delta + step;
+    if (nd < -2000) nd = -2000;
+    if (nd >  2000) nd =  2000;
+    app->eshut_delta = nd;
+    app->dirty = 1u;
+}
+
+/* Compute exact line delta to target frequency (e.g. 50Hz/100Hz or 60Hz/120Hz) from current base shutter */
+static void vshut_snap_hz(struct cine_app *app, uint32_t target_hz) {
+    app->eshut_auto_scan = 0;
+    app->eshut_mode = 0;
+    int32_t num = app->tel_shutter_num;
+    int32_t den = app->tel_shutter_den;
+    if (num > 0 && den > 0) {
+        uint32_t u_num = (num > 30) ? 30u : (uint32_t)num;
+        uint32_t base_l = (u_num * 112500u) / (uint32_t)den;
+        /* Pick nearest harmonic (1x, 2x, 4x) of target_hz >= base shutter */
+        uint32_t hz = target_hz;
+        while (hz * 2u <= (uint32_t)den && hz < 400u) hz *= 2u;
+        uint32_t tgt_l = 112500u / hz;
+        int32_t d = (int32_t)base_l - (int32_t)tgt_l;
+        if (d < -1800) d = -1800;
+        if (d >  1800) d =  1800;
+        app->eshut_delta = d;
+    } else {
+        app->eshut_delta = (target_hz == 50u) ? 180 : -180;
+    }
+    app->dirty = 1u;
+}
+
+void cine_vshut_handle_key(struct cine_app *app, uint32_t key) {
+    if (key == KEY_MENU_PRESS) {
+        app->eshut_auto_scan = 0;
+        app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
+        app->dirty = 1u;
+        return;
+    }
+    int32_t fine = (app->tel_shutter_den >= 4000) ? 1 :
+                   (app->tel_shutter_den >= 500)  ? 3 : 5;
+    int32_t fast = (app->tel_shutter_den >= 4000) ? 2 :
+                   (app->tel_shutter_den >= 500)  ? 20 : 50;
+    if (key == KEY_RIGHT_PRESS || key == KEY_WHEEL_CW) {
+        vshut_step(app, fine);
+    } else if (key == KEY_LEFT_PRESS || key == KEY_WHEEL_CCW) {
+        vshut_step(app, -fine);
+    } else if (key == KEY_UP_PRESS) {
+        vshut_step(app, fast);
+    } else if (key == KEY_DOWN_PRESS) {
+        vshut_step(app, -fast);
+    } else if (key == KEY_ENTER_PRESS) {
+        if (app->eshut_auto_scan) {
+            app->eshut_auto_scan = 0;
+        } else if (app->tel_shutter_den >= 8000) {
+            app->eshut_mode = (app->eshut_mode + 1) % 7;
+            app->eshut_delta = 0;
+        } else {
+            app->eshut_mode = 0;
+            app->eshut_auto_scan = 1;
+            app->eshut_auto_dir = 1;
+            app->eshut_auto_ms = 0u;
+        }
+        app->dirty = 1u;
+    }
+}
+
+void cine_vshut_handle_touch(struct cine_app *app, int x, int y, int pressed) {
+    if (!pressed) return;
+    /* Tap above floating dock -> close back to Live View (keep locked shutter!) */
+    if (y < VS_BAR_Y - 12) {
+        app->eshut_auto_scan = 0;
+        app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
+        app->dirty = 1u;
+        return;
+    }
+    /* Row 1 (y = 338..378): [AUTO] (412..500)  [DONE] (506..594) */
+    if (y >= 338 && y <= 378) {
+        if (x >= 408 && x < 502) {
+            app->eshut_mode = 0;
+            app->eshut_auto_scan = !app->eshut_auto_scan;
+            app->eshut_auto_dir = 1;
+            app->eshut_auto_ms = 0u;
+            app->dirty = 1u;
+            return;
+        }
+        if (x >= 502 && x <= 604) {
+            app->eshut_auto_scan = 0;
+            app->active_view = (app->rec_tally == 1) ? CINE_VIEW_BIG6 : CINE_VIEW_NONE;
+            app->dirty = 1u;
+            return;
+        }
+    }
+    /* Row 2 (y = 378..412): Fat slider track hitbox */
+    if (y > 378 && y <= 412 && x >= VS_TRK_X - 10 && x <= VS_TRK_X + VS_TRK_W + 10) {
+        int rel = x - VS_TRK_X;
+        if (rel < 0) rel = 0;
+        if (rel > VS_TRK_W) rel = VS_TRK_W;
+        int32_t vmax = vshut_vis_max(app);
+        int32_t d = ((rel * (vmax * 2)) / VS_TRK_W) - vmax;
+        if (vmax >= 100 && d > -10 && d < 10) d = 0;
+        app->eshut_auto_scan = 0;
+        app->eshut_mode = 0;
+        app->eshut_delta = d;
+        app->dirty = 1u;
+        return;
+    }
+    /* Row 3 (y = 412..452): [50Hz] [60Hz] [RESET] [HI-SPD] — all 124x30px inside safe zone! */
+    if (y > 412 && y <= 454) {
+        if (x >= 48 && x < 182) {
+            vshut_snap_hz(app, 50u);
+            return;
+        }
+        if (x >= 182 && x < 318) {
+            vshut_snap_hz(app, 60u);
+            return;
+        }
+        if (x >= 318 && x < 454) {
+            app->eshut_auto_scan = 0;
+            app->eshut_mode = 0;
+            app->eshut_delta = 0;
+            app->dirty = 1u;
+            return;
+        }
+        if (x >= 454 && x <= 594) {
+            app->eshut_auto_scan = 0;
+            app->eshut_mode = (app->eshut_mode + 1) % 7;
+            app->eshut_delta = 0;
+            app->dirty = 1u;
+            return;
+        }
+    }
+}
+
+void cine_vshut_render(struct cine_app *app) {
+    struct ui_ctx *ui = &app->ui;
+    ui_begin_frame(ui);
+
+    static const unsigned char kVsBg[4]       = {  12,  14,  20, 218 };
+    static const unsigned char kVsTrack[4]    = {  54,  60,  76, 230 };
+    static const unsigned char kVsThumb[4]    = { 255, 255, 255, 255 };
+    static const unsigned char kMenuGold[4]   = { 232, 168,  56, 255 };
+    static const unsigned char kMenuEmerald[4]= {  52, 211, 153, 255 };
+    static const unsigned char kMenuWhite[4]  = { 248, 250, 252, 255 };
+    static const unsigned char kMenuSilver[4] = { 205, 213, 225, 255 };
+    static const unsigned char kMenuPill[4]   = {  24,  30,  42, 245 };
+    static const unsigned char kMenuPillOn[4] = {  18,  46,  38, 248 };
+
+    /* 1. Safe-zone Cinema ECS floating dock (upper 70% = pure unobstructed Live View) */
+    ui_rounded_pill(ui, VS_BAR_X, VS_BAR_Y, VS_BAR_W, VS_BAR_H, kVsBg);
+    ui_rect(ui, VS_BAR_X + 12, VS_BAR_Y, VS_BAR_W - 24, 2, kMenuGold, 0, 0);
+
+    /* 2. Row 1: ECS gold badge + BIG decimal shutter & angle + [AUTO] + [DONE] */
+    ui_text(ui, 52, 342, 54, 32, "ECS", kMenuGold, HALIGN_LEFT, 0.82f);
+
+    char sbuf[40];
+    int sp = 0;
+    if (app->eshut_mode >= 1 && app->eshut_mode <= 6) {
+        const char *hl = "1/10000s";
+        if (app->eshut_mode == 2)      hl = "1/12800s";
+        else if (app->eshut_mode == 3) hl = "1/16000s";
+        else if (app->eshut_mode == 4) hl = "1/20000s";
+        else if (app->eshut_mode == 5) hl = "1/25600s";
+        else if (app->eshut_mode == 6) hl = "1/32000s";
+        sp = cine_str_append(sbuf, 0, sizeof(sbuf), hl);
+        sp = cine_str_append(sbuf, sp, sizeof(sbuf),
+            (app->tel_shutter_den >= 8000) ? " SILENT" : " (DIAL 1/8K)");
+    } else {
+        int32_t num = app->tel_shutter_num;
+        int32_t den = app->tel_shutter_den;
+        if (num > 0 && den > 0) {
+            uint32_t u_num = (num > 30) ? 30u : (uint32_t)num;
+            int32_t base_l = (int32_t)((u_num * 112500u) / (uint32_t)den);
+            if (base_l < 4) base_l = 4;
+            int32_t eff_l = base_l - app->eshut_delta;
+            if (eff_l < 1) eff_l = 1;
+            uint32_t den10 = (1125000u + (uint32_t)(eff_l >> 1)) / (uint32_t)eff_l;
+            sp = cine_str_append(sbuf, 0, sizeof(sbuf), "1/");
+            sp = cine_uint_append(sbuf, sp, sizeof(sbuf), (uint32_t)(den10 / 10));
+            sbuf[sp++] = '.';
+            sbuf[sp++] = (char)('0' + (den10 % 10));
+            sbuf[sp++] = 's';
+            /* Show shutter angle (deg) for cinema speeds <= 1/250s (24p reference) */
+            if (den10 >= 150u && den10 <= 2500u) {
+                uint32_t ang10 = (864000u + (den10 >> 1)) / den10;
+                if (ang10 <= 3600u) {
+                    sp = cine_str_append(sbuf, sp, sizeof(sbuf), "  ");
+                    sp = cine_uint_append(sbuf, sp, sizeof(sbuf), ang10 / 10u);
+                    sbuf[sp++] = '.';
+                    sbuf[sp++] = (char)('0' + (ang10 % 10u));
+                    sbuf[sp++] = 'd';
+                }
+            }
+        } else {
+            sp = cine_str_append(sbuf, 0, sizeof(sbuf), "STOCK");
+        }
+        if (app->eshut_auto_scan) {
+            sp = cine_str_append(sbuf, sp, sizeof(sbuf), " SCAN");
+        }
+    }
+    const unsigned char *vcol = app->eshut_auto_scan ? kMenuGold :
+        ((app->eshut_mode != 0 || app->eshut_delta != 0) ? kMenuEmerald : kMenuWhite);
+    ui_text(ui, 108, 342, 298, 32, sbuf, vcol, HALIGN_LEFT, 0.86f);
+
+    /* Big safe-zone Row 1 buttons: [AUTO / LOCK!] (88x32) + [DONE] (88x32) */
+    ui_rounded_pill(ui, 412, 342, 88, 32, app->eshut_auto_scan ? kMenuPillOn : kMenuPill);
+    ui_text(ui, 412, 342, 88, 32, app->eshut_auto_scan ? "LOCK!" : "AUTO",
+            app->eshut_auto_scan ? kMenuGold : kMenuWhite, HALIGN_CENTER, 0.68f);
+
+    ui_rounded_pill(ui, 506, 342, 88, 32, kMenuPillOn);
+    ui_text(ui, 506, 342, 88, 32, L_DONE, kMenuEmerald, HALIGN_CENTER, 0.68f);
+
+    /* 3. Row 2: Fat horizontal slider track (18px tall) with center notch & 20x26 thumb */
+    ui_rounded_pill(ui, VS_TRK_X, VS_TRK_Y, VS_TRK_W, VS_TRK_H, kVsTrack);
+    int mid_x = VS_TRK_X + (VS_TRK_W / 2);
+    ui_rect(ui, mid_x - 1, VS_TRK_Y - 3, 2, VS_TRK_H + 6, kMenuSilver, 0, 0);
+
+    int32_t vmax = vshut_vis_max(app);
+    int32_t vis_d = app->eshut_delta;
+    if (app->eshut_mode >= 1 && app->eshut_mode <= 6) vis_d = (app->eshut_mode * vmax) / 6;
+    if (vis_d < -vmax) vis_d = -vmax;
+    if (vis_d >  vmax) vis_d =  vmax;
+
+    int thumb_x = mid_x + (int)((vis_d * (VS_TRK_W / 2)) / vmax);
+    if (thumb_x > mid_x) {
+        ui_rect(ui, mid_x, VS_TRK_Y + 3, thumb_x - mid_x, VS_TRK_H - 6, kMenuGold, 0, 0);
+    } else if (thumb_x < mid_x) {
+        ui_rect(ui, thumb_x, VS_TRK_Y + 3, mid_x - thumb_x, VS_TRK_H - 6, kMenuGold, 0, 0);
+    }
+    ui_rounded_pill(ui, thumb_x - 10, VS_TRK_Y - 4, 20, VS_TRK_H + 8, kVsThumb);
+
+    /* 4. Row 3: 4 BIG fat-finger buttons (124x30px), 28px above bottom dead edge! */
+    ui_rounded_pill(ui, 52,  414, 124, 30, kMenuPill);
+    ui_text(ui, 52,  414, 124, 30, "50Hz LED", kMenuSilver, HALIGN_CENTER, 0.64f);
+
+    ui_rounded_pill(ui, 188, 414, 124, 30, kMenuPill);
+    ui_text(ui, 188, 414, 124, 30, "60Hz LED", kMenuSilver, HALIGN_CENTER, 0.64f);
+
+    ui_rounded_pill(ui, 324, 414, 124, 30, kMenuPill);
+    ui_text(ui, 324, 414, 124, 30, "RESET", kMenuSilver, HALIGN_CENTER, 0.64f);
+
+    ui_rounded_pill(ui, 460, 414, 128, 30, (app->eshut_mode != 0) ? kMenuPillOn : kMenuPill);
+    ui_text(ui, 460, 414, 128, 30, "HI-SPD 1/3",
+            (app->eshut_mode != 0) ? kMenuEmerald : kMenuSilver, HALIGN_CENTER, 0.62f);
+
+    ui_end_frame(ui);
+    ui_set_visible(ui, 1);
+}
+
 
