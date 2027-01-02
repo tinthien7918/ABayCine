@@ -508,11 +508,13 @@ void cine_tel_tick(struct cine_app *app) {
             changed = 1;
         }
 
-        /* Remaining SD Recording Time via Sony Model 15 Info 0xC9 scaled by active bitrate */
-        int32_t rem_min = tel_read_sony_remain_min(app);
-        if (rem_min != app->tel_rem_min) {
-            app->tel_rem_min = rem_min;
-            changed = 1;
+        /* Remaining SD Recording Time via Sony Model 15 Info 0xC9 (ONLY when BIG 6 is visible — avoids SD polling!) */
+        if (app->active_view == CINE_VIEW_BIG6) {
+            int32_t rem_min = tel_read_sony_remain_min(app);
+            if (rem_min != app->tel_rem_min) {
+                app->tel_rem_min = rem_min;
+                changed = 1;
+            }
         }
 
         /* Live AEL / AWBL active badges */
