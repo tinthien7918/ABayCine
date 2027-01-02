@@ -107,9 +107,8 @@ class CamTransport:
             if sys.platform == "darwin":
                 raise RuntimeError(
                     f"macOS USB connect failed ({err}). "
-                    "macOS IOUSBMassStorageDriver locks Sony Mass Storage (054C:0D29) from user-space libusb. "
-                    "Try: (1) diskutil unmountDisk /dev/diskN && sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine, "
-                    "or (2) deploy from Windows / Linux VM (UTM/VirtualBox USB passthrough)."
+                    "Make sure ABayCine is fully Quit, then launch with sudo in Terminal: "
+                    "sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine"
                 ) from None
             raise RuntimeError(f"USB connect failed: {err}") from None
 

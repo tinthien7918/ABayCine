@@ -196,36 +196,73 @@ class Jiritsu:
 
 
 def _macos_unmount_sony_disks(verbose=False):
-    """On macOS, unmount Sony Mass Storage BSD disks so IOUSBMassStorageDriver releases 054C:0D29."""
+    """On macOS, locate exact BSD disks under IOUSBHostDevice 054C:0D29 via ioreg and unmount cleanly."""
     if sys.platform != 'darwin':
         return
+    import plistlib
+    import re
     import subprocess
+
+    def _walk(item):
+        if isinstance(item, list):
+            for child in item:
+                yield from _walk(child)
+        elif isinstance(item, dict):
+            yield item
+            yield from _walk(item.get('IORegistryEntryChildren', []))
+
     try:
-        out = subprocess.check_output(['/usr/sbin/diskutil', 'list'],
-                                      stderr=subprocess.DEVNULL, text=True, timeout=5)
-    except Exception:
+        raw = subprocess.check_output(
+            ['/usr/sbin/ioreg', '-p', 'IOService', '-l', '-a'],
+            stderr=subprocess.DEVNULL, timeout=15
+        )
+        tree = plistlib.loads(raw)
+    except Exception as e:
+        if verbose:
+            print(f'  macOS ioreg failed: {e}')
         return
-    disks = []
-    for line in out.splitlines():
-        line = line.strip()
-        if line.startswith('/dev/disk'):
-            disks.append(line.split()[0])
+
+    targets = [
+        x for x in _walk(tree)
+        if x.get('IOObjectClass') == 'IOUSBHostDevice'
+        and x.get('idVendor') == 0x054c
+        and x.get('idProduct') == MSC_PID
+    ]
+    whole_disks = []
+    for t in targets:
+        for item in _walk(t):
+            if item.get('IOObjectClass') != 'IOMedia' or not item.get('BSD Name'):
+                continue
+            name = item['BSD Name']
+            if not re.fullmatch(r'disk[0-9]+(?:s[0-9]+)*', name):
+                continue
+            try:
+                info = plistlib.loads(subprocess.check_output(
+                    ['/usr/sbin/diskutil', 'info', '-plist', name],
+                    stderr=subprocess.DEVNULL, timeout=10
+                ))
+                if info.get('WholeDisk') is True and info.get('Internal') is False and info.get('BusProtocol') == 'USB':
+                    if name not in whole_disks:
+                        whole_disks.append(name)
+            except Exception:
+                pass
+
     unmounted = False
-    for d in disks:
-        try:
-            info = subprocess.check_output(['/usr/sbin/diskutil', 'info', d],
-                                           stderr=subprocess.DEVNULL, text=True, timeout=5)
-            low = info.lower()
-            if any(k in low for k in ('sony', 'ilce', 'dsc', 'a7c', 'untitled')):
-                subprocess.run(['/usr/sbin/diskutil', 'unmountDisk', 'force', d],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
-                unmounted = True
-                if verbose:
-                    print(f'  macOS unmounted {d}')
-        except Exception:
-            pass
+    for disk in sorted(whole_disks):
+        if verbose:
+            print(f'  macOS unmounting camera disk /dev/{disk}...')
+        r = subprocess.run(
+            ['/usr/sbin/diskutil', 'unmountDisk', '/dev/' + disk],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15
+        )
+        if r.returncode != 0:
+            subprocess.run(
+                ['/usr/sbin/diskutil', 'unmountDisk', 'force', '/dev/' + disk],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15
+            )
+        unmounted = True
     if unmounted:
-        time.sleep(0.5)
+        time.sleep(0.8)
 
 
 def connect(timeout=90, verbose=True):
@@ -233,7 +270,13 @@ def connect(timeout=90, verbose=True):
     usb_to = int(os.environ.get('CAM_USB_TIMEOUT', '15000'))
     dev = find(SVC_PID)
     if dev is None:
-        _macos_unmount_sony_disks(verbose=verbose)
+        if sys.platform == 'darwin':
+            if os.geteuid() != 0:
+                raise PermissionError(
+                    'macOS requires root (sudo) to detach IOUSBMassStorageDriver from 054C:0D29. '
+                    'Quit ABayCine and run in Terminal: sudo /Applications/ABayCine.app/Contents/MacOS/ABayCine'
+                )
+            _macos_unmount_sony_disks(verbose=verbose)
         msc = find(MSC_PID)
         if msc is None:
             if verbose:
@@ -241,15 +284,11 @@ def connect(timeout=90, verbose=True):
             return None
         msc.default_timeout = usb_to
         if sys.platform == 'darwin':
-            try:
-                if msc.is_kernel_driver_active(0):
-                    msc.detach_kernel_driver(0)
-            except Exception:
-                pass
-            try:
-                msc.set_configuration()
-            except Exception:
-                pass
+            # Exact macOS Apple Silicon capture sequence (never call set_configuration on macOS!):
+            # 1) unmount via ioreg+diskutil above, 2) detach kernel driver, 3) claim interface 0
+            if msc.is_kernel_driver_active(0):
+                msc.detach_kernel_driver(0)
+            usb.util.claim_interface(msc, 0)
         if verbose:
             print('MSC auth...')
         auth = SonySenserAuthDevice(GenericUsbDriver(UsbBackend(msc)))
@@ -266,6 +305,14 @@ def connect(timeout=90, verbose=True):
             if verbose:
                 print('X 0x0336 ')
             return None
+        if sys.platform == 'darwin':
+            time.sleep(2.0)
+            try:
+                if dev.is_kernel_driver_active(0):
+                    dev.detach_kernel_driver(0)
+            except Exception:
+                pass
+            usb.util.claim_interface(dev, 0)
         if verbose:
             print('  0x0336 ')
 
@@ -387,28 +434,29 @@ def connect_hardened(attempts=4, timeout=60, verbose=True, verify=True):
             pids = present()
 
         target_pid = SVC_PID if SVC_PID in pids else MSC_PID
-        st = probe_usb_state(target_pid)
-        if verbose:
-            print(f'  USB  (0x{target_pid:04x}): {st}')
-        if st == 'no_driver':
-            role = ' Senser' if target_pid == SVC_PID else ' MSC'
-            LAST_ERROR = (f'054C:{target_pid:04X}{role} libusb   '
-                          f' Zadig  054C:{target_pid:04X}  libusbK/WinUSB')
+        if sys.platform != 'darwin':
+            st = probe_usb_state(target_pid)
             if verbose:
-                print('  ' + LAST_ERROR)
-            return None
-        if st == 'hung':
-            if not soft_done:
-                soft_done = True
+                print(f'  USB  (0x{target_pid:04x}): {st}')
+            if st == 'no_driver':
+                role = ' Senser' if target_pid == SVC_PID else ' MSC'
+                LAST_ERROR = (f'054C:{target_pid:04X}{role} libusb   '
+                              f' Zadig  054C:{target_pid:04X}  libusbK/WinUSB')
                 if verbose:
-                    print('     + clear_halt ')
-                reset_devices(verbose=verbose)
-                continue
-            LAST_ERROR = (' USB '
-                          '   USB ')
-            if verbose:
-                print('  ' + LAST_ERROR)
-            return None
+                    print('  ' + LAST_ERROR)
+                return None
+            if st == 'hung':
+                if not soft_done:
+                    soft_done = True
+                    if verbose:
+                        print('     + clear_halt ')
+                    reset_devices(verbose=verbose)
+                    continue
+                LAST_ERROR = (' USB '
+                              '   USB ')
+                if verbose:
+                    print('  ' + LAST_ERROR)
+                return None
 
         if target_pid == MSC_PID:
             svc_attempted = True
@@ -430,7 +478,7 @@ def connect_hardened(attempts=4, timeout=60, verbose=True, verify=True):
                 return j
         except Exception as e:
             LAST_ERROR = f'{type(e).__name__}: {e}'
-            if sys.platform == 'darwin' and any(k in LAST_ERROR.lower() for k in ('access', 'denied', 'not permitted', 'privilege', 'exclusive')):
+            if sys.platform == 'darwin' and any(k in LAST_ERROR.lower() for k in ('access', 'denied', 'not permitted', 'privilege', 'exclusive', 'permission', 'root', 'sudo')):
                 if verbose:
                     print(f'  macOS IOUSBMassStorageDriver lock: {LAST_ERROR}')
                 return None
