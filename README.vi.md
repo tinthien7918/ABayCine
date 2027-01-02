@@ -257,6 +257,7 @@ ABayCine được xây dựng dựa trên công trình dịch ngược mã ngu�
 - **[chanhf/sony-a7c-menu-touch-2.03](https://github.com/chanhf/sony-a7c-menu-touch-2.03)** — Cờ trạng thái Playback trực tiếp FW 2.03 (`libObj + 0x13E90D0`).
 - **[abetllacer/a7iii-mods-private](https://github.com/abetllacer/a7iii-mods-private)** (GPL-3.0) & **[AlphaPrism-dev/prism-research](https://github.com/AlphaPrism-dev/prism-research)** (`ivica00`, `AlexAzarcoya97`, MIT) — Nghiên cứu Pro 4:2:2 HRD `c1/c2` & `04/06`, Open Gate 3:2 (`R726`) IMX410 & giãn Live View (`VphCalcPanelAutoAspectBars`), giao thức Focus Bracketing (`MSG_ID_STEP_FOCUS`), bảng màu Hardware LCD False Color (`Rec.709`, `S-Log3`, `Atomos`, `Skin`) & thang 15 mức IRE.
 - **[nolan2628/ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin)** (GPL-3.0) & **Cộng đồng Mod Sony BIONZ X** (`QAQLeonard` và contributors) — 56 màu 3D LUT (`ZPLOOK01`), ý tưởng chỉnh màu 10 trục và nghiên cứu firmware BIONZ X.
+- **[MDHan/a7c2-fl23-macos](https://github.com/MDHan/a7c2-fl23-macos)** (MIT License) & **[libusb](https://libusb.info)** (LGPL-2.1) — Tham khảo quy trình gỡ ổ đĩa máy ảnh chính xác bằng `ioreg` + `diskutil unmountDisk` và chiếm quyền USB `libusb` (`detach_kernel_driver` + `claim_interface`) cho bản ABayCine macOS `.dmg`.
 - Xem [LICENSE](LICENSE) (GPL-3.0) và [NOTICE](NOTICE) để biết chi tiết giấy phép & các module phi thương mại bên thứ ba.
 - *Built with **Google Antigravity**.*
 

@@ -257,6 +257,7 @@ ABayCine builds upon the incredible open-source reverse-engineering work of the 
 - **[chanhf/sony-a7c-menu-touch-2.03](https://github.com/chanhf/sony-a7c-menu-touch-2.03)** — FW 2.03 live Playback state flag (`libObj + 0x13E90D0`).
 - **[abetllacer/a7iii-mods-private](https://github.com/abetllacer/a7iii-mods-private)** (GPL-3.0) & **[AlphaPrism-dev/prism-research](https://github.com/AlphaPrism-dev/prism-research)** (`ivica00`, `AlexAzarcoya97`, MIT) — Pro 4:2:2 HRD `c1/c2` & `04/06` chroma descriptor, Open Gate 3:2 (`R726`) IMX410 sensor & Live View Desqueeze (`VphCalcPanelAutoAspectBars`) research, Focus Bracketing (`MSG_ID_STEP_FOCUS`) protocol, and Hardware LCD False Color palettes (`Rec.709`, `S-Log3`, `Atomos`, `Skin`) & 15-step greyscale legend design.
 - **[nolan2628/ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin)** (GPL-3.0) & **Sony BIONZ X Modding Community** (`QAQLeonard` and contributors) — 56 pre-trained 3D LUT film simulations (`ZPLOOK01`), 10-axis color adjustment concept, and BIONZ X firmware research.
+- **[MDHan/a7c2-fl23-macos](https://github.com/MDHan/a7c2-fl23-macos)** (MIT License) & **[libusb](https://libusb.info)** (LGPL-2.1) — macOS `ioreg` exact camera-disk unmount & `libusb` USB ownership capture sequence (`detach_kernel_driver` + `claim_interface`) adapted for ABayCine's macOS `.dmg` deployer.
 - See [LICENSE](LICENSE) (GPL-3.0) and [NOTICE](NOTICE) for full license & non-commercial third-party module details.
 - *Built with **Google Antigravity**.*
 

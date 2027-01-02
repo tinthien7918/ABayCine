@@ -48,6 +48,15 @@ ABayCine builds upon and incorporates open-source components and research from:
    - 56 pre-trained 405-word YCbCr 3D LUT film simulations (ZPLOOK01) and
      10-axis color adjustment design.
 
-6. Linux Kernel Module Note (kernel/cine_venc.c)
+6. a7c2-fl23-macos (MDHan) & libusb
+   - Repository: https://github.com/MDHan/a7c2-fl23-macos (MIT License;
+     Copyright (c) 2026 MDHan and macOS adapter contributors)
+   - Reference for the macOS USB ownership & safe disk-unmount sequence
+     (ioreg IOService plist matching -> diskutil unmountDisk -> libusb
+     detach_kernel_driver + claim_interface without set_configuration) adapted
+     in vendor/jiritsu_lib.py.
+   - macOS .dmg builds bundle libusb-1.0.dylib (https://libusb.info, LGPL-2.1).
+
+7. Linux Kernel Module Note (kernel/cine_venc.c)
    - The standalone kernel module cine_venc.c declares MODULE_LICENSE("GPL")
      for compatibility with the Sony ILCE-7C Linux 3.0.27 kernel symbol loader.

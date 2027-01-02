@@ -259,6 +259,7 @@ ABayCine 立足于索尼相机开源逆向社区各位开发者的卓越成果�
 - **[chanhf/sony-a7c-menu-touch-2.03](https://github.com/chanhf/sony-a7c-menu-touch-2.03)** — FW 2.03 实时回放状态标志位（`libObj + 0x13E90D0`）。
 - **[abetllacer/a7iii-mods-private](https://github.com/abetllacer/a7iii-mods-private)**（GPL-3.0）与 **[AlphaPrism-dev/prism-research](https://github.com/AlphaPrism-dev/prism-research)**（`ivica00`、`AlexAzarcoya97`，MIT）— Pro 4:2:2 HRD `c1/c2` 与 `04/06` 色度描述符、Open Gate 3:2 (`R726`) IMX410 传感器与取景反挤压（`VphCalcPanelAutoAspectBars`）研究、景深包围协议（`MSG_ID_STEP_FOCUS`）以及硬件 LCD 伪色调色板与 15 级灰阶图例设计。
 - **[nolan2628/ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin)**（GPL-3.0）与 **Sony BIONZ X 开源社区**（`QAQLeonard` 及贡献者）— 56 款预训练 3D LUT 胶片模拟（`ZPLOOK01`）、10 轴调色思路与 BIONZ X 固件研究。
+- **[MDHan/a7c2-fl23-macos](https://github.com/MDHan/a7c2-fl23-macos)**（MIT 协议）与 **[libusb](https://libusb.info)**（LGPL-2.1）— 为 ABayCine macOS `.dmg` 部署器提供 `ioreg` 精准卸载相机磁盘与 `libusb` USB 接管流程（`detach_kernel_driver` + `claim_interface`）参考。
 - 完整开源协议与第三方非商用模块说明请参见 [LICENSE](LICENSE)（GPL-3.0）与 [NOTICE](NOTICE)。
 - *Built with **Google Antigravity**.*
 
