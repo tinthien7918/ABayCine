@@ -283,8 +283,9 @@ static void cine_tick(void *self) {
         cine_fb_tick(app);
     }
 
-    /* 3c. Live Big 6 Telemetry & REC Auto AWB/AE Lock (~250ms throttle) */
-    if (app->rec_tally != 0 || app->rec_lock_mode != 0 || app->active_view == CINE_VIEW_BIG6) {
+    /* 3c. Live Big 6 Telemetry, REC Auto AWB/AE Lock & Open Gate mode guard (~250ms throttle) */
+    if (app->rec_tally != 0 || app->rec_lock_mode != 0 || app->venc_opengate != 0 ||
+        app->active_view == CINE_VIEW_BIG6 || app->active_view == CINE_VIEW_MENU) {
         cine_tel_tick(app);
     }
 

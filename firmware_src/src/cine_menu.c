@@ -210,6 +210,13 @@ static void cine_menu_activate_item(struct cine_app *app, int tab, int item) {
             }
         } else if (item == 4) {
             if (!app->tel_is_rec && app->og_reload_stage == 0) {
+                /* Safety guard: Open Gate R726 strictly targets 4K 24p NTSC; block enabling on other modes */
+                int valid_og_mode = (app->tel_mov_fmt == 0) ||
+                                    (app->tel_mov_fmt == 11 && app->tel_mov_fps == 3 && app->tel_mov_pal != 0);
+                if (!app->venc_opengate && !valid_og_mode) {
+                    app->dirty = 1u;
+                    return;
+                }
                 app->venc_opengate = !app->venc_opengate;
                 if (app->venc_opengate) (void)cine_ogtag_install(app);
                 (void)venc_send_cmd('G', app->venc_opengate ? '1' : '0');
@@ -503,7 +510,10 @@ static void get_item_label_val(const struct cine_app *app, int tab, int item,
         } else if (item == 4) {
             *out_name = L_CINE_OG;
             const char *om = "OFF";
+            int valid_og_mode = (app->tel_mov_fmt == 0) ||
+                                (app->tel_mov_fmt == 11 && app->tel_mov_fps == 3 && app->tel_mov_pal != 0);
             if (app->venc_opengate) om = app->og_tkhd_hooked ? "3:2 + LV" : "ON + LV";
+            else if (!valid_og_mode) om = "4K 24p ONLY";
             (void)cine_str_append(val_buf, 0, val_cap, om);
         } else {
             *out_name = L_CINE_NR;
@@ -612,7 +622,7 @@ void cine_menu_render(struct cine_app *app) {
     ui_rect(ui, CM_X + 16, CM_Y + 14, 3, 20, kMenuGold, 0, 0);
     ui_text(ui, CM_X + 28, CM_Y + 10, 150, 28, "ABAYCINE",
             kMenuWhite, HALIGN_LEFT, 0.86f);
-    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v5.0-dev",
+    ui_text(ui, CM_X + 164, CM_Y + 13, 64, 24, "v5.0.0",
             kMenuSlate, HALIGN_LEFT, 0.62f);
 
     char badge[36];
@@ -1049,19 +1059,17 @@ void cine_big6_render(struct cine_app *app) {
     else if (app->tel_mov_br == 6)  br_mbps = 25;
     else if (app->tel_mov_br == 4)  br_mbps = 16;
 
-    int is_stock_50m = (br_mbps == 50);
-    int is_stock_100m = (br_mbps == 100);
-    /* Reflect active ABayCine upgraded VENC bitrate */
-    if (app->tel_mov_fmt == 11 && is_stock_100m) {
+    /* Reflect active ABayCine upgraded VENC bitrate across ALL 25 XAVC S 4K & HD presets */
+    if (app->tel_mov_fmt == 11) {
         if (app->venc_bitrate == 3)      br_mbps = 300;
         else if (app->venc_bitrate == 2) br_mbps = 200;
         else if (app->venc_bitrate == 1) br_mbps = 150;
-    } else if (app->tel_mov_fmt == 10 && is_stock_50m) {
-        if (app->venc_bitrate >= 2)      br_mbps = 194;
-        else if (app->venc_bitrate == 1) br_mbps = 100;
-    } else if (app->tel_mov_fmt == 10 && is_stock_100m && app->tel_mov_fps == 4) {
+    } else if (app->tel_mov_fmt == 10 && app->tel_mov_fps == 4) {
         if (app->venc_bitrate >= 2)      br_mbps = 200;
         else if (app->venc_bitrate == 1) br_mbps = 150;
+    } else if (app->tel_mov_fmt == 10) {
+        if (app->venc_bitrate >= 2)      br_mbps = 194;
+        else if (app->venc_bitrate == 1) br_mbps = 100;
     }
 
     char row1[32], row2[36];
@@ -1080,8 +1088,8 @@ void cine_big6_render(struct cine_app *app) {
         r2 = cine_uint_append(row2, r2, sizeof(row2), (uint32_t)br_mbps);
         r2 = cine_str_append(row2, r2, sizeof(row2), "M  ");
     }
-    int is_422_active = (app->venc_422 >= 2 && app->tel_mov_fmt == 11 && is_stock_100m) ||
-                        (app->venc_422 >= 1 && app->tel_mov_fmt == 10 && (is_stock_50m || (is_stock_100m && app->tel_mov_fps == 4)));
+    int is_422_active = (app->venc_422 >= 2 && app->tel_mov_fmt == 11) ||
+                        (app->venc_422 >= 1 && app->tel_mov_fmt == 10);
     (void)cine_str_append(row2, r2, sizeof(row2),
                           is_422_active ? "4:2:2 10bit" : "4:2:0 8bit");
 

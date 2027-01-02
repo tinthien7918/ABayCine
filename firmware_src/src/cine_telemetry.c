@@ -250,16 +250,16 @@ static int tel_stock_br_mbps(const struct cine_app *app) {
 
 static int tel_active_br_mbps(const struct cine_app *app) {
     int br = tel_stock_br_mbps(app);
-    if (app->tel_mov_fmt == 11 && br == 100) {
+    if (app->tel_mov_fmt == 11) {
         if (app->venc_bitrate == 3)      br = 300;
         else if (app->venc_bitrate == 2) br = 200;
         else if (app->venc_bitrate == 1) br = 150;
-    } else if (app->tel_mov_fmt == 10 && br == 50) {
-        if (app->venc_bitrate >= 2)      br = 194;
-        else if (app->venc_bitrate == 1) br = 100;
-    } else if (app->tel_mov_fmt == 10 && br == 100 && app->tel_mov_fps == 4) {
+    } else if (app->tel_mov_fmt == 10 && app->tel_mov_fps == 4) {
         if (app->venc_bitrate >= 2)      br = 200;
         else if (app->venc_bitrate == 1) br = 150;
+    } else if (app->tel_mov_fmt == 10) {
+        if (app->venc_bitrate >= 2)      br = 194;
+        else if (app->venc_bitrate == 1) br = 100;
     }
     return br > 0 ? br : 100;
 }
@@ -401,8 +401,10 @@ void cine_tel_tick(struct cine_app *app) {
         }
     }
 
-    /* 2. Full Big 6 Telemetry (when BIG 6 HOME or MINI HUD is active) */
+    /* 2. Full Big 6 Telemetry (when BIG 6 HOME, MINI HUD, Cine Menu, or Open Gate guard is active) */
     int need_tel = (app->active_view == CINE_VIEW_BIG6) ||
+                   (app->active_view == CINE_VIEW_MENU) ||
+                   (app->venc_opengate != 0) ||
                    (app->rec_tally == 2 && app->active_view == CINE_VIEW_NONE &&
                     !app->hud_suppressed && !app->playback_active);
     if (need_tel) {
@@ -491,6 +493,19 @@ void cine_tel_tick(struct cine_app *app) {
                 app->tel_mov_pal = (mpal != 0u) ? 1 : 0;
                 changed = 1;
             }
+        }
+
+        /* Auto-disarm Open Gate R726 if user switches out of 4K 24p NTSC (prevents sensor freeze!) */
+        if (app->venc_opengate != 0 && !app->tel_is_rec && app->tel_mov_fmt != 0 &&
+            (app->tel_mov_fmt != 11 || app->tel_mov_fps != 3 || app->tel_mov_pal == 0)) {
+            int vfd = (int)cine_sc3(5 /* __NR_open */, (long)"/proc/cine_venc", 1 /* O_WRONLY */, 0);
+            if (vfd >= 0) {
+                char g0[2] = { 'G', '0' };
+                (void)cine_sc3(4 /* __NR_write */, vfd, (long)g0, 2);
+                (void)cine_sc3(6 /* __NR_close */, vfd, 0, 0);
+            }
+            app->venc_opengate = 0;
+            changed = 1;
         }
 
         /* Remaining SD Recording Time via Sony Model 15 Info 0xC9 scaled by active bitrate */
