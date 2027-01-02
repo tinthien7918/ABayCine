@@ -75,9 +75,13 @@
 | :---: | :---: |
 | ![Color & LUT Studio](docs/images/ui_luts_v471.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
 
-| Mod & Firmware Deployer (Opt-in Mods · Pure RAM / Auto-Boot) | In-Camera 24MP Double Exposure Sample |
+| Mod & Firmware Deployer (Opt-in Mods · Pure RAM / Auto-Boot) | 🤖 Android USB-C OTG App (`.APK` · Zero-PC, Zero-Root!) |
 | :---: | :---: |
-| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | ![24MP Double Exposure Sample](docs/images/sample_double_exposure_v47.jpg) |
+| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | <img src="docs/images/app_android_otg_v5.jpg" alt="ABayCine Android OTG App v5.0.0" width="260" /> |
+
+| In-Camera 24MP Double Exposure Sample |
+| :---: |
+| ![24MP Double Exposure Sample](docs/images/sample_double_exposure_v47.jpg) |
 
 ---
 

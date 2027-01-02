@@ -75,9 +75,13 @@
 | :---: | :---: |
 | ![Color & LUT Studio](docs/images/ui_luts_v471.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
 
-| Bộ Nạp Mod & Firmware (Opt-in Mods · Pure RAM / Auto-Boot) | Ảnh mẫu Phơi sáng kép 24MP chụp trực tiếp trên máy |
+| Bộ Nạp Mod & Firmware (Opt-in Mods · Pure RAM / Auto-Boot) | 🤖 App Android USB-C OTG (`.APK` · Không cần PC / Root!) |
 | :---: | :---: |
-| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | ![Ảnh mẫu Double Exposure 24MP](docs/images/sample_double_exposure_v47.jpg) |
+| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | <img src="docs/images/app_android_otg_v5.jpg" alt="ABayCine Android OTG App v5.0.0" width="260" /> |
+
+| Ảnh mẫu Phơi sáng kép 24MP chụp trực tiếp trên máy |
+| :---: |
+| ![Ảnh mẫu Double Exposure 24MP](docs/images/sample_double_exposure_v47.jpg) |
 
 ---
 

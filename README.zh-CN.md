@@ -77,9 +77,13 @@
 | :---: | :---: |
 | ![Color & LUT Studio](docs/images/ui_luts_v471.jpg) | ![Shutter Sound Studio](docs/images/ui_shutter.jpg) |
 
-| 模块与固件部署器（按需勾选 · Pure RAM / Auto-Boot） | 机内 24MP 双重曝光实拍样片 |
+| 模块与固件部署器（按需勾选 · Pure RAM / Auto-Boot） | 🤖 Android USB-C OTG 应用（`.APK` · 免电脑 / 免 Root！） |
 | :---: | :---: |
-| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | ![24MP 双重曝光样片](docs/images/sample_double_exposure_v47.jpg) |
+| ![Mod & Firmware Deployer](docs/images/ui_deploy_v471.jpg) | <img src="docs/images/app_android_otg_v5.jpg" alt="ABayCine Android OTG App v5.0.0" width="260" /> |
+
+| 机内 24MP 双重曝光实拍样片 |
+| :---: |
+| ![24MP 双重曝光样片](docs/images/sample_double_exposure_v47.jpg) |
 
 ---
 
