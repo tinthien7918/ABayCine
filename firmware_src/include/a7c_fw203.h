@@ -131,6 +131,7 @@
 #define KEY_MENU_REL        0x150100f1u
 #define KEY_MENU_POLL       0x150100f0u
 #define KEY_SHUTTER_HALF    0x15010002u
+#define KEY_SHUTTER_HALF_REL 0x15010001u
 
 /* =========================================================================
  * 3. Kernel Driver zvc_fl4_fw203.ko Protocol (Syscall 4)
