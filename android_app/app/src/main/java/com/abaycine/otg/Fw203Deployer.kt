@@ -201,17 +201,28 @@ class Fw203Deployer(
                     "sleep 1; /tmp_bt/mlv2_guard install /tmp_bt/mlv2.req > /tmp_bt/mlv2_install.log 2>&1; " +
                     "echo \$? > /tmp_bt/mlv2_install.rc) &"
                 )
+                // Poll /tmp_bt/mlv2_install.rc using lightweight USB FileControl (0xff01)
+                // instead of spawning libJit.so shells while mlv2_guard is ptracing im.elf!
+                Thread.sleep(3000)
                 val deadline = System.currentTimeMillis() + 90_000L
                 var rcText = ""
                 while (System.currentTimeMillis() < deadline) {
-                    Thread.sleep(3000)
-                    val out = sh("cat /tmp_bt/mlv2_install.rc 2>/dev/null || true").second.trim()
+                    val out = try {
+                        val (resp, data) = tr.fileRead("/tmp_bt/mlv2_install.rc")
+                        if (resp == 1 && data.isNotEmpty()) data.toString(Charsets.US_ASCII).trim() else ""
+                    } catch (_: Exception) {
+                        ""
+                    }
                     if (out.isNotEmpty() && out.all { it.isDigit() }) {
                         rcText = out; break
                     }
+                    Thread.sleep(2000)
                 }
                 if (rcText != "0") {
-                    val errLog = sh("cat /tmp_bt/mlv2_install.log 2>/dev/null || true").second
+                    val errLog = try {
+                        val (r, d) = tr.fileRead("/tmp_bt/mlv2_install.log")
+                        if (r == 1) d.toString(Charsets.UTF_8) else ""
+                    } catch (_: Exception) { "" }
                     throw IllegalStateException("mlv2_guard install failed (rc=${rcText.ifEmpty { "timeout" }}): $errLog")
                 }
             } else {
